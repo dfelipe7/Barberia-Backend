@@ -27,6 +27,7 @@ import { FechaBogotaService } from '../../horarios/common/fecha-bogota.service';
 import { EstadoFranja } from '../../horarios/common/estado-franja';
 import { BarberosRepository } from '../../usuarios/repository/barberos.repository';
 import { ConfiguracionService } from '../../configuracion/service/configuracion.service';
+import { FidelizacionService } from '../../fidelizacion/service/fidelizacion.service';
 import {
   EstadoUsuario,
   ReservationStatus,
@@ -93,6 +94,11 @@ describe('ReservasService', () => {
     ),
   };
 
+  const fidelizacionService = {
+    asegurarTarjeta: jest.fn(),
+    acreditarReservaCompletada: jest.fn(),
+  };
+
   const franjaDisponible = {
     startTime: HORA,
     endTime: '15:00',
@@ -153,6 +159,7 @@ describe('ReservasService', () => {
         { provide: FechaBogotaService, useValue: fechaBogotaService },
         { provide: BarberosRepository, useValue: barberosRepository },
         { provide: ConfiguracionService, useValue: configuracionService },
+        { provide: FidelizacionService, useValue: fidelizacionService },
       ],
     }).compile();
 
@@ -1809,6 +1816,96 @@ describe('ReservasService', () => {
 
       expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
       expect(reservasRepository.completar).not.toHaveBeenCalled();
+    });
+
+    it('acredita una insignia cuando la reserva es de un cliente identificado (HE-11-HU-02)', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase({
+          cliente: {
+            nombre: 'Ana',
+            apellido: 'Pérez',
+            telefono: '3001234567',
+            googleId: 'google-123',
+            usuarioId: null,
+          },
+        }),
+      );
+      reservasRepository.completar.mockResolvedValue(true);
+
+      await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
+
+      expect(
+        fidelizacionService.acreditarReservaCompletada,
+      ).toHaveBeenCalledWith(42, 77);
+    });
+
+    it('no acredita insignias a un invitado sin vínculo verificado', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase({
+          cliente: {
+            nombre: 'Invitado',
+            apellido: null,
+            telefono: '3001234567',
+            googleId: null,
+            usuarioId: null,
+          },
+        }),
+      );
+      reservasRepository.completar.mockResolvedValue(true);
+
+      await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
+
+      expect(
+        fidelizacionService.acreditarReservaCompletada,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('reintenta la acreditación en la rama idempotente (auto-reparación)', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase({
+          status: ReservationStatus.COMPLETED,
+          cliente: {
+            nombre: 'Ana',
+            apellido: 'Pérez',
+            telefono: '3001234567',
+            googleId: 'google-123',
+            usuarioId: null,
+          },
+        }),
+      );
+
+      await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
+
+      expect(reservasRepository.completar).not.toHaveBeenCalled();
+      expect(
+        fidelizacionService.acreditarReservaCompletada,
+      ).toHaveBeenCalledWith(42, 77);
+    });
+
+    it('responde igual si la acreditación de fidelización falla', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase({
+          cliente: {
+            nombre: 'Ana',
+            apellido: 'Pérez',
+            telefono: '3001234567',
+            googleId: 'google-123',
+            usuarioId: null,
+          },
+        }),
+      );
+      reservasRepository.completar.mockResolvedValue(true);
+      fidelizacionService.acreditarReservaCompletada.mockRejectedValueOnce(
+        new Error('fallo de fidelización'),
+      );
+
+      const respuesta = await service.completarReserva(
+        usuarioSuperadmin,
+        ['SUPERADMIN'],
+        42,
+      );
+
+      expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
     });
 
     it('rechaza con 409 si aún no ha finalizado la franja horaria', async () => {

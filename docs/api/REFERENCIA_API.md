@@ -661,12 +661,79 @@ El módulo `src/modules/configuracion` expone los endpoints de gobernanza operat
 
 ---
 
-## 13. Cómo se verificó este documento
+## 13. Fidelización (`/fidelizacion`)
 
-- Rutas, guards y roles: extraídos de los 16 controladores del proyecto
-  (`src/app.controller.ts`, `src/auth/**`, `src/modules/**`): **86 rutas** en el código.
+Tarjeta de fidelización **por cliente y barbería** (HE-11). No hay endpoints de
+escritura: el servidor crea la tarjeta y acredita las insignias; el cliente solo
+consulta su progreso.
+
+- **Guard:** `ClienteJwtAuthGuard` (token de cliente, no de personal).
+- **Cabecera requerida:** `Authorization: Bearer <token_cliente>`.
+- **Ámbito:** la barbería del contexto (subdominio o `X-Negocio-Slug`). La misma
+  persona en otra barbería tiene otra tarjeta y otro progreso.
+
+### 13.1 Consultar mi tarjeta
+
+- **Método y Ruta:** `GET /fidelizacion/tarjetas/:clienteId`
+- **Descripción:** devuelve la meta configurada, el progreso del ciclo actual
+  ("n de 10"), los ciclos ya completados y las recompensas emitidas.
+- **Autorización:** el `clienteId` de la ruta **debe coincidir** con el del
+  token; si no, `403`. No existe forma de leer la tarjeta de otra persona.
+- **Respuesta exitosa (`200 OK`):**
+
+```json
+{
+  "clienteId": 7,
+  "negocioId": 1,
+  "meta": 10,
+  "tarjetaActual": { "id": 6, "ciclo": 2, "insignias": 4, "faltan": 6 },
+  "tarjetasCompletadas": [
+    {
+      "ciclo": 1,
+      "insignias": 10,
+      "completadaEn": "2026-11-20T20:00:00.000Z"
+    }
+  ],
+  "recompensas": [
+    {
+      "id": 1,
+      "ciclo": 1,
+      "descripcion": "Corte gratis",
+      "estado": "DISPONIBLE",
+      "emitidaEn": "2026-11-20T20:00:00.000Z",
+      "canjeadaEn": null
+    }
+  ]
+}
+```
+
+- **Errores:** `401` sin token de cliente válido; `403` si se pide la tarjeta de
+  otra persona o el token pertenece a otra barbería; `404` si el negocio del
+  contexto no existe.
+
+### 13.2 Reglas de acreditación (sin endpoint propio)
+
+- La tarjeta se crea de forma idempotente al iniciar sesión y al consultar el
+  progreso: un cliente sin visitas ve directamente `0 de 10`.
+- Se acredita **una insignia** cuando una reserva pasa a `COMPLETED`. El índice
+  único `(negocioId, reservaId)` impide duplicados aunque se reintente.
+- `CANCELLED`, `NO_SHOW` y los estados pendientes no acreditan.
+- Las reservas de invitado sin vínculo verificado (`googleId`/`usuarioId`) no se
+  acreditan hasta HE-11-HU-06.
+- Al llegar a la meta se cierra el ciclo, se emite la recompensa y se abre el
+  ciclo siguiente en `0`.
+- Parámetros por barbería en `configuraciones_negocio`:
+  `fidelizacion_insignias_por_tarjeta` (por defecto `10`, rango 1–100) y
+  `fidelizacion_recompensa_descripcion`.
+
+---
+
+## 14. Cómo se verificó este documento
+
+- Rutas, guards y roles: extraídos de los 17 controladores del proyecto
+  (`src/app.controller.ts`, `src/auth/**`, `src/modules/**`): **87 rutas** en el código.
 - Contraste con el documento OpenAPI generado en ejecución (`GET /api/docs-json`): el
-  backend expone **86 operaciones**, una por ruta. Las 86 están presentes en
+  backend expone **87 operaciones**, una por ruta. Las 87 están presentes en
   `docs/api/REFERENCIA_API.md` (verificado en ambos sentidos por script).
 - Formato de error: `src/logger/all-exceptions.filter.ts`.
 - Resolución de tenant: `src/modules/negocios/service/negocio-resolucion.service.ts` y
@@ -675,6 +742,9 @@ El módulo `src/modules/configuracion` expone los endpoints de gobernanza operat
 - Descuentos: `src/modules/descuentos/controller/descuentos.controller.ts`,
   `src/modules/descuentos/service/descuento.service.ts`,
   `src/modules/descuentos/repository/descuento.repository.ts`.
+- Fidelización: `src/modules/fidelizacion/controller/fidelizacion.controller.ts`,
+  `src/modules/fidelizacion/service/fidelizacion.service.ts`,
+  `src/modules/fidelizacion/repository/fidelizacion.repository.ts`.
 - Idempotencia y cifrado del token: `src/modules/reservas/service/reservas.service.ts`,
   `src/modules/reservas/repository/reservas.repository.ts`,
   `prisma/schema.prisma`.

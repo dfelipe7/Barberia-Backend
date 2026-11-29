@@ -270,3 +270,40 @@ export type ConfiguracionSistema = Prisma.ConfiguracionSistemaModel
  * clave con valores distintos.
  */
 export type ConfiguracionNegocio = Prisma.ConfiguracionNegocioModel
+/**
+ * Model TarjetaFidelizacion
+ * Ciclo de fidelización de un cliente en un negocio.
+ * 
+ * REGLAS (HE-11-HU-01/HU-04):
+ * - Un ciclo por `(negocioId, clienteId, ciclo)`: la creación es idempotente y
+ * un cliente nunca tiene dos tarjetas del mismo ciclo.
+ * - `insignias` es el contador del ciclo (0..meta). Se incrementa en la misma
+ * transacción que inserta la insignia, de modo que el contador y el detalle
+ * no pueden desincronizarse.
+ * - Al llegar a la meta se marca `COMPLETADA`, se emite la recompensa y se
+ * abre el ciclo siguiente en 0.
+ * - Cada barbería conserva su propio progreso: la tarjeta es tenant-scoped.
+ */
+export type TarjetaFidelizacion = Prisma.TarjetaFidelizacionModel
+/**
+ * Model Insignia
+ * Insignia otorgada por una reserva COMPLETED.
+ * 
+ * IDEMPOTENCIA: `@@unique([negocioId, reservaId])` es el candado real. Un
+ * reintento de la acreditación choca contra el índice y no suma una segunda
+ * insignia, aunque el proceso se ejecute dos veces en paralelo.
+ * 
+ * `otorgadaEn` es el instante en que se acreditó (la transición a COMPLETED);
+ * la fecha del servicio vive en la reserva asociada.
+ */
+export type Insignia = Prisma.InsigniaModel
+/**
+ * Model Recompensa
+ * Recompensa emitida al completar una tarjeta.
+ * 
+ * ALCANCE ACTUAL (DEBT-009): el beneficio es DESCRIPTIVO y configurable por
+ * barbería (`fidelizacion_recompensa_descripcion`). No genera un descuento ni
+ * un cupón canjeable: la definición concreta del beneficio (servicio gratis,
+ * porcentaje, vigencia, combinación) sigue pendiente de negocio.
+ */
+export type Recompensa = Prisma.RecompensaModel

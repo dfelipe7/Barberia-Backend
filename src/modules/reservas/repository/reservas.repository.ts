@@ -199,6 +199,9 @@ export const SELECCION_RESERVA_PARA_COMPLETAR = {
       nombre: true,
       apellido: true,
       telefono: true,
+      // HE-11: distinguir cliente identificado de invitado sin vínculo.
+      googleId: true,
+      usuarioId: true,
     },
   },
   servicio: {
@@ -237,6 +240,8 @@ export interface ReservaCompletarRegistro {
     nombre: string;
     apellido: string | null;
     telefono: string | null;
+    googleId: string | null;
+    usuarioId: number | null;
   };
   servicio: {
     id: number;

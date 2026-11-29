@@ -16,6 +16,7 @@
 - [DEBT-006 — Índice compuesto para listado de productos por negocio y fecha](#debt-006--índice-compuesto-para-listado-de-productos-por-negocio-y-fecha)
 - [DEBT-007 — Test de uploads con describe anidado rompe la suite completa](#debt-007--test-de-uploads-con-describe-anidado-rompe-la-suite-completa)
 - [DEBT-008 — Producto no está cubierto por el aislamiento automático de Prisma](#debt-008--producto-no-está-cubierto-por-el-aislamiento-automático-de-prisma)
+- [DEBT-009 — La recompensa de fidelización es solo descriptiva (sin canje)](#debt-009--la-recompensa-de-fidelización-es-solo-descriptiva-sin-canje)
 
 ---
 
@@ -161,6 +162,31 @@
   pruebas que demuestren que una consulta sin filtro explícito no devuelve
   filas de otro negocio; o excepción aprobada y documentada.
 - **Target**: revisión de aislamiento multitenant; sin fecha.
+
+---
+
+### DEBT-009 — La recompensa de fidelización es solo descriptiva (sin canje)
+
+- **Severidad**: MEDIA
+- **Área**: backend/fidelizacion | datos
+- **Estado**: ACEPTADA
+- **Detectada**: 2026-11-29
+- **Origen**: sesión `.ai/sessions/2026-11-29/1445-fidelizacion-he11.md` (HE-11-HU-04).
+- **Descripción**: al completar una tarjeta se emite una fila en
+  `recompensas` con `estado = DISPONIBLE` y un texto configurable
+  (`fidelizacion_recompensa_descripcion`). No existe canje: no se genera cupón,
+  descuento, ni reserva gratuita, y `estado` nunca pasa a `CANJEADA`. El
+  beneficio concreto (servicio gratis, porcentaje, vigencia, combinación con
+  descuentos) sigue pendiente de definición de negocio.
+- **Impacto**: el cliente ve su recompensa y su estado, pero el personal debe
+  aplicarla a mano; no hay trazabilidad de cuándo se usó ni control de doble
+  canje.
+- **Mitigación propuesta**: definir el beneficio con negocio y añadir el
+  endpoint de canje (marcar `CANJEADA` + `canjeadaEn`, con guard de personal y
+  una única transición válida).
+- **Criterio de cierre**: existe un flujo autenticado de canje que cambia
+  `DISPONIBLE → CANJEADA` una sola vez y queda cubierto por pruebas.
+- **Target**: fase de fidelización del frontend / definición de negocio.
 
 ---
 

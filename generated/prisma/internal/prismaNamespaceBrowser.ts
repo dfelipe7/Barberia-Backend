@@ -68,7 +68,10 @@ export const ModelName = {
   Reservation: 'Reservation',
   WhatsAppPlantilla: 'WhatsAppPlantilla',
   ConfiguracionSistema: 'ConfiguracionSistema',
-  ConfiguracionNegocio: 'ConfiguracionNegocio'
+  ConfiguracionNegocio: 'ConfiguracionNegocio',
+  TarjetaFidelizacion: 'TarjetaFidelizacion',
+  Insignia: 'Insignia',
+  Recompensa: 'Recompensa'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -362,6 +365,48 @@ export const ConfiguracionNegocioScalarFieldEnum = {
 export type ConfiguracionNegocioScalarFieldEnum = (typeof ConfiguracionNegocioScalarFieldEnum)[keyof typeof ConfiguracionNegocioScalarFieldEnum]
 
 
+export const TarjetaFidelizacionScalarFieldEnum = {
+  id: 'id',
+  negocioId: 'negocioId',
+  clienteId: 'clienteId',
+  ciclo: 'ciclo',
+  insignias: 'insignias',
+  estado: 'estado',
+  creadaEn: 'creadaEn',
+  actualizadaEn: 'actualizadaEn',
+  completadaEn: 'completadaEn'
+} as const
+
+export type TarjetaFidelizacionScalarFieldEnum = (typeof TarjetaFidelizacionScalarFieldEnum)[keyof typeof TarjetaFidelizacionScalarFieldEnum]
+
+
+export const InsigniaScalarFieldEnum = {
+  id: 'id',
+  negocioId: 'negocioId',
+  tarjetaId: 'tarjetaId',
+  clienteId: 'clienteId',
+  reservaId: 'reservaId',
+  otorgadaEn: 'otorgadaEn'
+} as const
+
+export type InsigniaScalarFieldEnum = (typeof InsigniaScalarFieldEnum)[keyof typeof InsigniaScalarFieldEnum]
+
+
+export const RecompensaScalarFieldEnum = {
+  id: 'id',
+  negocioId: 'negocioId',
+  tarjetaId: 'tarjetaId',
+  clienteId: 'clienteId',
+  ciclo: 'ciclo',
+  descripcion: 'descripcion',
+  estado: 'estado',
+  emitidaEn: 'emitidaEn',
+  canjeadaEn: 'canjeadaEn'
+} as const
+
+export type RecompensaScalarFieldEnum = (typeof RecompensaScalarFieldEnum)[keyof typeof RecompensaScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -544,4 +589,11 @@ export const ConfiguracionNegocioOrderByRelevanceFieldEnum = {
 } as const
 
 export type ConfiguracionNegocioOrderByRelevanceFieldEnum = (typeof ConfiguracionNegocioOrderByRelevanceFieldEnum)[keyof typeof ConfiguracionNegocioOrderByRelevanceFieldEnum]
+
+
+export const RecompensaOrderByRelevanceFieldEnum = {
+  descripcion: 'descripcion'
+} as const
+
+export type RecompensaOrderByRelevanceFieldEnum = (typeof RecompensaOrderByRelevanceFieldEnum)[keyof typeof RecompensaOrderByRelevanceFieldEnum]
 
