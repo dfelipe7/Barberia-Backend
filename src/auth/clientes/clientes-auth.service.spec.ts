@@ -9,6 +9,7 @@ import { ClienteJwtService } from './cliente-jwt.service';
 import { GoogleTokenVerifier } from '../google/google-token-verifier.service';
 import { ClientesRepository } from '../../modules/reservas/repository/clientes.repository';
 import { NegocioContextoService } from '../../modules/negocios/negocio-contexto.service';
+import { FidelizacionService } from '../../modules/fidelizacion/service/fidelizacion.service';
 
 describe('ClientesAuthService', () => {
   let service: ClientesAuthService;
@@ -20,6 +21,7 @@ describe('ClientesAuthService', () => {
     actualizarPerfil: jest.fn(),
   };
   const clienteJwtService = { firmar: jest.fn() };
+  const fidelizacionService = { asegurarTarjeta: jest.fn() };
   const contextoService = {
     obtenerContexto: jest.fn().mockReturnValue({ id: 10, slug: 'kyrios' }),
   };
@@ -32,6 +34,7 @@ describe('ClientesAuthService', () => {
         { provide: ClientesRepository, useValue: clientesRepository },
         { provide: ClienteJwtService, useValue: clienteJwtService },
         { provide: NegocioContextoService, useValue: contextoService },
+        { provide: FidelizacionService, useValue: fidelizacionService },
       ],
     }).compile();
 
@@ -86,6 +89,27 @@ describe('ClientesAuthService', () => {
         email: 'ana@gmail.com',
       },
     });
+  });
+
+  it('crea o activa la tarjeta de fidelización al iniciar sesión (HU-01)', async () => {
+    googleTokenVerifier.verificar.mockResolvedValue({
+      sub: 'google-sub',
+      email: 'ana@gmail.com',
+      email_verified: true,
+      given_name: 'Ana',
+    });
+    clientesRepository.buscarOcrearPorGoogle.mockResolvedValue({
+      id: 7,
+      nombre: 'Ana',
+      apellido: null,
+      email: 'ana@gmail.com',
+      negocioId: 10,
+    });
+    clienteJwtService.firmar.mockReturnValue('token-cliente');
+
+    await service.loginConGoogle('id-token');
+
+    expect(fidelizacionService.asegurarTarjeta).toHaveBeenCalledWith(7);
   });
 
   it('rechaza si la cuenta ya está registrada en otra barbería (unicidad global de googleId)', async () => {

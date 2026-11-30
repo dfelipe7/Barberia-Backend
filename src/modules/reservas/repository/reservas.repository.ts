@@ -199,6 +199,9 @@ export const SELECCION_RESERVA_PARA_COMPLETAR = {
       nombre: true,
       apellido: true,
       telefono: true,
+      // HE-11: distinguir cliente identificado de invitado sin vínculo.
+      googleId: true,
+      usuarioId: true,
     },
   },
   servicio: {
@@ -237,6 +240,8 @@ export interface ReservaCompletarRegistro {
     nombre: string;
     apellido: string | null;
     telefono: string | null;
+    googleId: string | null;
+    usuarioId: number | null;
   };
   servicio: {
     id: number;
@@ -828,8 +833,12 @@ export class ReservasRepository {
    * dobles efectos ante peticiones concurrentes y permite detectar la
    * transición real (cuenta de filas afectadas).
    */
-  async completar(id: number): Promise<boolean> {
-    return this.transicionarEstadoFinal(id, ReservationStatus.COMPLETED);
+  async completar(id: number, porcentajeComision?: number): Promise<boolean> {
+    return this.transicionarEstadoFinal(
+      id,
+      ReservationStatus.COMPLETED,
+      porcentajeComision,
+    );
   }
 
   /**
@@ -850,6 +859,7 @@ export class ReservasRepository {
   private async transicionarEstadoFinal(
     id: number,
     status: ReservationStatus,
+    porcentajeComision?: number,
   ): Promise<boolean> {
     const resultado = await this.prisma.reservation.updateMany({
       where: this.aislamiento.filtroEscritura({
@@ -862,7 +872,15 @@ export class ReservasRepository {
           ],
         },
       }),
-      data: { status },
+      data: {
+        status,
+        // HE-09: el snapshot se escribe SOLO en la transición real; un reintento
+        // idempotente no puede sobrescribirlo con una comisión posterior.
+        ...(status === ReservationStatus.COMPLETED &&
+        porcentajeComision !== undefined
+          ? { porcentajeComisionReserva: porcentajeComision }
+          : {}),
+      },
     });
 
     return resultado.count > 0;
