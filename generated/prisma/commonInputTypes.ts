@@ -511,40 +511,6 @@ export type EnumTipoConfiguracionWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumTipoConfiguracionFilter<$PrismaModel>
 }
 
-export type EnumEstadoTarjetaFidelizacionFilter<$PrismaModel = never> = {
-  equals?: $Enums.EstadoTarjetaFidelizacion | Prisma.EnumEstadoTarjetaFidelizacionFieldRefInput<$PrismaModel>
-  in?: $Enums.EstadoTarjetaFidelizacion[]
-  notIn?: $Enums.EstadoTarjetaFidelizacion[]
-  not?: Prisma.NestedEnumEstadoTarjetaFidelizacionFilter<$PrismaModel> | $Enums.EstadoTarjetaFidelizacion
-}
-
-export type EnumEstadoTarjetaFidelizacionWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.EstadoTarjetaFidelizacion | Prisma.EnumEstadoTarjetaFidelizacionFieldRefInput<$PrismaModel>
-  in?: $Enums.EstadoTarjetaFidelizacion[]
-  notIn?: $Enums.EstadoTarjetaFidelizacion[]
-  not?: Prisma.NestedEnumEstadoTarjetaFidelizacionWithAggregatesFilter<$PrismaModel> | $Enums.EstadoTarjetaFidelizacion
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumEstadoTarjetaFidelizacionFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumEstadoTarjetaFidelizacionFilter<$PrismaModel>
-}
-
-export type EnumEstadoRecompensaFilter<$PrismaModel = never> = {
-  equals?: $Enums.EstadoRecompensa | Prisma.EnumEstadoRecompensaFieldRefInput<$PrismaModel>
-  in?: $Enums.EstadoRecompensa[]
-  notIn?: $Enums.EstadoRecompensa[]
-  not?: Prisma.NestedEnumEstadoRecompensaFilter<$PrismaModel> | $Enums.EstadoRecompensa
-}
-
-export type EnumEstadoRecompensaWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.EstadoRecompensa | Prisma.EnumEstadoRecompensaFieldRefInput<$PrismaModel>
-  in?: $Enums.EstadoRecompensa[]
-  notIn?: $Enums.EstadoRecompensa[]
-  not?: Prisma.NestedEnumEstadoRecompensaWithAggregatesFilter<$PrismaModel> | $Enums.EstadoRecompensa
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumEstadoRecompensaFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumEstadoRecompensaFilter<$PrismaModel>
-}
-
 export type NestedIntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[]
@@ -1030,40 +996,6 @@ export type NestedEnumTipoConfiguracionWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTipoConfiguracionFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTipoConfiguracionFilter<$PrismaModel>
-}
-
-export type NestedEnumEstadoTarjetaFidelizacionFilter<$PrismaModel = never> = {
-  equals?: $Enums.EstadoTarjetaFidelizacion | Prisma.EnumEstadoTarjetaFidelizacionFieldRefInput<$PrismaModel>
-  in?: $Enums.EstadoTarjetaFidelizacion[]
-  notIn?: $Enums.EstadoTarjetaFidelizacion[]
-  not?: Prisma.NestedEnumEstadoTarjetaFidelizacionFilter<$PrismaModel> | $Enums.EstadoTarjetaFidelizacion
-}
-
-export type NestedEnumEstadoTarjetaFidelizacionWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.EstadoTarjetaFidelizacion | Prisma.EnumEstadoTarjetaFidelizacionFieldRefInput<$PrismaModel>
-  in?: $Enums.EstadoTarjetaFidelizacion[]
-  notIn?: $Enums.EstadoTarjetaFidelizacion[]
-  not?: Prisma.NestedEnumEstadoTarjetaFidelizacionWithAggregatesFilter<$PrismaModel> | $Enums.EstadoTarjetaFidelizacion
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumEstadoTarjetaFidelizacionFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumEstadoTarjetaFidelizacionFilter<$PrismaModel>
-}
-
-export type NestedEnumEstadoRecompensaFilter<$PrismaModel = never> = {
-  equals?: $Enums.EstadoRecompensa | Prisma.EnumEstadoRecompensaFieldRefInput<$PrismaModel>
-  in?: $Enums.EstadoRecompensa[]
-  notIn?: $Enums.EstadoRecompensa[]
-  not?: Prisma.NestedEnumEstadoRecompensaFilter<$PrismaModel> | $Enums.EstadoRecompensa
-}
-
-export type NestedEnumEstadoRecompensaWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.EstadoRecompensa | Prisma.EnumEstadoRecompensaFieldRefInput<$PrismaModel>
-  in?: $Enums.EstadoRecompensa[]
-  notIn?: $Enums.EstadoRecompensa[]
-  not?: Prisma.NestedEnumEstadoRecompensaWithAggregatesFilter<$PrismaModel> | $Enums.EstadoRecompensa
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumEstadoRecompensaFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumEstadoRecompensaFilter<$PrismaModel>
 }
 
 

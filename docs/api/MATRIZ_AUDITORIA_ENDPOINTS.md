@@ -39,7 +39,7 @@ Trazabilidad:
 | Notificar por WhatsApp (plantillas y recordatorios) | **Parcial** | Plantillas y cron de recordatorios; **no hay envío manual** (G-06) |
 | **Gestionar la configuración operativa** | **No cubierta** | El módulo de configuración no tiene controlador (G-01) |
 | Gestionar los clientes del negocio | **Parcial** | Solo `GET /reservas/admin/clientes` (clientes con reserva, máx. 20) (G-04) |
-| Reportes / facturación / comisiones consultables | **Parcial** | `GET /reportes/ingresos`, `/reportes/servicios`, `/reportes/comisiones` y `POST /reportes/comisiones/pagar`; sin facturación ni ocupación (G-03, G-08) |
+| Reportes / facturación / comisiones consultables | **No cubierta** | No hay endpoints de lectura (G-03, G-08) |
 
 ## 2. Matriz regla → endpoints
 
@@ -116,11 +116,9 @@ parcialmente duplica el prefijo `admin` con otro significado.
 
 ### G-03 — No se puede consultar la comisión de un barbero · **Media**
 
-Existe `PATCH /usuarios/barberos/:usuarioId/comision` (escritura, 0–100) y, desde HE-09,
-`GET /reportes/comisiones` devuelve el porcentaje aplicado, el importe por periodo y el
-detalle de comisiones pendientes. Queda como brecha el histórico: las reservas
-completadas antes de HE-09 no tienen snapshot y usan el porcentaje vigente
-(`DEBT-010`).
+Solo existe `PATCH /usuarios/barberos/:usuarioId/comision` (escritura, 0–100). Ningún
+endpoint devuelve el porcentaje vigente ni el importe calculado por periodo. Sin lectura,
+la comisión no es verificable ni auditable desde la API.
 
 ### G-04 — No hay gestión de clientes del negocio · **Media**
 
@@ -152,10 +150,9 @@ frontend) o composing con `GET /servicios/:servicioId/barberos`.
 
 ### G-08 — Reportes y facturación inexistentes · **Baja**
 
-HE-09 añade `GET /reportes/ingresos`, `/reportes/servicios`, `/reportes/comisiones` y
-`POST /reportes/comisiones/pagar`: cubre ingresos, servicios completados, comisiones
-acumuladas/pendientes y caja neta. Siguen sin cubrirse ocupación, cancelaciones y
-facturación/documentos de pago.
+No hay ningún endpoint de reporte: ingresos, ocupación, cancelaciones, comisiones
+acumuladas o cierre de caja. `GET /reservas/admin` con filtros es la única materia prima,
+y solo para `SUPERADMIN`.
 
 ### G-09 — Los listados no tienen paginación · **Baja**
 

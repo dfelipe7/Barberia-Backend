@@ -23,10 +23,6 @@ export const CLAVES_CONFIGURACION = {
   RECORDATORIO_MINUTOS_ANTICIPACION: 'recordatorio_minutos_anticipacion',
   /** Máximo de reservas activas que puede crear un mismo cliente en un día. */
   RESERVA_MAX_CITAS_DIARIAS_CLIENTE: 'reserva_max_citas_diarias_cliente',
-  /** Insignias necesarias para completar una tarjeta de fidelización (HE-11). */
-  FIDELIZACION_INSIGNIAS_POR_TARJETA: 'fidelizacion_insignias_por_tarjeta',
-  /** Texto del beneficio emitido al completar una tarjeta (HE-11). */
-  FIDELIZACION_RECOMPENSA_DESCRIPCION: 'fidelizacion_recompensa_descripcion',
 } as const;
 
 export type ClaveConfiguracion =
@@ -47,12 +43,7 @@ export const VALORES_POR_DEFECTO_OPERATIVOS = {
   RECORDATORIO_MINUTOS_ANTICIPACION: 120,
   /** Límite diario de reservas por cliente por defecto. */
   RESERVA_MAX_CITAS_DIARIAS_CLIENTE: 3,
-  /** Meta de insignias por tarjeta (HU-04: "n de 10"). */
-  FIDELIZACION_INSIGNIAS_POR_TARJETA: 10,
 } as const;
-
-/** Texto de recompensa aplicado cuando la barbería no ha configurado uno. */
-export const RECOMPENSA_FIDELIZACION_POR_DEFECTO = 'Recompensa de fidelización';
 
 /**
  * Configuraciones operativas (ámbito de negocio) con su valor inicial.
@@ -111,22 +102,6 @@ export const CLAVES_CONFIGURACION_OPERATIVA: ReadonlyArray<{
       'Número máximo de reservas que un mismo cliente puede tener agendadas en un solo día.',
     tipo: 'NUMERO',
   },
-  {
-    clave: CLAVES_CONFIGURACION.FIDELIZACION_INSIGNIAS_POR_TARJETA,
-    valorPorDefecto: String(
-      VALORES_POR_DEFECTO_OPERATIVOS.FIDELIZACION_INSIGNIAS_POR_TARJETA,
-    ),
-    descripcion:
-      'Insignias necesarias para completar una tarjeta de fidelización y emitir su recompensa.',
-    tipo: 'NUMERO',
-  },
-  {
-    clave: CLAVES_CONFIGURACION.FIDELIZACION_RECOMPENSA_DESCRIPCION,
-    valorPorDefecto: RECOMPENSA_FIDELIZACION_POR_DEFECTO,
-    descripcion:
-      'Descripción del beneficio que recibe el cliente al completar una tarjeta de fidelización.',
-    tipo: 'TEXTO',
-  },
 ];
 
 /**
@@ -152,18 +127,6 @@ export const LIMITES_CITAS_DIARIAS = {
 export const LIMITES_MINUTOS_OPERATIVOS = {
   minimo: 1,
   maximo: 10_080,
-  entero: true,
-} as const;
-
-/**
- * Límites de la meta de insignias por tarjeta.
- *
- * `minimo: 1` evita una tarjeta que se completa sin visitas. `maximo: 100`
- * acota el ciclo a un valor manejable por la interfaz ("n de 100").
- */
-export const LIMITES_INSIGNIAS_TARJETA = {
-  minimo: 1,
-  maximo: 100,
   entero: true,
 } as const;
 

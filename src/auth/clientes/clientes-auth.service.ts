@@ -12,7 +12,6 @@ import { ClienteJwtService } from './cliente-jwt.service';
 import { ClienteSesionResponseDto } from './dto/cliente-sesion-response.dto';
 import { ActualizarPerfilClienteDto } from './dto/actualizar-perfil-cliente.dto';
 import { NegocioContextoService } from '../../modules/negocios/negocio-contexto.service';
-import { FidelizacionService } from '../../modules/fidelizacion/service/fidelizacion.service';
 
 /**
  * Autenticación de clientes con Google (HE-04, Modalidad B).
@@ -35,7 +34,6 @@ export class ClientesAuthService {
     private readonly clientesRepository: ClientesRepository,
     private readonly clienteJwtService: ClienteJwtService,
     private readonly contextoService: NegocioContextoService,
-    private readonly fidelizacionService: FidelizacionService,
   ) {}
 
   /**
@@ -102,10 +100,6 @@ export class ClientesAuthService {
       }
       throw error;
     }
-
-    // HE-11-HU-01: cada cliente identificado tiene tarjeta en la barbería donde
-    // inicia sesión. Es idempotente: un nuevo login conserva la existente.
-    await this.fidelizacionService.asegurarTarjeta(cliente.id);
 
     const accessToken = this.clienteJwtService.firmar({
       clienteId: cliente.id,

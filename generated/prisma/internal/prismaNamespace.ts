@@ -412,13 +412,9 @@ export const ModelName = {
   BarberScheduleBlock: 'BarberScheduleBlock',
   GeneralClosure: 'GeneralClosure',
   Reservation: 'Reservation',
-  PagoComision: 'PagoComision',
   WhatsAppPlantilla: 'WhatsAppPlantilla',
   ConfiguracionSistema: 'ConfiguracionSistema',
-  ConfiguracionNegocio: 'ConfiguracionNegocio',
-  TarjetaFidelizacion: 'TarjetaFidelizacion',
-  Insignia: 'Insignia',
-  Recompensa: 'Recompensa'
+  ConfiguracionNegocio: 'ConfiguracionNegocio'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -434,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "negocio" | "perfilNegocio" | "redSocialNegocio" | "usuario" | "administrador" | "barbero" | "cliente" | "servicio" | "producto" | "descuento" | "barberoServicio" | "barberWeeklySlot" | "barberScheduleBlock" | "generalClosure" | "reservation" | "pagoComision" | "whatsAppPlantilla" | "configuracionSistema" | "configuracionNegocio" | "tarjetaFidelizacion" | "insignia" | "recompensa"
+    modelProps: "negocio" | "perfilNegocio" | "redSocialNegocio" | "usuario" | "administrador" | "barbero" | "cliente" | "servicio" | "producto" | "descuento" | "barberoServicio" | "barberWeeklySlot" | "barberScheduleBlock" | "generalClosure" | "reservation" | "whatsAppPlantilla" | "configuracionSistema" | "configuracionNegocio"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1428,72 +1424,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    PagoComision: {
-      payload: Prisma.$PagoComisionPayload<ExtArgs>
-      fields: Prisma.PagoComisionFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.PagoComisionFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.PagoComisionFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
-        }
-        findFirst: {
-          args: Prisma.PagoComisionFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.PagoComisionFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
-        }
-        findMany: {
-          args: Prisma.PagoComisionFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>[]
-        }
-        create: {
-          args: Prisma.PagoComisionCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
-        }
-        createMany: {
-          args: Prisma.PagoComisionCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        delete: {
-          args: Prisma.PagoComisionDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
-        }
-        update: {
-          args: Prisma.PagoComisionUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
-        }
-        deleteMany: {
-          args: Prisma.PagoComisionDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.PagoComisionUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        upsert: {
-          args: Prisma.PagoComisionUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
-        }
-        aggregate: {
-          args: Prisma.PagoComisionAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregatePagoComision>
-        }
-        groupBy: {
-          args: Prisma.PagoComisionGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.PagoComisionGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.PagoComisionCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.PagoComisionCountAggregateOutputType> | number
-        }
-      }
-    }
     WhatsAppPlantilla: {
       payload: Prisma.$WhatsAppPlantillaPayload<ExtArgs>
       fields: Prisma.WhatsAppPlantillaFieldRefs
@@ -1689,204 +1619,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ConfiguracionNegocioCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ConfiguracionNegocioCountAggregateOutputType> | number
-        }
-      }
-    }
-    TarjetaFidelizacion: {
-      payload: Prisma.$TarjetaFidelizacionPayload<ExtArgs>
-      fields: Prisma.TarjetaFidelizacionFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.TarjetaFidelizacionFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$TarjetaFidelizacionPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.TarjetaFidelizacionFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$TarjetaFidelizacionPayload>
-        }
-        findFirst: {
-          args: Prisma.TarjetaFidelizacionFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$TarjetaFidelizacionPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.TarjetaFidelizacionFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$TarjetaFidelizacionPayload>
-        }
-        findMany: {
-          args: Prisma.TarjetaFidelizacionFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$TarjetaFidelizacionPayload>[]
-        }
-        create: {
-          args: Prisma.TarjetaFidelizacionCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$TarjetaFidelizacionPayload>
-        }
-        createMany: {
-          args: Prisma.TarjetaFidelizacionCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        delete: {
-          args: Prisma.TarjetaFidelizacionDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$TarjetaFidelizacionPayload>
-        }
-        update: {
-          args: Prisma.TarjetaFidelizacionUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$TarjetaFidelizacionPayload>
-        }
-        deleteMany: {
-          args: Prisma.TarjetaFidelizacionDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.TarjetaFidelizacionUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        upsert: {
-          args: Prisma.TarjetaFidelizacionUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$TarjetaFidelizacionPayload>
-        }
-        aggregate: {
-          args: Prisma.TarjetaFidelizacionAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateTarjetaFidelizacion>
-        }
-        groupBy: {
-          args: Prisma.TarjetaFidelizacionGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.TarjetaFidelizacionGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.TarjetaFidelizacionCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.TarjetaFidelizacionCountAggregateOutputType> | number
-        }
-      }
-    }
-    Insignia: {
-      payload: Prisma.$InsigniaPayload<ExtArgs>
-      fields: Prisma.InsigniaFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.InsigniaFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$InsigniaPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.InsigniaFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$InsigniaPayload>
-        }
-        findFirst: {
-          args: Prisma.InsigniaFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$InsigniaPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.InsigniaFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$InsigniaPayload>
-        }
-        findMany: {
-          args: Prisma.InsigniaFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$InsigniaPayload>[]
-        }
-        create: {
-          args: Prisma.InsigniaCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$InsigniaPayload>
-        }
-        createMany: {
-          args: Prisma.InsigniaCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        delete: {
-          args: Prisma.InsigniaDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$InsigniaPayload>
-        }
-        update: {
-          args: Prisma.InsigniaUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$InsigniaPayload>
-        }
-        deleteMany: {
-          args: Prisma.InsigniaDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.InsigniaUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        upsert: {
-          args: Prisma.InsigniaUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$InsigniaPayload>
-        }
-        aggregate: {
-          args: Prisma.InsigniaAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateInsignia>
-        }
-        groupBy: {
-          args: Prisma.InsigniaGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.InsigniaGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.InsigniaCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.InsigniaCountAggregateOutputType> | number
-        }
-      }
-    }
-    Recompensa: {
-      payload: Prisma.$RecompensaPayload<ExtArgs>
-      fields: Prisma.RecompensaFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.RecompensaFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecompensaPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.RecompensaFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecompensaPayload>
-        }
-        findFirst: {
-          args: Prisma.RecompensaFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecompensaPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.RecompensaFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecompensaPayload>
-        }
-        findMany: {
-          args: Prisma.RecompensaFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecompensaPayload>[]
-        }
-        create: {
-          args: Prisma.RecompensaCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecompensaPayload>
-        }
-        createMany: {
-          args: Prisma.RecompensaCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        delete: {
-          args: Prisma.RecompensaDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecompensaPayload>
-        }
-        update: {
-          args: Prisma.RecompensaUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecompensaPayload>
-        }
-        deleteMany: {
-          args: Prisma.RecompensaDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.RecompensaUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        upsert: {
-          args: Prisma.RecompensaUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecompensaPayload>
-        }
-        aggregate: {
-          args: Prisma.RecompensaAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateRecompensa>
-        }
-        groupBy: {
-          args: Prisma.RecompensaGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RecompensaGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.RecompensaCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RecompensaCountAggregateOutputType> | number
         }
       }
     }
@@ -2148,7 +1880,6 @@ export const ReservationScalarFieldEnum = {
   endTime: 'endTime',
   status: 'status',
   precioReservado: 'precioReservado',
-  porcentajeComisionReserva: 'porcentajeComisionReserva',
   gestionTokenHash: 'gestionTokenHash',
   gestionTokenCifrado: 'gestionTokenCifrado',
   recordatorioEnviado: 'recordatorioEnviado',
@@ -2160,18 +1891,6 @@ export const ReservationScalarFieldEnum = {
 } as const
 
 export type ReservationScalarFieldEnum = (typeof ReservationScalarFieldEnum)[keyof typeof ReservationScalarFieldEnum]
-
-
-export const PagoComisionScalarFieldEnum = {
-  id: 'id',
-  negocioId: 'negocioId',
-  reservaId: 'reservaId',
-  barberoId: 'barberoId',
-  monto: 'monto',
-  pagadoEn: 'pagadoEn'
-} as const
-
-export type PagoComisionScalarFieldEnum = (typeof PagoComisionScalarFieldEnum)[keyof typeof PagoComisionScalarFieldEnum]
 
 
 export const WhatsAppPlantillaScalarFieldEnum = {
@@ -2215,48 +1934,6 @@ export const ConfiguracionNegocioScalarFieldEnum = {
 } as const
 
 export type ConfiguracionNegocioScalarFieldEnum = (typeof ConfiguracionNegocioScalarFieldEnum)[keyof typeof ConfiguracionNegocioScalarFieldEnum]
-
-
-export const TarjetaFidelizacionScalarFieldEnum = {
-  id: 'id',
-  negocioId: 'negocioId',
-  clienteId: 'clienteId',
-  ciclo: 'ciclo',
-  insignias: 'insignias',
-  estado: 'estado',
-  creadaEn: 'creadaEn',
-  actualizadaEn: 'actualizadaEn',
-  completadaEn: 'completadaEn'
-} as const
-
-export type TarjetaFidelizacionScalarFieldEnum = (typeof TarjetaFidelizacionScalarFieldEnum)[keyof typeof TarjetaFidelizacionScalarFieldEnum]
-
-
-export const InsigniaScalarFieldEnum = {
-  id: 'id',
-  negocioId: 'negocioId',
-  tarjetaId: 'tarjetaId',
-  clienteId: 'clienteId',
-  reservaId: 'reservaId',
-  otorgadaEn: 'otorgadaEn'
-} as const
-
-export type InsigniaScalarFieldEnum = (typeof InsigniaScalarFieldEnum)[keyof typeof InsigniaScalarFieldEnum]
-
-
-export const RecompensaScalarFieldEnum = {
-  id: 'id',
-  negocioId: 'negocioId',
-  tarjetaId: 'tarjetaId',
-  clienteId: 'clienteId',
-  ciclo: 'ciclo',
-  descripcion: 'descripcion',
-  estado: 'estado',
-  emitidaEn: 'emitidaEn',
-  canjeadaEn: 'canjeadaEn'
-} as const
-
-export type RecompensaScalarFieldEnum = (typeof RecompensaScalarFieldEnum)[keyof typeof RecompensaScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2443,13 +2120,6 @@ export const ConfiguracionNegocioOrderByRelevanceFieldEnum = {
 export type ConfiguracionNegocioOrderByRelevanceFieldEnum = (typeof ConfiguracionNegocioOrderByRelevanceFieldEnum)[keyof typeof ConfiguracionNegocioOrderByRelevanceFieldEnum]
 
 
-export const RecompensaOrderByRelevanceFieldEnum = {
-  descripcion: 'descripcion'
-} as const
-
-export type RecompensaOrderByRelevanceFieldEnum = (typeof RecompensaOrderByRelevanceFieldEnum)[keyof typeof RecompensaOrderByRelevanceFieldEnum]
-
-
 
 /**
  * Field references
@@ -2586,20 +2256,6 @@ export type EnumReservationStatusFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'TipoConfiguracion'
  */
 export type EnumTipoConfiguracionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoConfiguracion'>
-    
-
-
-/**
- * Reference to a field of type 'EstadoTarjetaFidelizacion'
- */
-export type EnumEstadoTarjetaFidelizacionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EstadoTarjetaFidelizacion'>
-    
-
-
-/**
- * Reference to a field of type 'EstadoRecompensa'
- */
-export type EnumEstadoRecompensaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EstadoRecompensa'>
     
 
 
@@ -2775,13 +2431,9 @@ export type GlobalOmitConfig = {
   barberScheduleBlock?: Prisma.BarberScheduleBlockOmit
   generalClosure?: Prisma.GeneralClosureOmit
   reservation?: Prisma.ReservationOmit
-  pagoComision?: Prisma.PagoComisionOmit
   whatsAppPlantilla?: Prisma.WhatsAppPlantillaOmit
   configuracionSistema?: Prisma.ConfiguracionSistemaOmit
   configuracionNegocio?: Prisma.ConfiguracionNegocioOmit
-  tarjetaFidelizacion?: Prisma.TarjetaFidelizacionOmit
-  insignia?: Prisma.InsigniaOmit
-  recompensa?: Prisma.RecompensaOmit
 }
 
 /* Types for Logging */

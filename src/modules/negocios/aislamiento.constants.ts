@@ -20,14 +20,10 @@ export const MODELOS_TENANT_SCOPED = [
   'ConfiguracionNegocio',
   'Descuento',
   'GeneralClosure',
-  'Insignia',
-  'PagoComision',
   'PerfilNegocio',
   'Producto',
-  'Recompensa',
   'Reservation',
   'Servicio',
-  'TarjetaFidelizacion',
 ] as const;
 
 export type ModeloTenantScoped = (typeof MODELOS_TENANT_SCOPED)[number];

@@ -262,9 +262,6 @@ export type ClienteWhereInput = {
   usuario?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
   negocio?: Prisma.XOR<Prisma.NegocioScalarRelationFilter, Prisma.NegocioWhereInput>
   reservations?: Prisma.ReservationListRelationFilter
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionListRelationFilter
-  insignias?: Prisma.InsigniaListRelationFilter
-  recompensas?: Prisma.RecompensaListRelationFilter
 }
 
 export type ClienteOrderByWithRelationInput = {
@@ -279,9 +276,6 @@ export type ClienteOrderByWithRelationInput = {
   usuario?: Prisma.UsuarioOrderByWithRelationInput
   negocio?: Prisma.NegocioOrderByWithRelationInput
   reservations?: Prisma.ReservationOrderByRelationAggregateInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionOrderByRelationAggregateInput
-  insignias?: Prisma.InsigniaOrderByRelationAggregateInput
-  recompensas?: Prisma.RecompensaOrderByRelationAggregateInput
   _relevance?: Prisma.ClienteOrderByRelevanceInput
 }
 
@@ -303,9 +297,6 @@ export type ClienteWhereUniqueInput = Prisma.AtLeast<{
   usuario?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
   negocio?: Prisma.XOR<Prisma.NegocioScalarRelationFilter, Prisma.NegocioWhereInput>
   reservations?: Prisma.ReservationListRelationFilter
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionListRelationFilter
-  insignias?: Prisma.InsigniaListRelationFilter
-  recompensas?: Prisma.RecompensaListRelationFilter
 }, "id" | "negocioId_googleId" | "negocioId_usuarioId" | "negocioId_id">
 
 export type ClienteOrderByWithAggregationInput = {
@@ -347,9 +338,6 @@ export type ClienteCreateInput = {
   usuario?: Prisma.UsuarioCreateNestedOneWithoutClientesInput
   negocio: Prisma.NegocioCreateNestedOneWithoutClientesInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteUncheckedCreateInput = {
@@ -362,9 +350,6 @@ export type ClienteUncheckedCreateInput = {
   usuarioId?: number | null
   negocioId: number
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteUpdateInput = {
@@ -376,9 +361,6 @@ export type ClienteUpdateInput = {
   usuario?: Prisma.UsuarioUpdateOneWithoutClientesNestedInput
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutClientesNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateInput = {
@@ -391,9 +373,6 @@ export type ClienteUncheckedUpdateInput = {
   usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   negocioId?: Prisma.IntFieldUpdateOperationsInput | number
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteCreateManyInput = {
@@ -613,48 +592,6 @@ export type ClienteUpdateOneRequiredWithoutReservationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClienteUpdateToOneWithWhereWithoutReservationsInput, Prisma.ClienteUpdateWithoutReservationsInput>, Prisma.ClienteUncheckedUpdateWithoutReservationsInput>
 }
 
-export type ClienteCreateNestedOneWithoutTarjetasFidelizacionInput = {
-  create?: Prisma.XOR<Prisma.ClienteCreateWithoutTarjetasFidelizacionInput, Prisma.ClienteUncheckedCreateWithoutTarjetasFidelizacionInput>
-  connectOrCreate?: Prisma.ClienteCreateOrConnectWithoutTarjetasFidelizacionInput
-  connect?: Prisma.ClienteWhereUniqueInput
-}
-
-export type ClienteUpdateOneRequiredWithoutTarjetasFidelizacionNestedInput = {
-  create?: Prisma.XOR<Prisma.ClienteCreateWithoutTarjetasFidelizacionInput, Prisma.ClienteUncheckedCreateWithoutTarjetasFidelizacionInput>
-  connectOrCreate?: Prisma.ClienteCreateOrConnectWithoutTarjetasFidelizacionInput
-  upsert?: Prisma.ClienteUpsertWithoutTarjetasFidelizacionInput
-  connect?: Prisma.ClienteWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ClienteUpdateToOneWithWhereWithoutTarjetasFidelizacionInput, Prisma.ClienteUpdateWithoutTarjetasFidelizacionInput>, Prisma.ClienteUncheckedUpdateWithoutTarjetasFidelizacionInput>
-}
-
-export type ClienteCreateNestedOneWithoutInsigniasInput = {
-  create?: Prisma.XOR<Prisma.ClienteCreateWithoutInsigniasInput, Prisma.ClienteUncheckedCreateWithoutInsigniasInput>
-  connectOrCreate?: Prisma.ClienteCreateOrConnectWithoutInsigniasInput
-  connect?: Prisma.ClienteWhereUniqueInput
-}
-
-export type ClienteUpdateOneRequiredWithoutInsigniasNestedInput = {
-  create?: Prisma.XOR<Prisma.ClienteCreateWithoutInsigniasInput, Prisma.ClienteUncheckedCreateWithoutInsigniasInput>
-  connectOrCreate?: Prisma.ClienteCreateOrConnectWithoutInsigniasInput
-  upsert?: Prisma.ClienteUpsertWithoutInsigniasInput
-  connect?: Prisma.ClienteWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ClienteUpdateToOneWithWhereWithoutInsigniasInput, Prisma.ClienteUpdateWithoutInsigniasInput>, Prisma.ClienteUncheckedUpdateWithoutInsigniasInput>
-}
-
-export type ClienteCreateNestedOneWithoutRecompensasInput = {
-  create?: Prisma.XOR<Prisma.ClienteCreateWithoutRecompensasInput, Prisma.ClienteUncheckedCreateWithoutRecompensasInput>
-  connectOrCreate?: Prisma.ClienteCreateOrConnectWithoutRecompensasInput
-  connect?: Prisma.ClienteWhereUniqueInput
-}
-
-export type ClienteUpdateOneRequiredWithoutRecompensasNestedInput = {
-  create?: Prisma.XOR<Prisma.ClienteCreateWithoutRecompensasInput, Prisma.ClienteUncheckedCreateWithoutRecompensasInput>
-  connectOrCreate?: Prisma.ClienteCreateOrConnectWithoutRecompensasInput
-  upsert?: Prisma.ClienteUpsertWithoutRecompensasInput
-  connect?: Prisma.ClienteWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ClienteUpdateToOneWithWhereWithoutRecompensasInput, Prisma.ClienteUpdateWithoutRecompensasInput>, Prisma.ClienteUncheckedUpdateWithoutRecompensasInput>
-}
-
 export type ClienteCreateWithoutNegocioInput = {
   nombre: string
   apellido?: string | null
@@ -663,9 +600,6 @@ export type ClienteCreateWithoutNegocioInput = {
   email?: string | null
   usuario?: Prisma.UsuarioCreateNestedOneWithoutClientesInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteUncheckedCreateWithoutNegocioInput = {
@@ -677,9 +611,6 @@ export type ClienteUncheckedCreateWithoutNegocioInput = {
   email?: string | null
   usuarioId?: number | null
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteCreateOrConnectWithoutNegocioInput = {
@@ -730,9 +661,6 @@ export type ClienteCreateWithoutUsuarioInput = {
   email?: string | null
   negocio: Prisma.NegocioCreateNestedOneWithoutClientesInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteUncheckedCreateWithoutUsuarioInput = {
@@ -744,9 +672,6 @@ export type ClienteUncheckedCreateWithoutUsuarioInput = {
   email?: string | null
   negocioId: number
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteCreateOrConnectWithoutUsuarioInput = {
@@ -783,9 +708,6 @@ export type ClienteCreateWithoutReservationsInput = {
   email?: string | null
   usuario?: Prisma.UsuarioCreateNestedOneWithoutClientesInput
   negocio: Prisma.NegocioCreateNestedOneWithoutClientesInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteUncheckedCreateWithoutReservationsInput = {
@@ -797,9 +719,6 @@ export type ClienteUncheckedCreateWithoutReservationsInput = {
   email?: string | null
   usuarioId?: number | null
   negocioId: number
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutClienteInput
 }
 
 export type ClienteCreateOrConnectWithoutReservationsInput = {
@@ -826,9 +745,6 @@ export type ClienteUpdateWithoutReservationsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usuario?: Prisma.UsuarioUpdateOneWithoutClientesNestedInput
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutClientesNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateWithoutReservationsInput = {
@@ -840,219 +756,6 @@ export type ClienteUncheckedUpdateWithoutReservationsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   negocioId?: Prisma.IntFieldUpdateOperationsInput | number
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutClienteNestedInput
-}
-
-export type ClienteCreateWithoutTarjetasFidelizacionInput = {
-  nombre: string
-  apellido?: string | null
-  telefono?: string | null
-  googleId?: string | null
-  email?: string | null
-  usuario?: Prisma.UsuarioCreateNestedOneWithoutClientesInput
-  negocio: Prisma.NegocioCreateNestedOneWithoutClientesInput
-  reservations?: Prisma.ReservationCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaCreateNestedManyWithoutClienteInput
-}
-
-export type ClienteUncheckedCreateWithoutTarjetasFidelizacionInput = {
-  id?: number
-  nombre: string
-  apellido?: string | null
-  telefono?: string | null
-  googleId?: string | null
-  email?: string | null
-  usuarioId?: number | null
-  negocioId: number
-  reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutClienteInput
-}
-
-export type ClienteCreateOrConnectWithoutTarjetasFidelizacionInput = {
-  where: Prisma.ClienteWhereUniqueInput
-  create: Prisma.XOR<Prisma.ClienteCreateWithoutTarjetasFidelizacionInput, Prisma.ClienteUncheckedCreateWithoutTarjetasFidelizacionInput>
-}
-
-export type ClienteUpsertWithoutTarjetasFidelizacionInput = {
-  update: Prisma.XOR<Prisma.ClienteUpdateWithoutTarjetasFidelizacionInput, Prisma.ClienteUncheckedUpdateWithoutTarjetasFidelizacionInput>
-  create: Prisma.XOR<Prisma.ClienteCreateWithoutTarjetasFidelizacionInput, Prisma.ClienteUncheckedCreateWithoutTarjetasFidelizacionInput>
-  where?: Prisma.ClienteWhereInput
-}
-
-export type ClienteUpdateToOneWithWhereWithoutTarjetasFidelizacionInput = {
-  where?: Prisma.ClienteWhereInput
-  data: Prisma.XOR<Prisma.ClienteUpdateWithoutTarjetasFidelizacionInput, Prisma.ClienteUncheckedUpdateWithoutTarjetasFidelizacionInput>
-}
-
-export type ClienteUpdateWithoutTarjetasFidelizacionInput = {
-  nombre?: Prisma.StringFieldUpdateOperationsInput | string
-  apellido?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  usuario?: Prisma.UsuarioUpdateOneWithoutClientesNestedInput
-  negocio?: Prisma.NegocioUpdateOneRequiredWithoutClientesNestedInput
-  reservations?: Prisma.ReservationUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUpdateManyWithoutClienteNestedInput
-}
-
-export type ClienteUncheckedUpdateWithoutTarjetasFidelizacionInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  nombre?: Prisma.StringFieldUpdateOperationsInput | string
-  apellido?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  negocioId?: Prisma.IntFieldUpdateOperationsInput | number
-  reservations?: Prisma.ReservationUncheckedUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutClienteNestedInput
-}
-
-export type ClienteCreateWithoutInsigniasInput = {
-  nombre: string
-  apellido?: string | null
-  telefono?: string | null
-  googleId?: string | null
-  email?: string | null
-  usuario?: Prisma.UsuarioCreateNestedOneWithoutClientesInput
-  negocio: Prisma.NegocioCreateNestedOneWithoutClientesInput
-  reservations?: Prisma.ReservationCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaCreateNestedManyWithoutClienteInput
-}
-
-export type ClienteUncheckedCreateWithoutInsigniasInput = {
-  id?: number
-  nombre: string
-  apellido?: string | null
-  telefono?: string | null
-  googleId?: string | null
-  email?: string | null
-  usuarioId?: number | null
-  negocioId: number
-  reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutClienteInput
-  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutClienteInput
-}
-
-export type ClienteCreateOrConnectWithoutInsigniasInput = {
-  where: Prisma.ClienteWhereUniqueInput
-  create: Prisma.XOR<Prisma.ClienteCreateWithoutInsigniasInput, Prisma.ClienteUncheckedCreateWithoutInsigniasInput>
-}
-
-export type ClienteUpsertWithoutInsigniasInput = {
-  update: Prisma.XOR<Prisma.ClienteUpdateWithoutInsigniasInput, Prisma.ClienteUncheckedUpdateWithoutInsigniasInput>
-  create: Prisma.XOR<Prisma.ClienteCreateWithoutInsigniasInput, Prisma.ClienteUncheckedCreateWithoutInsigniasInput>
-  where?: Prisma.ClienteWhereInput
-}
-
-export type ClienteUpdateToOneWithWhereWithoutInsigniasInput = {
-  where?: Prisma.ClienteWhereInput
-  data: Prisma.XOR<Prisma.ClienteUpdateWithoutInsigniasInput, Prisma.ClienteUncheckedUpdateWithoutInsigniasInput>
-}
-
-export type ClienteUpdateWithoutInsigniasInput = {
-  nombre?: Prisma.StringFieldUpdateOperationsInput | string
-  apellido?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  usuario?: Prisma.UsuarioUpdateOneWithoutClientesNestedInput
-  negocio?: Prisma.NegocioUpdateOneRequiredWithoutClientesNestedInput
-  reservations?: Prisma.ReservationUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUpdateManyWithoutClienteNestedInput
-}
-
-export type ClienteUncheckedUpdateWithoutInsigniasInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  nombre?: Prisma.StringFieldUpdateOperationsInput | string
-  apellido?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  negocioId?: Prisma.IntFieldUpdateOperationsInput | number
-  reservations?: Prisma.ReservationUncheckedUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutClienteNestedInput
-}
-
-export type ClienteCreateWithoutRecompensasInput = {
-  nombre: string
-  apellido?: string | null
-  telefono?: string | null
-  googleId?: string | null
-  email?: string | null
-  usuario?: Prisma.UsuarioCreateNestedOneWithoutClientesInput
-  negocio: Prisma.NegocioCreateNestedOneWithoutClientesInput
-  reservations?: Prisma.ReservationCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaCreateNestedManyWithoutClienteInput
-}
-
-export type ClienteUncheckedCreateWithoutRecompensasInput = {
-  id?: number
-  nombre: string
-  apellido?: string | null
-  telefono?: string | null
-  googleId?: string | null
-  email?: string | null
-  usuarioId?: number | null
-  negocioId: number
-  reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutClienteInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutClienteInput
-  insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutClienteInput
-}
-
-export type ClienteCreateOrConnectWithoutRecompensasInput = {
-  where: Prisma.ClienteWhereUniqueInput
-  create: Prisma.XOR<Prisma.ClienteCreateWithoutRecompensasInput, Prisma.ClienteUncheckedCreateWithoutRecompensasInput>
-}
-
-export type ClienteUpsertWithoutRecompensasInput = {
-  update: Prisma.XOR<Prisma.ClienteUpdateWithoutRecompensasInput, Prisma.ClienteUncheckedUpdateWithoutRecompensasInput>
-  create: Prisma.XOR<Prisma.ClienteCreateWithoutRecompensasInput, Prisma.ClienteUncheckedCreateWithoutRecompensasInput>
-  where?: Prisma.ClienteWhereInput
-}
-
-export type ClienteUpdateToOneWithWhereWithoutRecompensasInput = {
-  where?: Prisma.ClienteWhereInput
-  data: Prisma.XOR<Prisma.ClienteUpdateWithoutRecompensasInput, Prisma.ClienteUncheckedUpdateWithoutRecompensasInput>
-}
-
-export type ClienteUpdateWithoutRecompensasInput = {
-  nombre?: Prisma.StringFieldUpdateOperationsInput | string
-  apellido?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  usuario?: Prisma.UsuarioUpdateOneWithoutClientesNestedInput
-  negocio?: Prisma.NegocioUpdateOneRequiredWithoutClientesNestedInput
-  reservations?: Prisma.ReservationUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUpdateManyWithoutClienteNestedInput
-}
-
-export type ClienteUncheckedUpdateWithoutRecompensasInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  nombre?: Prisma.StringFieldUpdateOperationsInput | string
-  apellido?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  negocioId?: Prisma.IntFieldUpdateOperationsInput | number
-  reservations?: Prisma.ReservationUncheckedUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteCreateManyNegocioInput = {
@@ -1073,9 +776,6 @@ export type ClienteUpdateWithoutNegocioInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usuario?: Prisma.UsuarioUpdateOneWithoutClientesNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateWithoutNegocioInput = {
@@ -1087,9 +787,6 @@ export type ClienteUncheckedUpdateWithoutNegocioInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateManyWithoutNegocioInput = {
@@ -1120,9 +817,6 @@ export type ClienteUpdateWithoutUsuarioInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutClientesNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateWithoutUsuarioInput = {
@@ -1134,9 +828,6 @@ export type ClienteUncheckedUpdateWithoutUsuarioInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   negocioId?: Prisma.IntFieldUpdateOperationsInput | number
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutClienteNestedInput
-  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutClienteNestedInput
-  insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutClienteNestedInput
-  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutClienteNestedInput
 }
 
 export type ClienteUncheckedUpdateManyWithoutUsuarioInput = {
@@ -1156,16 +847,10 @@ export type ClienteUncheckedUpdateManyWithoutUsuarioInput = {
 
 export type ClienteCountOutputType = {
   reservations: number
-  tarjetasFidelizacion: number
-  insignias: number
-  recompensas: number
 }
 
 export type ClienteCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reservations?: boolean | ClienteCountOutputTypeCountReservationsArgs
-  tarjetasFidelizacion?: boolean | ClienteCountOutputTypeCountTarjetasFidelizacionArgs
-  insignias?: boolean | ClienteCountOutputTypeCountInsigniasArgs
-  recompensas?: boolean | ClienteCountOutputTypeCountRecompensasArgs
 }
 
 /**
@@ -1185,27 +870,6 @@ export type ClienteCountOutputTypeCountReservationsArgs<ExtArgs extends runtime.
   where?: Prisma.ReservationWhereInput
 }
 
-/**
- * ClienteCountOutputType without action
- */
-export type ClienteCountOutputTypeCountTarjetasFidelizacionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.TarjetaFidelizacionWhereInput
-}
-
-/**
- * ClienteCountOutputType without action
- */
-export type ClienteCountOutputTypeCountInsigniasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.InsigniaWhereInput
-}
-
-/**
- * ClienteCountOutputType without action
- */
-export type ClienteCountOutputTypeCountRecompensasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.RecompensaWhereInput
-}
-
 
 export type ClienteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1219,9 +883,6 @@ export type ClienteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   usuario?: boolean | Prisma.Cliente$usuarioArgs<ExtArgs>
   negocio?: boolean | Prisma.NegocioDefaultArgs<ExtArgs>
   reservations?: boolean | Prisma.Cliente$reservationsArgs<ExtArgs>
-  tarjetasFidelizacion?: boolean | Prisma.Cliente$tarjetasFidelizacionArgs<ExtArgs>
-  insignias?: boolean | Prisma.Cliente$insigniasArgs<ExtArgs>
-  recompensas?: boolean | Prisma.Cliente$recompensasArgs<ExtArgs>
   _count?: boolean | Prisma.ClienteCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cliente"]>
 
@@ -1243,9 +904,6 @@ export type ClienteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   usuario?: boolean | Prisma.Cliente$usuarioArgs<ExtArgs>
   negocio?: boolean | Prisma.NegocioDefaultArgs<ExtArgs>
   reservations?: boolean | Prisma.Cliente$reservationsArgs<ExtArgs>
-  tarjetasFidelizacion?: boolean | Prisma.Cliente$tarjetasFidelizacionArgs<ExtArgs>
-  insignias?: boolean | Prisma.Cliente$insigniasArgs<ExtArgs>
-  recompensas?: boolean | Prisma.Cliente$recompensasArgs<ExtArgs>
   _count?: boolean | Prisma.ClienteCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1255,9 +913,6 @@ export type $ClientePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     usuario: Prisma.$UsuarioPayload<ExtArgs> | null
     negocio: Prisma.$NegocioPayload<ExtArgs>
     reservations: Prisma.$ReservationPayload<ExtArgs>[]
-    tarjetasFidelizacion: Prisma.$TarjetaFidelizacionPayload<ExtArgs>[]
-    insignias: Prisma.$InsigniaPayload<ExtArgs>[]
-    recompensas: Prisma.$RecompensaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1614,9 +1269,6 @@ export interface Prisma__ClienteClient<T, Null = never, ExtArgs extends runtime.
   usuario<T extends Prisma.Cliente$usuarioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cliente$usuarioArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   negocio<T extends Prisma.NegocioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NegocioDefaultArgs<ExtArgs>>): Prisma.Prisma__NegocioClient<runtime.Types.Result.GetResult<Prisma.$NegocioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   reservations<T extends Prisma.Cliente$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cliente$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  tarjetasFidelizacion<T extends Prisma.Cliente$tarjetasFidelizacionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cliente$tarjetasFidelizacionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TarjetaFidelizacionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  insignias<T extends Prisma.Cliente$insigniasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cliente$insigniasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InsigniaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  recompensas<T extends Prisma.Cliente$recompensasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cliente$recompensasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecompensaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2042,78 +1694,6 @@ export type Cliente$reservationsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ReservationScalarFieldEnum | Prisma.ReservationScalarFieldEnum[]
-}
-
-/**
- * Cliente.tarjetasFidelizacion
- */
-export type Cliente$tarjetasFidelizacionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the TarjetaFidelizacion
-   */
-  select?: Prisma.TarjetaFidelizacionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the TarjetaFidelizacion
-   */
-  omit?: Prisma.TarjetaFidelizacionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.TarjetaFidelizacionInclude<ExtArgs> | null
-  where?: Prisma.TarjetaFidelizacionWhereInput
-  orderBy?: Prisma.TarjetaFidelizacionOrderByWithRelationInput | Prisma.TarjetaFidelizacionOrderByWithRelationInput[]
-  cursor?: Prisma.TarjetaFidelizacionWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.TarjetaFidelizacionScalarFieldEnum | Prisma.TarjetaFidelizacionScalarFieldEnum[]
-}
-
-/**
- * Cliente.insignias
- */
-export type Cliente$insigniasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Insignia
-   */
-  select?: Prisma.InsigniaSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Insignia
-   */
-  omit?: Prisma.InsigniaOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.InsigniaInclude<ExtArgs> | null
-  where?: Prisma.InsigniaWhereInput
-  orderBy?: Prisma.InsigniaOrderByWithRelationInput | Prisma.InsigniaOrderByWithRelationInput[]
-  cursor?: Prisma.InsigniaWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.InsigniaScalarFieldEnum | Prisma.InsigniaScalarFieldEnum[]
-}
-
-/**
- * Cliente.recompensas
- */
-export type Cliente$recompensasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Recompensa
-   */
-  select?: Prisma.RecompensaSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Recompensa
-   */
-  omit?: Prisma.RecompensaOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.RecompensaInclude<ExtArgs> | null
-  where?: Prisma.RecompensaWhereInput
-  orderBy?: Prisma.RecompensaOrderByWithRelationInput | Prisma.RecompensaOrderByWithRelationInput[]
-  cursor?: Prisma.RecompensaWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.RecompensaScalarFieldEnum | Prisma.RecompensaScalarFieldEnum[]
 }
 
 /**
