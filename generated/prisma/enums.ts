@@ -120,19 +120,3 @@ export const TipoConfiguracion = {
 } as const
 
 export type TipoConfiguracion = (typeof TipoConfiguracion)[keyof typeof TipoConfiguracion]
-
-
-export const EstadoTarjetaFidelizacion = {
-  ACTIVA: 'ACTIVA',
-  COMPLETADA: 'COMPLETADA'
-} as const
-
-export type EstadoTarjetaFidelizacion = (typeof EstadoTarjetaFidelizacion)[keyof typeof EstadoTarjetaFidelizacion]
-
-
-export const EstadoRecompensa = {
-  DISPONIBLE: 'DISPONIBLE',
-  CANJEADA: 'CANJEADA'
-} as const
-
-export type EstadoRecompensa = (typeof EstadoRecompensa)[keyof typeof EstadoRecompensa]

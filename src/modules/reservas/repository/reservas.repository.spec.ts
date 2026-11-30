@@ -1000,30 +1000,6 @@ describe('ReservasRepository', () => {
       expect(resultado).toBe(true);
     });
 
-    it('guarda el snapshot de la comisión al completar (HE-09)', async () => {
-      mockPrismaService.reservation.updateMany.mockResolvedValue({ count: 1 });
-
-      const resultado = await repository.completar(5, 37.5);
-
-      esperarConsultaAislada(mockPrismaService.reservation.updateMany, {
-        where: {
-          id: 5,
-          status: {
-            in: [
-              ReservationStatus.PENDING,
-              ReservationStatus.CONFIRMED,
-              ReservationStatus.IN_PROGRESS,
-            ],
-          },
-        },
-        data: {
-          status: ReservationStatus.COMPLETED,
-          porcentajeComisionReserva: 37.5,
-        },
-      });
-      expect(resultado).toBe(true);
-    });
-
     it('devuelve false cuando ninguna fila se actualiza (estado no completable)', async () => {
       mockPrismaService.reservation.updateMany.mockResolvedValue({ count: 0 });
 

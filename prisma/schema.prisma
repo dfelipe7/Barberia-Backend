@@ -85,12 +85,6 @@ model Negocio {
   /// Perfil público de marca y ubicación (relación 1:1).
   perfil             PerfilNegocio?
   redesSociales      RedSocialNegocio[]
-  // HE-11: fidelización.
-  tarjetasFidelizacion TarjetaFidelizacion[]
-  insignias            Insignia[]
-  recompensas          Recompensa[]
-  // HE-09: pagos de comisiones a barberos.
-  pagosComision        PagoComision[]
 
   @@map("negocios")
 }
@@ -281,8 +275,6 @@ model Barbero {
   weeklySlots  BarberWeeklySlot[]
   blocks       BarberScheduleBlock[]
   reservations Reservation[]
-  // HE-09: pagos de comisiones liquidadas a este barbero.
-  pagosComision PagoComision[]
 
   @@unique([negocioId, usuarioId])
   /// Destino de las claves foráneas compuestas.
@@ -316,10 +308,6 @@ model Cliente {
   usuario      Usuario?      @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
   negocio      Negocio       @relation(fields: [negocioId], references: [id], onDelete: Restrict)
   reservations Reservation[]
-  // HE-11: fidelización.
-  tarjetasFidelizacion TarjetaFidelizacion[]
-  insignias            Insignia[]
-  recompensas          Recompensa[]
 
   /// La misma identidad de Google puede tener una ficha en cada negocio.
   @@unique([negocioId, googleId])
@@ -626,10 +614,6 @@ model Reservation {
   // Precio del servicio aplicado al crear la reserva (calculado en el servidor).
   // `NULL` para reservas creadas antes de que existiera esta columna.
   precioReservado     Decimal?          @db.Decimal(10, 2)
-  // HE-09: porcentaje de comisión vigente al completar la reserva. `NULL` en
-  // reservas completadas antes de que existiera el snapshot (no se inventa
-  // un porcentaje retroactivo).
-  porcentajeComisionReserva Decimal?    @db.Decimal(5, 2)
   // Hash del token criptográfico de gestión para reservas de invitados.
   // Permite modificar o cancelar la reserva sin requerir inicio de sesión.
   // `NULL` para reservas creadas por clientes autenticados o anteriores a esta columna.
@@ -667,18 +651,12 @@ model Reservation {
   /// barberías son dos intentos distintos, y una clave nunca permite acceder a
   /// una reserva de otro negocio.
   idempotencyKey String?  @db.VarChar(64)
-  /// HE-11: insignias de fidelización acreditadas por esta reserva.
-  insignias      Insignia[]
-  /// HE-09: pago de la comisión de esta reserva (como máximo uno).
-  pagoComision   PagoComision?
 
   // Unicidad de franja ocupada: `slotActivo` es NULL para estados no ocupantes,
   // y NULL no colisiona en MySQL/MariaDB, de modo que varias reservas canceladas
   // coexisten y solo una activa por franja (re-reserva tras CANCELLED).
   @@unique([barberoId, date, startTime, slotActivo])
   @@unique([negocioId, idempotencyKey])
-  /// Destino de claves foráneas compuestas (HE-11: `Insignia`).
-  @@unique([negocioId, id])
   // Consulta de ocupación por fecha concreta (método 1 del puerto HE-08).
   @@index([barberoId, date, status])
   // Consulta de ocupación recurrente sin fecha (método 2 del puerto HE-08).
@@ -688,30 +666,7 @@ model Reservation {
   @@index([clienteId])
   // Filtro por negocio (aislamiento multitenant).
   @@index([negocioId])
-  // HE-09: reportes de ingresos filtrados por negocio, estado y fecha.
-  @@index([negocioId, status, date])
   @@map("reservations")
-}
-
-/// HE-09: pago de la comisión de una reserva ya completada.
-/// Una reserva se paga como máximo una vez por negocio; el índice único es la
-/// barrera de idempotencia. Todas las claves foráneas son compuestas con
-/// `negocioId` para impedir cruzar datos de dos barberías.
-model PagoComision {
-  id        Int      @id @default(autoincrement())
-  negocioId Int
-  reservaId Int
-  barberoId Int
-  monto     Decimal  @db.Decimal(10, 2)
-  pagadoEn  DateTime @default(now())
-
-  negocio Negocio     @relation(fields: [negocioId], references: [id], onDelete: Restrict)
-  reserva Reservation @relation(fields: [negocioId, reservaId], references: [negocioId, id], onDelete: Restrict)
-  barbero Barbero     @relation(fields: [negocioId, barberoId], references: [negocioId, id], onDelete: Restrict)
-
-  @@unique([negocioId, reservaId])
-  @@index([negocioId, barberoId, pagadoEn])
-  @@map("pagos_comisiones")
 }
 
 // ---------------------------------------------------------------------------
@@ -816,115 +771,4 @@ model ConfiguracionNegocio {
 
   @@unique([negocioId, clave])
   @@map("configuraciones_negocio")
-}
-
-// ---------------------------------------------------------------------------
-// HE-11: fidelización (tarjeta por cliente y barbería)
-// ---------------------------------------------------------------------------
-
-/// Estado del ciclo de una tarjeta.
-///
-/// `ACTIVA` acumula insignias; `COMPLETADA` es el ciclo cerrado al alcanzar la
-/// meta y conserva su historial (y su recompensa). El ciclo activo de un
-/// cliente es el de mayor `ciclo` con estado `ACTIVA`.
-enum EstadoTarjetaFidelizacion {
-  ACTIVA
-  COMPLETADA
-}
-
-/// Estado de la recompensa emitida al completar una tarjeta.
-///
-/// HU-04 exige que el cliente pueda consultar su estado. El canje todavía no
-/// existe (ver DEBT-009): `CANJEADA` queda disponible para esa fase.
-enum EstadoRecompensa {
-  DISPONIBLE
-  CANJEADA
-}
-
-/// Ciclo de fidelización de un cliente en un negocio.
-///
-/// REGLAS (HE-11-HU-01/HU-04):
-/// - Un ciclo por `(negocioId, clienteId, ciclo)`: la creación es idempotente y
-///   un cliente nunca tiene dos tarjetas del mismo ciclo.
-/// - `insignias` es el contador del ciclo (0..meta). Se incrementa en la misma
-///   transacción que inserta la insignia, de modo que el contador y el detalle
-///   no pueden desincronizarse.
-/// - Al llegar a la meta se marca `COMPLETADA`, se emite la recompensa y se
-///   abre el ciclo siguiente en 0.
-/// - Cada barbería conserva su propio progreso: la tarjeta es tenant-scoped.
-model TarjetaFidelizacion {
-  id             Int                      @id @default(autoincrement())
-  negocioId      Int
-  clienteId      Int
-  ciclo          Int                      @default(1)
-  insignias      Int                      @default(0)
-  estado         EstadoTarjetaFidelizacion @default(ACTIVA)
-  creadaEn       DateTime                 @default(now())
-  actualizadaEn  DateTime                 @updatedAt
-  completadaEn   DateTime?
-
-  negocio            Negocio     @relation(fields: [negocioId], references: [id], onDelete: Restrict)
-  cliente            Cliente     @relation(fields: [negocioId, clienteId], references: [negocioId, id], onDelete: Restrict)
-  insigniasOtorgadas Insignia[]
-  recompensa         Recompensa?
-
-  @@unique([negocioId, clienteId, ciclo])
-  /// Destino de claves foráneas compuestas.
-  @@unique([negocioId, id])
-  @@index([negocioId, clienteId, estado])
-  @@map("tarjetas_fidelizacion")
-}
-
-/// Insignia otorgada por una reserva COMPLETED.
-///
-/// IDEMPOTENCIA: `@@unique([negocioId, reservaId])` es el candado real. Un
-/// reintento de la acreditación choca contra el índice y no suma una segunda
-/// insignia, aunque el proceso se ejecute dos veces en paralelo.
-///
-/// `otorgadaEn` es el instante en que se acreditó (la transición a COMPLETED);
-/// la fecha del servicio vive en la reserva asociada.
-model Insignia {
-  id         Int      @id @default(autoincrement())
-  negocioId  Int
-  tarjetaId  Int
-  clienteId  Int
-  reservaId  Int
-  otorgadaEn DateTime @default(now())
-
-  negocio Negocio             @relation(fields: [negocioId], references: [id], onDelete: Restrict)
-  tarjeta TarjetaFidelizacion @relation(fields: [negocioId, tarjetaId], references: [negocioId, id], onDelete: Restrict)
-  cliente Cliente             @relation(fields: [negocioId, clienteId], references: [negocioId, id], onDelete: Restrict)
-  reserva Reservation         @relation(fields: [negocioId, reservaId], references: [negocioId, id], onDelete: Restrict)
-
-  @@unique([negocioId, reservaId])
-  @@index([negocioId, tarjetaId])
-  @@index([negocioId, clienteId])
-  @@map("insignias")
-}
-
-/// Recompensa emitida al completar una tarjeta.
-///
-/// ALCANCE ACTUAL (DEBT-009): el beneficio es DESCRIPTIVO y configurable por
-/// barbería (`fidelizacion_recompensa_descripcion`). No genera un descuento ni
-/// un cupón canjeable: la definición concreta del beneficio (servicio gratis,
-/// porcentaje, vigencia, combinación) sigue pendiente de negocio.
-model Recompensa {
-  id          Int              @id @default(autoincrement())
-  negocioId   Int
-  tarjetaId   Int
-  clienteId   Int
-  ciclo       Int
-  descripcion String           @db.VarChar(255)
-  estado      EstadoRecompensa @default(DISPONIBLE)
-  emitidaEn   DateTime         @default(now())
-  canjeadaEn  DateTime?
-
-  negocio Negocio             @relation(fields: [negocioId], references: [id], onDelete: Restrict)
-  tarjeta TarjetaFidelizacion @relation(fields: [negocioId, tarjetaId], references: [negocioId, id], onDelete: Restrict)
-  cliente Cliente             @relation(fields: [negocioId, clienteId], references: [negocioId, id], onDelete: Restrict)
-
-  /// Una recompensa por tarjeta completada.
-  @@unique([negocioId, tarjetaId])
-  @@index([negocioId, clienteId, estado])
-  @@map("recompensas")
 }

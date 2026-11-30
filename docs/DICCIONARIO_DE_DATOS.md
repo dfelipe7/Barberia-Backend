@@ -28,13 +28,6 @@ erDiagram
     NEGOCIO ||--o{ RESERVATION : "procesa (1:N)"
     NEGOCIO ||--o{ CONFIGURACION_NEGOCIO : "parametriza (1:N)"
     NEGOCIO ||--o{ WHATSAPP_PLANTILLA : "personaliza (1:N)"
-    NEGOCIO ||--o{ TARJETA_FIDELIZACION : "fideliza (1:N)"
-    NEGOCIO ||--o{ INSIGNIA : "acredita (1:N)"
-    NEGOCIO ||--o{ RECOMPENSA : "premia (1:N)"
-    CLIENTE ||--o{ TARJETA_FIDELIZACION : "posee (1:N)"
-    TARJETA_FIDELIZACION ||--o{ INSIGNIA : "acumula (1:N)"
-    TARJETA_FIDELIZACION ||--o| RECOMPENSA : "genera (1:1)"
-    RESERVATION ||--o| INSIGNIA : "acredita (1:1)"
 
     USUARIO ||--o{ ADMINISTRADOR : "identidad (1:N)"
     USUARIO ||--o{ BARBERO : "identidad (1:N)"
@@ -76,8 +69,6 @@ erDiagram
 | **`ScheduleBlockReason`**| `PERSONAL`, `MEDICAL`, `VACATION`, `OTHER` | Motivo de auditoría del bloqueo de agenda del barbero. |
 | **`ReservationStatus`** | `PENDING`, `CONFIRMED`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`, `NO_SHOW` | Ciclo de vida de la cita. Solo `CANCELLED` libera la franja horaria. |
 | **`TipoConfiguracion`** | `TEXTO`, `NUMERO`, `BOOLEANO`, `JSON` | Tipado de validación segura para valores en tablas de configuración. |
-| **`EstadoTarjetaFidelizacion`** | `ACTIVA`, `COMPLETADA` | Ciclo abierto (acumula insignias) o cerrado (conserva historial y recompensa) — HE-11. |
-| **`EstadoRecompensa`** | `DISPONIBLE`, `CANJEADA` | Estado del beneficio emitido al completar una tarjeta; el canje aún no existe (`DEBT-009`). |
 
 ---
 
@@ -320,7 +311,6 @@ Motor transaccional de citas. Diseñado con columna generada para control de con
 | `endTime` | `VARCHAR(5)` | No | — | — | Hora estimada de fin (`HH:mm`). |
 | `status` | `ENUM` | No | — | `'PENDING'` | Estado (`PENDING`, `CONFIRMED`, `COMPLETED`, `CANCELLED`, `NO_SHOW`). |
 | `precioReservado`| `DECIMAL(10,2)`| Sí| — | `NULL` | Snapshot del precio al momento de reservar. |
-| `porcentajeComisionReserva`| `DECIMAL(5,2)`| Sí| — | `NULL` | HE-09: comisión vigente congelada al completar. `NULL` en reservas previas a HE-09 (fallback al porcentaje actual, `DEBT-010`). |
 | `gestionTokenHash`| `VARCHAR(255)`| Sí| — | `NULL` | Hash criptográfico del token de invitado para validación constante. |
 | `gestionTokenCifrado`| `VARCHAR(255)`| Sí| — | `NULL` | Token de invitado cifrado (AES-256-GCM) para idempotencia. |
 | `recordatorioEnviado`| `TINYINT(1)`| No| — | `0` (`false`)| Flag de control para recordatorio automático por WhatsApp. |
@@ -333,7 +323,6 @@ Motor transaccional de citas. Diseñado con columna generada para control de con
   `UNIQUE (barberoId, date, startTime, slotActivo)`  
   *Garantía Matemática:* En MySQL/MariaDB los valores `NULL` no colisionan. Por tanto, pueden coexistir infinitas reservas `CANCELLED` (`slotActivo = NULL`) en una franja, pero **solo una activa** (`slotActivo = 1`), permitiendo la re-reserva atómica.
 * **Índice UNIQUE de Idempotencia:** `(negocioId, idempotencyKey)`.
-* **Índice de reportes (HE-09):** `(negocioId, status, date)` (filtro de reservas completadas por rango).
 
 ---
 
@@ -435,84 +424,6 @@ Promociones y reducciones porcentuales aplicadas a productos o servicios especí
 * **Índice 1:** `(negocioId, tipo)` (Optimiza consultas de promociones filtradas por tipo de ítem).
 * **Índice 2:** `(productoId)` (Optimiza verificación de precio con descuento en ventas de mostrador).
 * **Índice 3:** `(servicioId)` (Optimiza cálculo de tarifa con descuento en agendamiento de turnos).
-
----
-
-### 3.19 `tarjetas_fidelizacion` (Modelo: `TarjetaFidelizacion`)
-Ciclos de la tarjeta de fidelización de un cliente en una barbería (HE-11). Un ciclo `ACTIVA` acumula insignias; al alcanzar la meta se marca `COMPLETADA` y se abre el ciclo siguiente. Aislamiento multitenant por `negocioId`.
-
-| Columna | Tipo SQL | Nulo | Clave | Valor por Defecto | Descripción |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| `id` | `INT` | No | **PK** | `AUTO_INCREMENT` | Identificador único de la tarjeta (ciclo). |
-| `negocioId` | `INT` | No | **FK** | — | Negocio dueño de la tarjeta (`ON DELETE RESTRICT`). |
-| `clienteId` | `INT` | No | **FK** | — | Cliente titular, referenciado por `(negocioId, id)`. |
-| `ciclo` | `INT` | No | — | `1` | Número de ciclo (1 = primera tarjeta). |
-| `insignias` | `INT` | No | — | `0` | Insignias acumuladas en el ciclo (0..meta). |
-| `estado` | `ENUM` | No | — | `ACTIVA` | `ACTIVA` o `COMPLETADA`. |
-| `creadaEn` | `DATETIME(3)` | No | — | `CURRENT_TIMESTAMP` | Fecha de creación. |
-| `actualizadaEn` | `DATETIME(3)` | No | — | `AUTO UPDATE` | Fecha de última actualización. |
-| `completadaEn` | `DATETIME(3)` | Sí | — | `NULL` | Instante en que se cerró el ciclo. |
-
-* **Restricción UNIQUE 1:** `(negocioId, clienteId, ciclo)` (una sola tarjeta por cliente y ciclo).
-* **Restricción UNIQUE 2:** `(negocioId, id)` (destino de las claves foráneas compuestas).
-* **Índice 1:** `(negocioId, clienteId, estado)` (localiza el ciclo activo o los completados del cliente).
-
----
-
-### 3.20 `insignias` (Modelo: `Insignia`)
-Insignia otorgada por una reserva en estado `COMPLETED` (HE-11-HU-02). Aislamiento multitenant por `negocioId`.
-
-| Columna | Tipo SQL | Nulo | Clave | Valor por Defecto | Descripción |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| `id` | `INT` | No | **PK** | `AUTO_INCREMENT` | Identificador único de la insignia. |
-| `negocioId` | `INT` | No | **FK** | — | Negocio dueño de la insignia (`ON DELETE RESTRICT`). |
-| `tarjetaId` | `INT` | No | **FK** | — | Tarjeta que acumula la insignia, vía `(negocioId, id)`. |
-| `clienteId` | `INT` | No | **FK** | — | Cliente beneficiario, vía `(negocioId, id)`. |
-| `reservaId` | `INT` | No | **FK / UK** | — | Reserva que la origina, vía `(negocioId, id)`. |
-| `otorgadaEn` | `DATETIME(3)` | No | — | `CURRENT_TIMESTAMP` | Instante de acreditación. |
-
-* **Restricción UNIQUE 1:** `(negocioId, reservaId)` (una reserva otorga como máximo una insignia; es el candado de idempotencia).
-* **Índice 1:** `(negocioId, tarjetaId)` (detalle de una tarjeta).
-* **Índice 2:** `(negocioId, clienteId)` (historial del cliente).
-
----
-
-### 3.21 `recompensas` (Modelo: `Recompensa`)
-Recompensa emitida al completar una tarjeta (HE-11-HU-04). Actualmente es descriptiva y no se canjea (ver `DEBT-009`). Aislamiento multitenant por `negocioId`.
-
-| Columna | Tipo SQL | Nulo | Clave | Valor por Defecto | Descripción |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| `id` | `INT` | No | **PK** | `AUTO_INCREMENT` | Identificador único de la recompensa. |
-| `negocioId` | `INT` | No | **FK** | — | Negocio que la emite (`ON DELETE RESTRICT`). |
-| `tarjetaId` | `INT` | No | **FK / UK** | — | Tarjeta completada que la genera, vía `(negocioId, id)`. |
-| `clienteId` | `INT` | No | **FK** | — | Cliente beneficiario, vía `(negocioId, id)`. |
-| `ciclo` | `INT` | No | — | — | Ciclo completado que la origina. |
-| `descripcion` | `VARCHAR(255)` | No | — | — | Texto del beneficio (`fidelizacion_recompensa_descripcion`). |
-| `estado` | `ENUM` | No | — | `DISPONIBLE` | `DISPONIBLE` o `CANJEADA` (canje pendiente, DEBT-009). |
-| `emitidaEn` | `DATETIME(3)` | No | — | `CURRENT_TIMESTAMP` | Fecha de emisión. |
-| `canjeadaEn` | `DATETIME(3)` | Sí | — | `NULL` | Fecha de canje (aún no se usa). |
-
-* **Restricción UNIQUE 1:** `(negocioId, tarjetaId)` (una recompensa por tarjeta completada).
-* **Índice 1:** `(negocioId, clienteId, estado)` (recompensas disponibles del cliente).
-
----
-
-### 3.22 `pagos_comisiones` (Modelo: `PagoComision`)
-Pago de la comisión de una reserva ya completada (HE-09-HU-07). Una reserva se paga como
-máximo una vez. Aislamiento multitenant por `negocioId`; las tres claves foráneas son
-compuestas para impedir cruces entre negocios.
-
-| Columna | Tipo SQL | Nulo | Clave | Valor por Defecto | Descripción |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| `id` | `INT` | No | **PK** | `AUTO_INCREMENT` | Identificador único del pago. |
-| `negocioId` | `INT` | No | **FK / UK** | — | Negocio dueño del pago (`ON DELETE RESTRICT`). |
-| `reservaId` | `INT` | No | **FK / UK** | — | Reserva pagada, vía `(negocioId, id)`. |
-| `barberoId` | `INT` | No | **FK** | — | Barbero beneficiario, vía `(negocioId, id)`. |
-| `monto` | `DECIMAL(10,2)` | No | — | — | Comisión pagada en COP, calculada al registrar. |
-| `pagadoEn` | `DATETIME(3)` | No | — | `CURRENT_TIMESTAMP` | Instante del registro del pago. |
-
-* **Restricción UNIQUE 1:** `(negocioId, reservaId)` (candado de idempotencia: impide pagar dos veces la misma comisión).
-* **Índice 1:** `(negocioId, barberoId, pagadoEn)` (liquidaciones por barbero y periodo).
 
 ---
 

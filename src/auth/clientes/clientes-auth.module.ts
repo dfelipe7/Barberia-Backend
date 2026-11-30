@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth.module';
 import { ReservasInfraModule } from '../../modules/reservas/reservas-infra.module';
-import { FidelizacionInfraModule } from '../../modules/fidelizacion/fidelizacion-infra.module';
 import { ClientesAuthService } from './clientes-auth.service';
 import { ClientesAuthController } from './clientes-auth.controller';
 import { ClienteJwtService } from './cliente-jwt.service';
@@ -20,7 +19,7 @@ import { ClienteOpcionalJwtAuthGuard } from './guards/cliente-opcional-jwt-auth.
  * compartido y el repositorio de clientes del dominio de reservas.
  */
 @Module({
-  imports: [AuthModule, ReservasInfraModule, FidelizacionInfraModule],
+  imports: [AuthModule, ReservasInfraModule],
   controllers: [ClientesAuthController],
   providers: [
     ClienteJwtService,

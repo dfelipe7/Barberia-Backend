@@ -71,7 +71,6 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { ServiciosRepository } from '../../servicios/repository/servicios.repository';
 import { BarberosRepository } from '../../usuarios/repository/barberos.repository';
 import { ConfiguracionService } from '../../configuracion/service/configuracion.service';
-import { FidelizacionService } from '../../fidelizacion/service/fidelizacion.service';
 import {
   CLAVES_CONFIGURACION,
   LIMITES_CITAS_DIARIAS,
@@ -170,7 +169,6 @@ export class ReservasService {
     private readonly configuracionService: ConfiguracionService,
     @Optional() private readonly whatsappService?: WhatsAppService,
     @Optional() private readonly descuentoEvaluador?: DescuentoEvaluadorService,
-    @Optional() private readonly fidelizacionService?: FidelizacionService,
   ) {}
 
   /**
@@ -1104,10 +1102,6 @@ export class ReservasService {
 
     // Idempotencia: repetir la petición no duplica efectos ni notificaciones.
     if (reserva.status === ReservationStatus.COMPLETED) {
-      // Auto-reparación: si una acreditación anterior falló, el reintento la
-      // completa sin sumar una segunda insignia (índice único por reserva).
-      await this.acreditarFidelizacion(reserva);
-
       return {
         mensaje: MENSAJE_RESERVA_COMPLETADA,
         id: reserva.id,
@@ -1117,15 +1111,7 @@ export class ReservasService {
 
     this.validarHoraDeFinalizacion(reserva);
 
-    // HE-09: se congela la comisión vigente del barbero en la reserva para que
-    // los reportes no cambien si el porcentaje se edita después.
-    const barbero = await this.barberosRepository.obtenerBarberoPorId(
-      reserva.barberoId,
-    );
-    const transiciono = await this.reservasRepository.completar(
-      reserva.id,
-      barbero ? Number(barbero.porcentajeComision) : undefined,
-    );
+    const transiciono = await this.reservasRepository.completar(reserva.id);
 
     if (transiciono) {
       this.logger.log(
@@ -1134,49 +1120,11 @@ export class ReservasService {
       this.dispararCompletadoWhatsApp(reserva);
     }
 
-    await this.acreditarFidelizacion(reserva);
-
     return {
       mensaje: MENSAJE_RESERVA_COMPLETADA,
       id: reserva.id,
       estado: ReservationStatus.COMPLETED,
     };
-  }
-
-  /**
-   * Acredita la insignia de fidelización de una reserva completada.
-   *
-   * HU-11-HU-02: solo se acredita a clientes identificados. Un invitado sin
-   * vínculo verificado (`googleId`/`usuarioId`) queda fuera hasta el flujo de
-   * vinculación de HE-11-HU-06.
-   *
-   * La acreditación es best-effort respecto a la respuesta HTTP: la reserva ya
-   * está completada y un fallo aquí no debe deshacerla. El reintento de
-   * `completarReserva` la repara (es idempotente).
-   */
-  private async acreditarFidelizacion(
-    reserva: ReservaCompletarRegistro,
-  ): Promise<void> {
-    if (!this.fidelizacionService) {
-      return;
-    }
-
-    const { googleId, usuarioId } = reserva.cliente;
-
-    if (!googleId && !usuarioId) {
-      return;
-    }
-
-    try {
-      await this.fidelizacionService.acreditarReservaCompletada(
-        reserva.id,
-        reserva.clienteId,
-      );
-    } catch (error) {
-      this.logger.error(
-        `FIDELIZACION: no se pudo acreditar la reserva ${reserva.id}: ${(error as Error).message}`,
-      );
-    }
   }
 
   /**
