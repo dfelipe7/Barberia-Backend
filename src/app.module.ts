@@ -27,6 +27,7 @@ import { NegociosModule } from './modules/negocios/negocios.module';
 import { NegocioContextoMiddleware } from './modules/negocios/middleware/negocio-contexto.middleware';
 import { PerfilNegocioModule } from './modules/perfil-negocio/perfil-negocio.module';
 import { FidelizacionModule } from './modules/fidelizacion/fidelizacion.module';
+import { ReportesModule } from './modules/reportes/reportes.module';
 import { AppLoggerModule } from './logger/logger.module';
 import { AlertsModule } from './modules/alerts/alerts.module';
 import { AllExceptionsFilter } from './logger/all-exceptions.filter';
@@ -80,6 +81,7 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
     NegociosModule,
     PerfilNegocioModule,
     FidelizacionModule,
+    ReportesModule,
     AppLoggerModule,
     AlertsModule,
   ],

@@ -66,6 +66,7 @@ export const ModelName = {
   BarberScheduleBlock: 'BarberScheduleBlock',
   GeneralClosure: 'GeneralClosure',
   Reservation: 'Reservation',
+  PagoComision: 'PagoComision',
   WhatsAppPlantilla: 'WhatsAppPlantilla',
   ConfiguracionSistema: 'ConfiguracionSistema',
   ConfiguracionNegocio: 'ConfiguracionNegocio',
@@ -309,6 +310,7 @@ export const ReservationScalarFieldEnum = {
   endTime: 'endTime',
   status: 'status',
   precioReservado: 'precioReservado',
+  porcentajeComisionReserva: 'porcentajeComisionReserva',
   gestionTokenHash: 'gestionTokenHash',
   gestionTokenCifrado: 'gestionTokenCifrado',
   recordatorioEnviado: 'recordatorioEnviado',
@@ -320,6 +322,18 @@ export const ReservationScalarFieldEnum = {
 } as const
 
 export type ReservationScalarFieldEnum = (typeof ReservationScalarFieldEnum)[keyof typeof ReservationScalarFieldEnum]
+
+
+export const PagoComisionScalarFieldEnum = {
+  id: 'id',
+  negocioId: 'negocioId',
+  reservaId: 'reservaId',
+  barberoId: 'barberoId',
+  monto: 'monto',
+  pagadoEn: 'pagadoEn'
+} as const
+
+export type PagoComisionScalarFieldEnum = (typeof PagoComisionScalarFieldEnum)[keyof typeof PagoComisionScalarFieldEnum]
 
 
 export const WhatsAppPlantillaScalarFieldEnum = {

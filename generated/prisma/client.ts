@@ -247,6 +247,14 @@ export type GeneralClosure = Prisma.GeneralClosureModel
  */
 export type Reservation = Prisma.ReservationModel
 /**
+ * Model PagoComision
+ * HE-09: pago de la comisión de una reserva ya completada.
+ * Una reserva se paga como máximo una vez por negocio; el índice único es la
+ * barrera de idempotencia. Todas las claves foráneas son compuestas con
+ * `negocioId` para impedir cruzar datos de dos barberías.
+ */
+export type PagoComision = Prisma.PagoComisionModel
+/**
  * Model WhatsAppPlantilla
  * Plantilla de mensaje de WhatsApp.
  * 

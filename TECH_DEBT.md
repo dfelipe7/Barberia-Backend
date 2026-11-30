@@ -17,6 +17,7 @@
 - [DEBT-007 — Test de uploads con describe anidado rompe la suite completa](#debt-007--test-de-uploads-con-describe-anidado-rompe-la-suite-completa)
 - [DEBT-008 — Producto no está cubierto por el aislamiento automático de Prisma](#debt-008--producto-no-está-cubierto-por-el-aislamiento-automático-de-prisma)
 - [DEBT-009 — La recompensa de fidelización es solo descriptiva (sin canje)](#debt-009--la-recompensa-de-fidelización-es-solo-descriptiva-sin-canje)
+- [DEBT-010 — Reservas previas a HE-09 sin snapshot de comisión](#debt-010--reservas-previas-a-he-09-sin-snapshot-de-comisión)
 
 ---
 
@@ -190,9 +191,33 @@
 
 ---
 
+### DEBT-010 — Reservas previas a HE-09 sin snapshot de comisión
+
+- **Severidad**: BAJA
+- **Área**: backend/reportes | datos
+- **Estado**: ACEPTADA
+- **Detectada**: 2026-11-29
+- **Origen**: sesión `.ai/sessions/2026-11-29/1600-reportes-he09.md` (HE-09).
+- **Descripción**: `porcentajeComisionReserva` se congela al completar una reserva
+  desde HE-09. Las reservas `COMPLETED` anteriores quedan en `NULL`: no existe el
+  porcentaje que estaba vigente cuando se completaron. Los reportes y el registro
+  de pagos usan como fallback el `Barbero.porcentajeComision` actual.
+- **Impacto**: si el porcentaje cambió después de completar una reserva antigua,
+  la comisión informada y el monto pagado pueden diferir del valor histórico real.
+  El total de ingresos no se ve afectado.
+- **Mitigación propuesta**: definir con negocio una política de backfill (por ejemplo,
+  usar el porcentaje vigente al momento de la migración y dejar constancia en el
+  pago), o aceptar el fallback como criterio contable documentado.
+- **Criterio de cierre**: toda reserva `COMPLETED` tiene un porcentaje auditable
+  originado en el momento de su finalización, y el reporte deja de usar el valor
+  vigente como fallback.
+- **Target**: sin fecha; requiere decisión contable.
+
+---
+
 ## Cómo añadir una entrada nueva
 
-1. Tomar el siguiente ID disponible (`DEBT-009`, …).
+1. Tomar el siguiente ID disponible (`DEBT-010`, …).
 2. Copiar la plantilla de `AGENTS.md` §10.3.
 3. Rellenar todos los campos salvo los opcionales.
 4. Añadir la entrada al índice.

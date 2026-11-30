@@ -320,6 +320,7 @@ Motor transaccional de citas. Diseñado con columna generada para control de con
 | `endTime` | `VARCHAR(5)` | No | — | — | Hora estimada de fin (`HH:mm`). |
 | `status` | `ENUM` | No | — | `'PENDING'` | Estado (`PENDING`, `CONFIRMED`, `COMPLETED`, `CANCELLED`, `NO_SHOW`). |
 | `precioReservado`| `DECIMAL(10,2)`| Sí| — | `NULL` | Snapshot del precio al momento de reservar. |
+| `porcentajeComisionReserva`| `DECIMAL(5,2)`| Sí| — | `NULL` | HE-09: comisión vigente congelada al completar. `NULL` en reservas previas a HE-09 (fallback al porcentaje actual, `DEBT-010`). |
 | `gestionTokenHash`| `VARCHAR(255)`| Sí| — | `NULL` | Hash criptográfico del token de invitado para validación constante. |
 | `gestionTokenCifrado`| `VARCHAR(255)`| Sí| — | `NULL` | Token de invitado cifrado (AES-256-GCM) para idempotencia. |
 | `recordatorioEnviado`| `TINYINT(1)`| No| — | `0` (`false`)| Flag de control para recordatorio automático por WhatsApp. |
@@ -332,6 +333,7 @@ Motor transaccional de citas. Diseñado con columna generada para control de con
   `UNIQUE (barberoId, date, startTime, slotActivo)`  
   *Garantía Matemática:* En MySQL/MariaDB los valores `NULL` no colisionan. Por tanto, pueden coexistir infinitas reservas `CANCELLED` (`slotActivo = NULL`) en una franja, pero **solo una activa** (`slotActivo = 1`), permitiendo la re-reserva atómica.
 * **Índice UNIQUE de Idempotencia:** `(negocioId, idempotencyKey)`.
+* **Índice de reportes (HE-09):** `(negocioId, status, date)` (filtro de reservas completadas por rango).
 
 ---
 
@@ -492,6 +494,25 @@ Recompensa emitida al completar una tarjeta (HE-11-HU-04). Actualmente es descri
 
 * **Restricción UNIQUE 1:** `(negocioId, tarjetaId)` (una recompensa por tarjeta completada).
 * **Índice 1:** `(negocioId, clienteId, estado)` (recompensas disponibles del cliente).
+
+---
+
+### 3.22 `pagos_comisiones` (Modelo: `PagoComision`)
+Pago de la comisión de una reserva ya completada (HE-09-HU-07). Una reserva se paga como
+máximo una vez. Aislamiento multitenant por `negocioId`; las tres claves foráneas son
+compuestas para impedir cruces entre negocios.
+
+| Columna | Tipo SQL | Nulo | Clave | Valor por Defecto | Descripción |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `id` | `INT` | No | **PK** | `AUTO_INCREMENT` | Identificador único del pago. |
+| `negocioId` | `INT` | No | **FK / UK** | — | Negocio dueño del pago (`ON DELETE RESTRICT`). |
+| `reservaId` | `INT` | No | **FK / UK** | — | Reserva pagada, vía `(negocioId, id)`. |
+| `barberoId` | `INT` | No | **FK** | — | Barbero beneficiario, vía `(negocioId, id)`. |
+| `monto` | `DECIMAL(10,2)` | No | — | — | Comisión pagada en COP, calculada al registrar. |
+| `pagadoEn` | `DATETIME(3)` | No | — | `CURRENT_TIMESTAMP` | Instante del registro del pago. |
+
+* **Restricción UNIQUE 1:** `(negocioId, reservaId)` (candado de idempotencia: impide pagar dos veces la misma comisión).
+* **Índice 1:** `(negocioId, barberoId, pagadoEn)` (liquidaciones por barbero y periodo).
 
 ---
 

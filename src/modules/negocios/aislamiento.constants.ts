@@ -21,6 +21,7 @@ export const MODELOS_TENANT_SCOPED = [
   'Descuento',
   'GeneralClosure',
   'Insignia',
+  'PagoComision',
   'PerfilNegocio',
   'Producto',
   'Recompensa',

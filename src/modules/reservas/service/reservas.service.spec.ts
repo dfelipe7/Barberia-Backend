@@ -86,6 +86,7 @@ describe('ReservasService', () => {
   const barberosRepository = {
     obtenerBarberoPorUsuarioId: jest.fn(),
     obtenerBarberoActivoPorId: jest.fn(),
+    obtenerBarberoPorId: jest.fn(),
   };
 
   const configuracionService = {
@@ -193,6 +194,10 @@ describe('ReservasService', () => {
       franjaDisponible,
     ]);
     reservasRepository.crearConBloqueo.mockResolvedValue(reservaCreada);
+    barberosRepository.obtenerBarberoPorId.mockResolvedValue({
+      id: 3,
+      porcentajeComision: '40.00',
+    });
     serviciosRepository.obtenerServicioActivoPorId.mockResolvedValue(
       servicioActivo,
     );
@@ -1758,7 +1763,22 @@ describe('ReservasService', () => {
       expect(respuesta.mensaje).toBe(MENSAJE_RESERVA_COMPLETADA);
       expect(respuesta.id).toBe(42);
       expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
-      expect(reservasRepository.completar).toHaveBeenCalledWith(42);
+      expect(reservasRepository.completar).toHaveBeenCalledWith(42, 40);
+    });
+
+    it('congela el porcentaje de comisión vigente al completar (HE-09)', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase(),
+      );
+      barberosRepository.obtenerBarberoPorId.mockResolvedValue({
+        id: 3,
+        porcentajeComision: '37.50',
+      });
+      reservasRepository.completar.mockResolvedValue(true);
+
+      await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
+
+      expect(reservasRepository.completar).toHaveBeenCalledWith(42, 37.5);
     });
 
     it('permite a SUPERADMIN completar cualquier reserva', async () => {

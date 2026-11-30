@@ -1117,7 +1117,15 @@ export class ReservasService {
 
     this.validarHoraDeFinalizacion(reserva);
 
-    const transiciono = await this.reservasRepository.completar(reserva.id);
+    // HE-09: se congela la comisión vigente del barbero en la reserva para que
+    // los reportes no cambien si el porcentaje se edita después.
+    const barbero = await this.barberosRepository.obtenerBarberoPorId(
+      reserva.barberoId,
+    );
+    const transiciono = await this.reservasRepository.completar(
+      reserva.id,
+      barbero ? Number(barbero.porcentajeComision) : undefined,
+    );
 
     if (transiciono) {
       this.logger.log(

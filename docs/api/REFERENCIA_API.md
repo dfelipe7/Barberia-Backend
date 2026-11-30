@@ -728,13 +728,85 @@ consulta su progreso.
 
 ---
 
-## 14. Cómo se verificó este documento
+## 14. Reportes financieros (`/reportes`)
 
-- Rutas, guards y roles: extraídos de los 17 controladores del proyecto
-  (`src/app.controller.ts`, `src/auth/**`, `src/modules/**`): **87 rutas** en el código.
-- Contraste con el documento OpenAPI generado en ejecución (`GET /api/docs-json`): el
-  backend expone **87 operaciones**, una por ruta. Las 87 están presentes en
-  `docs/api/REFERENCIA_API.md` (verificado en ambos sentidos por script).
+Reportes de la barbería activa (HE-09). Solo lectura, salvo el registro del pago
+de una comisión.
+
+- **Guard:** `JwtAuthGuard` + `RolesGuard`, con la cabecera `X-Negocio-Slug` (o
+  subdominio). Todo se acota al `negocioId` del contexto.
+- **Ingreso:** `precioReservado` de reservas `COMPLETADAS`, filtradas por `date`
+  (día de la cita, `YYYY-MM-DD`, inclusive). `CANCELLED` y `NO_SHOW` no cuentan.
+- **Moneda:** `COP`, constante documentada (el esquema no modela moneda).
+- **Comisión:** se usa el porcentaje congelado en `porcentajeComisionReserva` al
+  completar la reserva. Las completadas antes de HE-09 tienen `NULL` y usan el
+  porcentaje vigente del barbero como fallback (ver `DEBT-010`). Importes
+  redondeados a 2 decimales.
+- **Caja neta:** `totalIngresos - totalComisiones` (comisiones devengadas, ya
+  pagadas o no).
+
+| Método | Ruta | Rol | Cuerpo/Query | Respuesta |
+|---|---|---|---|---|
+| `GET` | `/reportes/ingresos` | `SUPERADMIN`, `ADMINISTRADOR` | `desde`, `hasta`, `barberoId` | `200` `IngresosResponseDto` |
+| `GET` | `/reportes/servicios` | `SUPERADMIN`, `ADMINISTRADOR`, `BARBERO` | `desde`, `hasta`, `barberoId` (solo admin), `limite` (1–200, por defecto 50) | `200` `ServiciosResponseDto` |
+| `GET` | `/reportes/comisiones` | `SUPERADMIN`, `ADMINISTRADOR` | `desde`, `hasta`, `barberoId` | `200` `ComisionesResponseDto` |
+| `POST` | `/reportes/comisiones/pagar` | `SUPERADMIN`, `ADMINISTRADOR` | `{ "reservaId": 42 }` | `200` `PagoComisionResponseDto` |
+
+### 14.1 Ejemplo de liquidación
+
+```json
+{
+  "moneda": "COP",
+  "desde": "2026-11-01",
+  "hasta": "2026-11-30",
+  "totalIngresos": 500000,
+  "totalComisiones": 200000,
+  "cajaNeta": 300000,
+  "totalPagado": 120000,
+  "totalPendiente": 80000,
+  "porBarbero": [
+    {
+      "barberoId": 3,
+      "nombre": "Carlos Gómez",
+      "porcentaje": 40,
+      "ingresos": 500000,
+      "comision": 200000,
+      "pagado": 120000,
+      "pendiente": 80000,
+      "reservas": 10
+    }
+  ],
+  "pendientes": [
+    {
+      "reservaId": 42,
+      "fecha": "2026-11-20T00:00:00.000Z",
+      "barberoId": 3,
+      "barbero": "Carlos Gómez",
+      "monto": 20000
+    }
+  ]
+}
+```
+
+- **Errores:** `400` si `desde > hasta` o si las fechas no son `YYYY-MM-DD`;
+  `403` si el rol no aplica o un barbero pide otro `barberoId`; `404` si la
+  reserva del pago no existe en el negocio; `409` si la reserva no está
+  `COMPLETED` o la comisión ya fue pagada (candado único
+  `(negocioId, reservaId)`).
+- `GET /reportes/servicios` expone `estadoComision` (`PAGADA`/`PENDIENTE`) por
+  reserva. El `barberoId` del barbero se resuelve desde el token: nunca se acepta
+  el de otro usuario.
+
+---
+
+## 15. Cómo se verificó este documento
+
+- Rutas, guards y roles: extraídos de los 18 controladores del proyecto
+  (`src/app.controller.ts`, `src/auth/**`, `src/modules/**`): **91 rutas** en el código
+  (87 previas + 4 de `src/modules/reportes/controller/reportes.controller.ts`).
+- OpenAPI: `docs/api/openapi.json` refleja el contrato anterior (87 operaciones).
+  Regenerar con `npm run openapi:export` al publicar HE-09; no se regeneró en esta
+  sesión.
 - Formato de error: `src/logger/all-exceptions.filter.ts`.
 - Resolución de tenant: `src/modules/negocios/service/negocio-resolucion.service.ts` y
   `src/modules/negocios/middleware/negocio-contexto.middleware.ts`.
@@ -745,6 +817,9 @@ consulta su progreso.
 - Fidelización: `src/modules/fidelizacion/controller/fidelizacion.controller.ts`,
   `src/modules/fidelizacion/service/fidelizacion.service.ts`,
   `src/modules/fidelizacion/repository/fidelizacion.repository.ts`.
+- Reportes: `src/modules/reportes/controller/reportes.controller.ts`,
+  `src/modules/reportes/service/reportes.service.ts`,
+  `src/modules/reportes/repository/reportes.repository.ts`.
 - Idempotencia y cifrado del token: `src/modules/reservas/service/reservas.service.ts`,
   `src/modules/reservas/repository/reservas.repository.ts`,
   `prisma/schema.prisma`.

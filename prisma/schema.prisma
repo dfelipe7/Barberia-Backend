@@ -89,6 +89,8 @@ model Negocio {
   tarjetasFidelizacion TarjetaFidelizacion[]
   insignias            Insignia[]
   recompensas          Recompensa[]
+  // HE-09: pagos de comisiones a barberos.
+  pagosComision        PagoComision[]
 
   @@map("negocios")
 }
@@ -279,6 +281,8 @@ model Barbero {
   weeklySlots  BarberWeeklySlot[]
   blocks       BarberScheduleBlock[]
   reservations Reservation[]
+  // HE-09: pagos de comisiones liquidadas a este barbero.
+  pagosComision PagoComision[]
 
   @@unique([negocioId, usuarioId])
   /// Destino de las claves foráneas compuestas.
@@ -622,6 +626,10 @@ model Reservation {
   // Precio del servicio aplicado al crear la reserva (calculado en el servidor).
   // `NULL` para reservas creadas antes de que existiera esta columna.
   precioReservado     Decimal?          @db.Decimal(10, 2)
+  // HE-09: porcentaje de comisión vigente al completar la reserva. `NULL` en
+  // reservas completadas antes de que existiera el snapshot (no se inventa
+  // un porcentaje retroactivo).
+  porcentajeComisionReserva Decimal?    @db.Decimal(5, 2)
   // Hash del token criptográfico de gestión para reservas de invitados.
   // Permite modificar o cancelar la reserva sin requerir inicio de sesión.
   // `NULL` para reservas creadas por clientes autenticados o anteriores a esta columna.
@@ -661,6 +669,8 @@ model Reservation {
   idempotencyKey String?  @db.VarChar(64)
   /// HE-11: insignias de fidelización acreditadas por esta reserva.
   insignias      Insignia[]
+  /// HE-09: pago de la comisión de esta reserva (como máximo uno).
+  pagoComision   PagoComision?
 
   // Unicidad de franja ocupada: `slotActivo` es NULL para estados no ocupantes,
   // y NULL no colisiona en MySQL/MariaDB, de modo que varias reservas canceladas
@@ -678,7 +688,30 @@ model Reservation {
   @@index([clienteId])
   // Filtro por negocio (aislamiento multitenant).
   @@index([negocioId])
+  // HE-09: reportes de ingresos filtrados por negocio, estado y fecha.
+  @@index([negocioId, status, date])
   @@map("reservations")
+}
+
+/// HE-09: pago de la comisión de una reserva ya completada.
+/// Una reserva se paga como máximo una vez por negocio; el índice único es la
+/// barrera de idempotencia. Todas las claves foráneas son compuestas con
+/// `negocioId` para impedir cruzar datos de dos barberías.
+model PagoComision {
+  id        Int      @id @default(autoincrement())
+  negocioId Int
+  reservaId Int
+  barberoId Int
+  monto     Decimal  @db.Decimal(10, 2)
+  pagadoEn  DateTime @default(now())
+
+  negocio Negocio     @relation(fields: [negocioId], references: [id], onDelete: Restrict)
+  reserva Reservation @relation(fields: [negocioId, reservaId], references: [negocioId, id], onDelete: Restrict)
+  barbero Barbero     @relation(fields: [negocioId, barberoId], references: [negocioId, id], onDelete: Restrict)
+
+  @@unique([negocioId, reservaId])
+  @@index([negocioId, barberoId, pagadoEn])
+  @@map("pagos_comisiones")
 }
 
 // ---------------------------------------------------------------------------

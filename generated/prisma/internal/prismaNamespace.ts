@@ -412,6 +412,7 @@ export const ModelName = {
   BarberScheduleBlock: 'BarberScheduleBlock',
   GeneralClosure: 'GeneralClosure',
   Reservation: 'Reservation',
+  PagoComision: 'PagoComision',
   WhatsAppPlantilla: 'WhatsAppPlantilla',
   ConfiguracionSistema: 'ConfiguracionSistema',
   ConfiguracionNegocio: 'ConfiguracionNegocio',
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "negocio" | "perfilNegocio" | "redSocialNegocio" | "usuario" | "administrador" | "barbero" | "cliente" | "servicio" | "producto" | "descuento" | "barberoServicio" | "barberWeeklySlot" | "barberScheduleBlock" | "generalClosure" | "reservation" | "whatsAppPlantilla" | "configuracionSistema" | "configuracionNegocio" | "tarjetaFidelizacion" | "insignia" | "recompensa"
+    modelProps: "negocio" | "perfilNegocio" | "redSocialNegocio" | "usuario" | "administrador" | "barbero" | "cliente" | "servicio" | "producto" | "descuento" | "barberoServicio" | "barberWeeklySlot" | "barberScheduleBlock" | "generalClosure" | "reservation" | "pagoComision" | "whatsAppPlantilla" | "configuracionSistema" | "configuracionNegocio" | "tarjetaFidelizacion" | "insignia" | "recompensa"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1427,6 +1428,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PagoComision: {
+      payload: Prisma.$PagoComisionPayload<ExtArgs>
+      fields: Prisma.PagoComisionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PagoComisionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PagoComisionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
+        }
+        findFirst: {
+          args: Prisma.PagoComisionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PagoComisionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
+        }
+        findMany: {
+          args: Prisma.PagoComisionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>[]
+        }
+        create: {
+          args: Prisma.PagoComisionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
+        }
+        createMany: {
+          args: Prisma.PagoComisionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PagoComisionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
+        }
+        update: {
+          args: Prisma.PagoComisionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PagoComisionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PagoComisionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PagoComisionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PagoComisionPayload>
+        }
+        aggregate: {
+          args: Prisma.PagoComisionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePagoComision>
+        }
+        groupBy: {
+          args: Prisma.PagoComisionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PagoComisionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PagoComisionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PagoComisionCountAggregateOutputType> | number
+        }
+      }
+    }
     WhatsAppPlantilla: {
       payload: Prisma.$WhatsAppPlantillaPayload<ExtArgs>
       fields: Prisma.WhatsAppPlantillaFieldRefs
@@ -2081,6 +2148,7 @@ export const ReservationScalarFieldEnum = {
   endTime: 'endTime',
   status: 'status',
   precioReservado: 'precioReservado',
+  porcentajeComisionReserva: 'porcentajeComisionReserva',
   gestionTokenHash: 'gestionTokenHash',
   gestionTokenCifrado: 'gestionTokenCifrado',
   recordatorioEnviado: 'recordatorioEnviado',
@@ -2092,6 +2160,18 @@ export const ReservationScalarFieldEnum = {
 } as const
 
 export type ReservationScalarFieldEnum = (typeof ReservationScalarFieldEnum)[keyof typeof ReservationScalarFieldEnum]
+
+
+export const PagoComisionScalarFieldEnum = {
+  id: 'id',
+  negocioId: 'negocioId',
+  reservaId: 'reservaId',
+  barberoId: 'barberoId',
+  monto: 'monto',
+  pagadoEn: 'pagadoEn'
+} as const
+
+export type PagoComisionScalarFieldEnum = (typeof PagoComisionScalarFieldEnum)[keyof typeof PagoComisionScalarFieldEnum]
 
 
 export const WhatsAppPlantillaScalarFieldEnum = {
@@ -2695,6 +2775,7 @@ export type GlobalOmitConfig = {
   barberScheduleBlock?: Prisma.BarberScheduleBlockOmit
   generalClosure?: Prisma.GeneralClosureOmit
   reservation?: Prisma.ReservationOmit
+  pagoComision?: Prisma.PagoComisionOmit
   whatsAppPlantilla?: Prisma.WhatsAppPlantillaOmit
   configuracionSistema?: Prisma.ConfiguracionSistemaOmit
   configuracionNegocio?: Prisma.ConfiguracionNegocioOmit
