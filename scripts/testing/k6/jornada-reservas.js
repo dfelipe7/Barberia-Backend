@@ -149,25 +149,24 @@ export function setup() {
     }
   }
 
-  // 2. Consultar disponibilidad REAL en Staging para recolectar 30 franjas libres garantizadas
+  // 2. Consultar disponibilidad REAL por barbero para recolectar cupos equilibrados
   const fechasCandidatas = obtenerDiasHabiles(25);
-  const turnosDisponibles = [];
-  let indiceServicio = 0;
+  const cuposPorBarbero = {};
+  const metaPorBarbero = Math.ceil(TOTAL_RESERVAS / barberosIds.length);
 
-  for (const fecha of fechasCandidatas) {
-    if (turnosDisponibles.length >= TOTAL_RESERVAS) break;
+  for (const barberoId of barberosIds) {
+    cuposPorBarbero[barberoId] = [];
+    const listaSrv = serviciosPorBarbero[barberoId] || [];
+    if (listaSrv.length === 0) continue;
 
-    for (const barberoId of barberosIds) {
-      if (turnosDisponibles.length >= TOTAL_RESERVAS) break;
+    let srvRotacion = 0;
 
-      const listaSrv = serviciosPorBarbero[barberoId] || [];
-      if (listaSrv.length === 0) continue;
+    for (const fecha of fechasCandidatas) {
+      if (cuposPorBarbero[barberoId].length >= TOTAL_RESERVAS) break;
 
-      // Rotar servicio para tener variedad real
-      const servicio = listaSrv[indiceServicio % listaSrv.length];
-      indiceServicio++;
-
-      const urlDisp = `${BASE_URL}/usuarios/barberos/${barberoId}/disponibilidad?servicioId=${servicio.id}&fecha=${fecha}`;
+      // Consultar disponibilidad usando el primer servicio para conocer los bloques libres del día
+      const servicioConsulta = listaSrv[0];
+      const urlDisp = `${BASE_URL}/usuarios/barberos/${barberoId}/disponibilidad?servicioId=${servicioConsulta.id}&fecha=${fecha}`;
       const resDisp = http.get(urlDisp, { headers });
 
       if (resDisp.status !== 200) continue;
@@ -180,30 +179,56 @@ export function setup() {
         continue;
       }
 
-      // Seleccionar franjas que no se solapen entre sí en el mismo día/barbero
+      // Seleccionar franjas que no se solapen y rotar el servicio en cada turno
       let ultimoFinMin = -1;
       for (const slot of slots) {
-        if (turnosDisponibles.length >= TOTAL_RESERVAS) break;
+        if (cuposPorBarbero[barberoId].length >= TOTAL_RESERVAS) break;
 
+        const servicioTurno = listaSrv[srvRotacion % listaSrv.length];
         const inicioMin = horaAMinutos(slot.startTime);
-        const finMin = slot.endTime ? horaAMinutos(slot.endTime) : inicioMin + servicio.duracion;
+        const duracionMax = Math.max(servicioTurno.duracion, servicioConsulta.duracion);
+        const finMin = slot.endTime ? horaAMinutos(slot.endTime) : inicioMin + duracionMax;
 
         if (inicioMin >= ultimoFinMin) {
-          turnosDisponibles.push({
+          cuposPorBarbero[barberoId].push({
             fecha,
             hora: slot.startTime,
             barberoId,
-            servicioId: servicio.id,
-            servicioNombre: servicio.nombre,
+            servicioId: servicioTurno.id,
+            servicioNombre: servicioTurno.nombre,
           });
-          ultimoFinMin = Math.max(finMin, inicioMin + servicio.duracion);
+          srvRotacion++;
+          ultimoFinMin = Math.max(finMin, inicioMin + duracionMax);
         }
       }
+
+      // Si ya superó la cuota equitativa y los demás también tienen, no hace falta seguir buscando tantos días
+      if (cuposPorBarbero[barberoId].length >= metaPorBarbero + 5) break;
     }
   }
 
+  // 3. Intercalar turnos entre todos los barberos activos (#6, #9, #6, #9...) hasta completar 30
+  const turnosDisponibles = [];
+  let ronda = 0;
+  while (turnosDisponibles.length < TOTAL_RESERVAS) {
+    let agregoEnRonda = false;
+    for (const barberoId of barberosIds) {
+      if (turnosDisponibles.length >= TOTAL_RESERVAS) break;
+      const lista = cuposPorBarbero[barberoId] || [];
+      if (ronda < lista.length) {
+        turnosDisponibles.push(lista[ronda]);
+        agregoEnRonda = true;
+      }
+    }
+    if (!agregoEnRonda) break;
+    ronda++;
+  }
+
   console.log(`[Setup] Barberos activos mapeados: ${barberosIds.length} (IDs: ${barberosIds.join(', ')})`);
-  console.log(`[Setup] Turnos libres reales recolectados en Staging: ${turnosDisponibles.length} / ${TOTAL_RESERVAS}`);
+  for (const bId of barberosIds) {
+    console.log(`[Setup]   -> Barbero #${bId}: ${cuposPorBarbero[bId].length} turnos libres encontrados`);
+  }
+  console.log(`[Setup] Turnos libres reales intercalados para la prueba: ${turnosDisponibles.length} / ${TOTAL_RESERVAS}`);
   if (turnosDisponibles.length > 0) {
     console.log(`[Setup] Ejemplo turno #1: ${turnosDisponibles[0].fecha} ${turnosDisponibles[0].hora} | Barbero #${turnosDisponibles[0].barberoId} | ${turnosDisponibles[0].servicioNombre}`);
   }
