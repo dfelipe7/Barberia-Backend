@@ -158,7 +158,7 @@ export default function (data) {
   const waveNum =
     exec.scenario.name === 'oleada_1' ? 0 :
     exec.scenario.name === 'oleada_2' ? 1 : 2;
-  const vuInWave = exec.vu.idInScenario - 1; // 0..9 dentro de cada oleada
+  const vuInWave = exec.scenario.iterationInTest; // 0..9 dentro de cada oleada
   const idx = waveNum * 10 + vuInWave;     // 0..29 único para las 30 reservas
   const numReserva = idx + 1;
 
