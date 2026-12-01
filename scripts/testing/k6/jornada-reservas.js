@@ -23,9 +23,11 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
+import exec from 'k6/execution';
 
 const BASE_URL = __ENV.BASE_URL || 'https://barberia-backend-staging.up.railway.app';
 const TENANT_SLUG = __ENV.TENANT_SLUG || 'barberia-demo-2';
+const TOTAL_RESERVAS = parseInt(__ENV.TOTAL_RESERVAS || '30', 10);
 
 // Métricas especializadas
 const reservasExitosas = new Counter('reservas_creadas_exitosas');
@@ -35,16 +37,16 @@ const latenciaCreacion = new Trend('latencia_post_reserva_ms');
 export const options = {
   scenarios: {
     jornada_agendamiento: {
-      executor: 'per-vu-iterations',
-      vus: 7,             // 7 clientes simultáneos agendando turnos
-      iterations: 1,      // Cada cliente agenda 1 cita en su horario asignado
-      maxDuration: '20s',
+      executor: 'shared-iterations',
+      vus: 1,                  // Envío secuencial escalonado (respetando @Throttle 10 req/min por IP)
+      iterations: TOTAL_RESERVAS,
+      maxDuration: '6m',       // ~3 min 30 seg para 30 reservas (1 cada 7 segundos ≈ 8.5/min)
     },
   },
   thresholds: {
     // El 100% de las citas deben crearse satisfactoriamente
-    'reservas_creadas_exitosas': ['count>=6'],
-    // 0 fallos inesperados
+    'reservas_creadas_exitosas': [`count>=${TOTAL_RESERVAS}`],
+    // 0 fallos inesperados (incluyendo 0 bloqueos 429)
     'reservas_fallidas': ['count==0'],
     // La creación de reserva en BD debe responder en menos de 1.5s
     'latencia_post_reserva_ms': ['p(95)<1500'],
@@ -59,21 +61,26 @@ function generarUuid() {
   });
 }
 
-function obtenerProximoDiaHabil() {
+function obtenerDiasHabiles(cantidadDias) {
+  const fechas = [];
   const d = new Date();
-  d.setDate(d.getDate() + 4); // 4 días en adelante
-  if (d.getDay() === 0) { // Si es domingo, mover al lunes
+  d.setDate(d.getDate() + 10); // Inicia 10 días en adelante para no chocar con corridas previas
+
+  while (fechas.length < cantidadDias) {
+    if (d.getDay() !== 0) { // Saltar domingos
+      const anio = d.getFullYear();
+      const mes = String(d.getMonth() + 1).padStart(2, '0');
+      const dia = String(d.getDate()).padStart(2, '0');
+      fechas.push(`${anio}-${mes}-${dia}`);
+    }
     d.setDate(d.getDate() + 1);
   }
-  const anio = d.getFullYear();
-  const mes = String(d.getMonth() + 1).padStart(2, '0');
-  const dia = String(d.getDate()).padStart(2, '0');
-  return `${anio}-${mes}-${dia}`;
+  return fechas;
 }
 
 export function setup() {
   console.log('==============================================================================');
-  console.log(' INICIANDO JORNADA DE RESERVAS SIMULTÁNEAS (BOOKING RUSH)');
+  console.log(` INICIANDO JORNADA DE ${TOTAL_RESERVAS} RESERVAS ESCALONADAS (BOOKING RUSH)`);
   console.log(` Objetivo: ${BASE_URL} | Tenant: ${TENANT_SLUG}`);
   console.log('==============================================================================');
 
@@ -82,14 +89,15 @@ export function setup() {
     'x-negocio-slug': TENANT_SLUG,
   };
 
-  // 1. Obtener catálogo de servicios disponibles
+  // 1. Obtener catálogo de servicios disponibles (preferir duración <= 60 min para no solapar franjas de 1h)
   let servicioId = 1;
   const resServicios = http.get(`${BASE_URL}/servicios`, { headers });
   if (resServicios.status === 200) {
     const servicios = JSON.parse(resServicios.body);
     if (servicios && servicios.length > 0) {
-      servicioId = servicios[0].id;
-      console.log(`[Setup] Servicio asignado para la jornada: #${servicioId} - ${servicios[0].nombre}`);
+      const servicioCorto = servicios.find(s => (s.duracionMinutos || 30) <= 60) || servicios[0];
+      servicioId = servicioCorto.id;
+      console.log(`[Setup] Servicio asignado para la jornada: #${servicioId} - ${servicioCorto.nombre}`);
     }
   }
 
@@ -104,42 +112,52 @@ export function setup() {
     }
   }
 
-  const fecha = obtenerProximoDiaHabil();
-  // Pool de horarios de atención para distribuir a los clientes
   const horarios = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
+  const capacidadDiaria = barberosIds.length * horarios.length;
+  const diasNecesarios = Math.max(1, Math.ceil(TOTAL_RESERVAS / capacidadDiaria) + 2);
+  const fechas = obtenerDiasHabiles(diasNecesarios);
 
-  console.log(`[Setup] Fecha de la jornada: ${fecha}`);
-  console.log(`[Setup] Franjas horarias a ocupar: ${horarios.join(', ')}`);
+  console.log(`[Setup] Fechas asignadas (${fechas.length} días): ${fechas.join(', ')}`);
+  console.log(`[Setup] Franjas horarias por día: ${horarios.join(', ')}`);
   console.log('==============================================================================');
 
-  return { servicioId, barberosIds, fecha, horarios };
+  return { servicioId, barberosIds, fechas, horarios };
 }
 
 export default function (data) {
-  const vuIndex = __VU - 1;
-  const horaAsignada = data.horarios[vuIndex % data.horarios.length];
-  const barberoAsignado = data.barberosIds[vuIndex % data.barberosIds.length];
+  const idx = exec.scenario.iterationInTest;
+  const numReserva = idx + 1;
+  const totalBarberos = data.barberosIds.length;
+  const totalHorarios = data.horarios.length;
+
+  const barberoAsignado = data.barberosIds[idx % totalBarberos];
+  const slotIndex = Math.floor(idx / totalBarberos);
+  const horaAsignada = data.horarios[slotIndex % totalHorarios];
+  const dayOffset = Math.floor(slotIndex / totalHorarios);
+  const fechaAsignada = data.fechas[dayOffset % data.fechas.length];
+
   const idempotencyKey = generarUuid();
+  const sufijoAleatorio = String(Math.floor(10000 + Math.random() * 89999));
 
   const headers = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
     'x-negocio-slug': TENANT_SLUG,
     'Idempotency-Key': idempotencyKey,
-    'User-Agent': `k6-booking-rush-vu-${__VU}`,
+    'User-Agent': `k6-booking-rush-iter-${numReserva}`,
   };
 
   const payload = JSON.stringify({
     servicioId: data.servicioId,
     barberoId: barberoAsignado,
-    fecha: data.fecha,
+    fecha: fechaAsignada,
     hora: horaAsignada,
-    nombre: `Cliente #${__VU}`,
-    apellido: `Rush-${String.fromCharCode(65 + vuIndex)}`,
-    telefono: `+57315${String(__VU).padStart(2, '0')}${Math.floor(10000 + Math.random() * 90000)}`,
+    nombre: `Cliente k6 #${numReserva}`,
+    apellido: `Rush-${numReserva}`,
+    telefono: `+57315${String(numReserva).padStart(2, '0')}${sufijoAleatorio}`,
   });
 
-  console.log(`🚀 [Cliente #${__VU}] Enviando solicitud: Barbero #${barberoAsignado} a las ${horaAsignada}...`);
+  console.log(`🚀 [${numReserva}/${TOTAL_RESERVAS}] Enviando reserva: ${fechaAsignada} ${horaAsignada} (Barbero #${barberoAsignado})...`);
 
   const inicio = new Date();
   const res = http.post(`${BASE_URL}/reservas`, payload, { headers });
@@ -155,10 +173,10 @@ export default function (data) {
       const body = JSON.parse(res.body);
       reservaId = body.id || body.reservaId || 'OK';
     } catch (e) {}
-    console.log(`✅ [Cliente #${__VU}] CITA CONFIRMADA (201 Created)! ID: ${reservaId} (${duracion}ms)`);
+    console.log(`✅ [${numReserva}/${TOTAL_RESERVAS}] CITA CONFIRMADA (201 Created)! ID: ${reservaId} (${duracion}ms)`);
   } else {
     erroresReserva.add(1);
-    console.log(`⚠️ [Cliente #${__VU}] Respuesta HTTP ${res.status}: ${res.body} (${duracion}ms)`);
+    console.log(`⚠️ [${numReserva}/${TOTAL_RESERVAS}] Respuesta HTTP ${res.status}: ${res.body} (${duracion}ms)`);
   }
 
   check(res, {
@@ -166,7 +184,10 @@ export default function (data) {
     'Latencia de inserción < 1500ms': () => duracion < 1500,
   });
 
-  sleep(1);
+  // Pausa de 7s para mantener ~8.5 req/min (< límite de 10 req/min por IP en @Throttle)
+  if (numReserva < TOTAL_RESERVAS) {
+    sleep(7);
+  }
 }
 
 export function handleSummary(data) {
