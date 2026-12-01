@@ -105,6 +105,7 @@
     "typescript-eslint": "^8.20.0"
   },
   "overrides": {
+    "cross-spawn": "^7.1.0",
     "mariadb": "^3.5.4",
     "mysql2": "^3.24.5",
     "deepmerge-ts": "^8.0.2",
