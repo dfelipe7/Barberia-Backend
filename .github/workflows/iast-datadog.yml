@@ -18,7 +18,8 @@ name: IAST Security Audit (Datadog)
 
 on:
   push:
-    branches: [ "master", "main" ]
+    # Cualquier rama dispara la batería IAST contra MariaDB real.
+    branches: [ '**' ]
   pull_request:
     branches: [ "master", "main" ]
   workflow_dispatch:
