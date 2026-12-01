@@ -1302,10 +1302,7 @@ describe('ReservasRepository', () => {
           where: {
             date: fecha,
             status: { in: [...ESTADOS_QUE_OCUPAN_AGENDA] },
-            OR: [
-              { clienteId: 99 },
-              { cliente: { telefono: '3159998877' } },
-            ],
+            OR: [{ clienteId: 99 }, { cliente: { telefono: '3159998877' } }],
             idempotencyKey: { not: 'idem-key-123' },
           },
         });
