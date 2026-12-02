@@ -12,6 +12,9 @@ const mockPrismaService = {
     update: jest.fn(),
     findMany: jest.fn(),
   },
+  barbero: {
+    findFirst: jest.fn(),
+  },
 };
 
 /** Negocio activo usado por las pruebas de repositorio. */
@@ -331,6 +334,55 @@ describe('ClientesRepository', () => {
         orderBy: { nombre: 'asc' },
       });
       expect(resultado).toBe(mockClientes);
+    });
+  });
+
+  describe('obtenerBarberoPropioId', () => {
+    it('devuelve null sin consultar cuando el cliente no tiene usuarioId, googleId ni email', async () => {
+      const resultado = await repository.obtenerBarberoPropioId({
+        usuarioId: null,
+        googleId: null,
+        email: '   ',
+      });
+
+      expect(resultado).toBeNull();
+      expect(mockPrismaService.barbero.findFirst).not.toHaveBeenCalled();
+    });
+
+    it('consulta barbero activo por usuarioId, googleId y email normalizado y devuelve su id', async () => {
+      mockPrismaService.barbero.findFirst.mockResolvedValue({ id: 14 });
+
+      const resultado = await repository.obtenerBarberoPropioId({
+        usuarioId: 9,
+        googleId: 'sub-123',
+        email: '  Carlos@Barber.COM ',
+      });
+
+      expect(resultado).toBe(14);
+      esperarConsultaAislada(mockPrismaService.barbero.findFirst, {
+        where: {
+          estado: 'ACTIVO',
+          usuario: {
+            estado: 'ACTIVO',
+            OR: [
+              { id: 9 },
+              { googleId: 'sub-123' },
+              { email: 'carlos@barber.com' },
+            ],
+          },
+        },
+        select: { id: true },
+      });
+    });
+
+    it('devuelve null cuando no encuentra barbero activo coincidente', async () => {
+      mockPrismaService.barbero.findFirst.mockResolvedValue(null);
+
+      const resultado = await repository.obtenerBarberoPropioId({
+        email: 'cliente@mail.com',
+      });
+
+      expect(resultado).toBeNull();
     });
   });
 });
