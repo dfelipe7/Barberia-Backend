@@ -491,4 +491,58 @@ describe('DisponibilidadService', () => {
       expect(aMapa(franjas)['09:00']).toBe(EstadoFranja.OUTSIDE_SCHEDULE);
     });
   });
+
+  describe('filtrado de franjas pasadas en el día actual', () => {
+    it('excluye las franjas que ya pasaron cuando la consulta es para hoy en Bogotá', async () => {
+      horariosRepository.obtenerFranjasActivasPorBarberoYDia.mockResolvedValue([
+        { startTime: '09:00' },
+        { startTime: '14:00' },
+        { startTime: '15:00' },
+      ] as any);
+
+      const fechaBogota = new FechaBogotaService();
+      jest
+        .spyOn(FechaBogotaService.prototype, 'obtenerFechaBogota')
+        .mockReturnValue(FECHA);
+      jest
+        .spyOn(FechaBogotaService.prototype, 'obtenerHoraBogota')
+        .mockReturnValue('14:00');
+      expect(fechaBogota).toBeDefined();
+
+      const respuesta = await service.obtenerDisponibilidadPublica({
+        barberoId: 7,
+        fecha: FECHA,
+      });
+
+      expect(respuesta.slots.map((s) => s.startTime)).toEqual(['15:00']);
+      jest.restoreAllMocks();
+    });
+
+    it('incluye la franja en curso (endTime > horaActual) cuando incluirEnCurso es true', async () => {
+      horariosRepository.obtenerFranjasActivasPorBarberoYDia.mockResolvedValue([
+        { startTime: '09:00' },
+        { startTime: '14:00' },
+        { startTime: '15:00' },
+      ] as any);
+
+      jest
+        .spyOn(FechaBogotaService.prototype, 'obtenerFechaBogota')
+        .mockReturnValue(FECHA);
+      jest
+        .spyOn(FechaBogotaService.prototype, 'obtenerHoraBogota')
+        .mockReturnValue('14:30');
+
+      const respuesta = await service.obtenerDisponibilidadPublica({
+        barberoId: 7,
+        fecha: FECHA,
+        incluirEnCurso: true,
+      });
+
+      expect(respuesta.slots.map((s) => s.startTime)).toEqual([
+        '14:00',
+        '15:00',
+      ]);
+      jest.restoreAllMocks();
+    });
+  });
 });

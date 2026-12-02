@@ -18,6 +18,7 @@ describe('ClientesAuthService', () => {
     buscarOcrearPorGoogle: jest.fn(),
     obtenerPorId: jest.fn(),
     actualizarPerfil: jest.fn(),
+    obtenerBarberoPropioId: jest.fn().mockResolvedValue(null),
   };
   const clienteJwtService = { firmar: jest.fn() };
   const contextoService = {
@@ -152,7 +153,22 @@ describe('ClientesAuthService', () => {
         apellido: 'Pérez',
         email: 'ana@gmail.com',
         telefono: '3001234567',
+        barberoIdPropio: null,
       });
+    });
+
+    it('incluye barberoIdPropio cuando la cuenta también es un barbero activo', async () => {
+      clientesRepository.obtenerPorId.mockResolvedValue({
+        id: 8,
+        nombre: 'Carlos',
+        apellido: 'Gómez',
+        email: 'carlos@barber.com',
+        telefono: '3009998877',
+      });
+      clientesRepository.obtenerBarberoPropioId.mockResolvedValueOnce(12);
+
+      const perfil = await service.obtenerPerfil(8);
+      expect(perfil.barberoIdPropio).toBe(12);
     });
 
     it('lanza NotFoundException si el cliente no existe', async () => {

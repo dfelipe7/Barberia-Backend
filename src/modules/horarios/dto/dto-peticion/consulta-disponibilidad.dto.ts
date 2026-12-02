@@ -1,5 +1,12 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Matches, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Min,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 const REGEX_FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -29,4 +36,14 @@ export class ConsultaDisponibilidadDto {
   @IsString()
   @Matches(REGEX_FECHA, { message: 'fecha debe tener el formato YYYY-MM-DD' })
   fecha: string;
+
+  @ApiPropertyOptional({
+    example: false,
+    description:
+      'Si es true (uso administrativo), incluye también la franja actualmente en curso mientras no haya finalizado.',
+  })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean({ message: 'incluirEnCurso debe ser booleano' })
+  incluirEnCurso?: boolean;
 }
