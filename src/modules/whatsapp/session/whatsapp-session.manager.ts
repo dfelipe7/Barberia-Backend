@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import makeWASocket, {
   DisconnectReason,
+  fetchLatestBaileysVersion,
   useMultiFileAuthState,
   isJidBroadcast,
   isJidStatusBroadcast,
@@ -221,8 +222,31 @@ export class WhatsAppSessionManager {
       const nombreNegocio =
         opciones?.nombreNegocio || `Barbería Negocio ${negocioId}`;
 
+      let version: [number, number, number] | undefined;
+      try {
+        const latest = await fetchLatestBaileysVersion();
+        if (latest?.version) {
+          version = latest.version;
+          this.logger.debug(
+            `[Negocio ${sesion.negocioId}] Usando versión WA Web: ${version.join('.')}`,
+          );
+        }
+      } catch {
+        this.logger.warn(
+          `[Negocio ${sesion.negocioId}] No se pudo consultar la versión más reciente de WA Web; usando versión por defecto.`,
+        );
+      }
+
+      if (sesion.enReposo) {
+        this.logger.log(
+          `[Negocio ${sesion.negocioId}] Cancelando inicio de socket porque WhatsApp está en REPOSO.`,
+        );
+        return;
+      }
+
       const socket = makeWASocket({
         auth: state,
+        ...(version ? { version } : {}),
         logger: pino({ level: 'silent' }),
         printQRInTerminal: false,
         browser: [nombreNegocio, 'Chrome', '1.0.0'],

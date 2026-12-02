@@ -50,6 +50,10 @@ jest.mock('@whiskeysockets/baileys', () => {
         saveCreds: mockSaveCreds,
       }),
     ),
+    fetchLatestBaileysVersion: jest.fn().mockResolvedValue({
+      version: [2, 3000, 1020000000],
+      isLatest: true,
+    }),
     default: (...args: any[]) => mockMakeWASocket(...args),
   };
 });
