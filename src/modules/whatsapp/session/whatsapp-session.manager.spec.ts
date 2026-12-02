@@ -39,6 +39,11 @@ const mockMakeWASocket = jest.fn().mockImplementation((opts) => {
   return lastCreatedSocket;
 });
 
+const mockFetchLatestBaileysVersion = jest.fn().mockResolvedValue({
+  version: [2, 3000, 1020000000],
+  isLatest: true,
+});
+
 jest.mock('@whiskeysockets/baileys', () => {
   const actual = jest.requireActual('@whiskeysockets/baileys');
   return {
@@ -50,10 +55,8 @@ jest.mock('@whiskeysockets/baileys', () => {
         saveCreds: mockSaveCreds,
       }),
     ),
-    fetchLatestBaileysVersion: jest.fn().mockResolvedValue({
-      version: [2, 3000, 1020000000],
-      isLatest: true,
-    }),
+    fetchLatestBaileysVersion: (...args: any[]) =>
+      mockFetchLatestBaileysVersion(...args),
     default: (...args: any[]) => mockMakeWASocket(...args),
   };
 });
@@ -371,6 +374,28 @@ describe('WhatsAppSessionManager', () => {
       const sesion = manager.obtenerOCrearSesion(60);
       sesion.enReposo = true;
       await manager.iniciarSocket(60);
+      expect(mockMakeWASocket).not.toHaveBeenCalled();
+    });
+
+    it('continúa inicializando el socket sin version si fetchLatestBaileysVersion falla', async () => {
+      mockFetchLatestBaileysVersion.mockRejectedValueOnce(new Error('network error'));
+      const sesion = manager.obtenerOCrearSesion(71);
+      sesion.enReposo = false;
+      await manager.iniciarSocket(71);
+
+      expect(mockMakeWASocket).toHaveBeenCalled();
+      expect(lastCreatedSocket.opts.version).toBeUndefined();
+    });
+
+    it('cancela inicio si sesion.enReposo cambia a true mientras consulta versión WA Web', async () => {
+      const sesion = manager.obtenerOCrearSesion(72);
+      sesion.enReposo = false;
+      mockFetchLatestBaileysVersion.mockImplementationOnce(async () => {
+        sesion.enReposo = true;
+        return { version: [2, 3000, 1020000000], isLatest: true };
+      });
+      await manager.iniciarSocket(72);
+
       expect(mockMakeWASocket).not.toHaveBeenCalled();
     });
 
