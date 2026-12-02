@@ -14,4 +14,6 @@ export interface ConsultaDisponibilidad {
   fecha: string;
   /** Reserva a excluir del cálculo de ocupación (al modificar una reserva propia). */
   excluirReservaId?: number;
+  /** Si es true, incluye la franja actualmente en curso (endTime > horaActual). */
+  incluirEnCurso?: boolean;
 }
