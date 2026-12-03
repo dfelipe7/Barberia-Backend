@@ -138,7 +138,7 @@ export class FidelizacionRepository {
     const negocioId = this.aislamiento.negocioIdRequerido();
 
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      await this.prisma.$transaction(async (tx): Promise<void> => {
         // Serializa las acreditaciones de ESTE cliente: dos reservas completadas
         // a la vez no pueden abrir dos ciclos ni desbordar el contador.
         await tx.$queryRaw`
@@ -156,11 +156,9 @@ export class FidelizacionRepository {
           orderBy: { ciclo: 'desc' },
         });
 
-        if (!tarjeta) {
-          tarjeta = await tx.tarjetaFidelizacion.create({
-            data: { negocioId, clienteId, ciclo: 1 },
-          });
-        }
+        tarjeta ??= await tx.tarjetaFidelizacion.create({
+          data: { negocioId, clienteId, ciclo: 1 },
+        });
 
         await tx.insignia.create({
           data: { negocioId, clienteId, reservaId, tarjetaId: tarjeta.id },
@@ -171,37 +169,35 @@ export class FidelizacionRepository {
           data: { insignias: { increment: 1 } },
         });
 
-        if (actualizada.insignias < meta) {
-          return true;
+        if (actualizada.insignias >= meta) {
+          // Tarjeta completa: se cierra el ciclo, se emite la recompensa y se
+          // abre el siguiente en 0.
+          await tx.tarjetaFidelizacion.update({
+            where: { id: tarjeta.id },
+            data: {
+              insignias: meta,
+              estado: EstadoTarjetaFidelizacion.COMPLETADA,
+              completadaEn: new Date(),
+            },
+          });
+
+          await tx.recompensa.create({
+            data: {
+              negocioId,
+              tarjetaId: tarjeta.id,
+              clienteId,
+              ciclo: tarjeta.ciclo,
+              descripcion: descripcionRecompensa,
+            },
+          });
+
+          await tx.tarjetaFidelizacion.create({
+            data: { negocioId, clienteId, ciclo: tarjeta.ciclo + 1 },
+          });
         }
-
-        // Tarjeta completa: se cierra el ciclo, se emite la recompensa y se
-        // abre el siguiente en 0.
-        await tx.tarjetaFidelizacion.update({
-          where: { id: tarjeta.id },
-          data: {
-            insignias: meta,
-            estado: EstadoTarjetaFidelizacion.COMPLETADA,
-            completadaEn: new Date(),
-          },
-        });
-
-        await tx.recompensa.create({
-          data: {
-            negocioId,
-            tarjetaId: tarjeta.id,
-            clienteId,
-            ciclo: tarjeta.ciclo,
-            descripcion: descripcionRecompensa,
-          },
-        });
-
-        await tx.tarjetaFidelizacion.create({
-          data: { negocioId, clienteId, ciclo: tarjeta.ciclo + 1 },
-        });
-
-        return true;
       });
+
+      return true;
     } catch (error) {
       // La insignia de esta reserva ya existe: el reintento no suma otra.
       if (esConflictoUnico(error)) {

@@ -140,12 +140,16 @@ export class ClientesAuthService {
     if (!perfil) {
       throw new NotFoundException('Cliente no encontrado en esta barbería');
     }
+    const barberoIdPropio =
+      (await this.clientesRepository.obtenerBarberoPropioId?.(perfil)) ?? null;
+
     return {
       id: perfil.id,
       nombre: perfil.nombre,
       apellido: perfil.apellido,
       email: perfil.email,
       telefono: perfil.telefono,
+      barberoIdPropio,
     };
   }
 
