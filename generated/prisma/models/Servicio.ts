@@ -274,6 +274,7 @@ export type ServicioWhereInput = {
   barberos?: Prisma.BarberoServicioListRelationFilter
   reservations?: Prisma.ReservationListRelationFilter
   descuentos?: Prisma.DescuentoListRelationFilter
+  calificaciones?: Prisma.CalificacionServicioListRelationFilter
   negocio?: Prisma.XOR<Prisma.NegocioScalarRelationFilter, Prisma.NegocioWhereInput>
 }
 
@@ -291,6 +292,7 @@ export type ServicioOrderByWithRelationInput = {
   barberos?: Prisma.BarberoServicioOrderByRelationAggregateInput
   reservations?: Prisma.ReservationOrderByRelationAggregateInput
   descuentos?: Prisma.DescuentoOrderByRelationAggregateInput
+  calificaciones?: Prisma.CalificacionServicioOrderByRelationAggregateInput
   negocio?: Prisma.NegocioOrderByWithRelationInput
   _relevance?: Prisma.ServicioOrderByRelevanceInput
 }
@@ -314,6 +316,7 @@ export type ServicioWhereUniqueInput = Prisma.AtLeast<{
   barberos?: Prisma.BarberoServicioListRelationFilter
   reservations?: Prisma.ReservationListRelationFilter
   descuentos?: Prisma.DescuentoListRelationFilter
+  calificaciones?: Prisma.CalificacionServicioListRelationFilter
   negocio?: Prisma.XOR<Prisma.NegocioScalarRelationFilter, Prisma.NegocioWhereInput>
 }, "id" | "negocioId_nombre" | "negocioId_id">
 
@@ -363,6 +366,7 @@ export type ServicioCreateInput = {
   barberos?: Prisma.BarberoServicioCreateNestedManyWithoutServicioInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutServicioInput
   descuentos?: Prisma.DescuentoCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutServicioInput
   negocio: Prisma.NegocioCreateNestedOneWithoutServiciosInput
 }
 
@@ -380,6 +384,7 @@ export type ServicioUncheckedCreateInput = {
   barberos?: Prisma.BarberoServicioUncheckedCreateNestedManyWithoutServicioInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutServicioInput
   descuentos?: Prisma.DescuentoUncheckedCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutServicioInput
 }
 
 export type ServicioUpdateInput = {
@@ -394,6 +399,7 @@ export type ServicioUpdateInput = {
   barberos?: Prisma.BarberoServicioUpdateManyWithoutServicioNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutServicioNestedInput
   descuentos?: Prisma.DescuentoUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutServicioNestedInput
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutServiciosNestedInput
 }
 
@@ -411,6 +417,7 @@ export type ServicioUncheckedUpdateInput = {
   barberos?: Prisma.BarberoServicioUncheckedUpdateManyWithoutServicioNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutServicioNestedInput
   descuentos?: Prisma.DescuentoUncheckedUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutServicioNestedInput
 }
 
 export type ServicioCreateManyInput = {
@@ -629,6 +636,20 @@ export type ServicioUpdateOneRequiredWithoutReservationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ServicioUpdateToOneWithWhereWithoutReservationsInput, Prisma.ServicioUpdateWithoutReservationsInput>, Prisma.ServicioUncheckedUpdateWithoutReservationsInput>
 }
 
+export type ServicioCreateNestedOneWithoutCalificacionesInput = {
+  create?: Prisma.XOR<Prisma.ServicioCreateWithoutCalificacionesInput, Prisma.ServicioUncheckedCreateWithoutCalificacionesInput>
+  connectOrCreate?: Prisma.ServicioCreateOrConnectWithoutCalificacionesInput
+  connect?: Prisma.ServicioWhereUniqueInput
+}
+
+export type ServicioUpdateOneRequiredWithoutCalificacionesNestedInput = {
+  create?: Prisma.XOR<Prisma.ServicioCreateWithoutCalificacionesInput, Prisma.ServicioUncheckedCreateWithoutCalificacionesInput>
+  connectOrCreate?: Prisma.ServicioCreateOrConnectWithoutCalificacionesInput
+  upsert?: Prisma.ServicioUpsertWithoutCalificacionesInput
+  connect?: Prisma.ServicioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServicioUpdateToOneWithWhereWithoutCalificacionesInput, Prisma.ServicioUpdateWithoutCalificacionesInput>, Prisma.ServicioUncheckedUpdateWithoutCalificacionesInput>
+}
+
 export type ServicioCreateWithoutNegocioInput = {
   nombre: string
   descripcion?: string | null
@@ -641,6 +662,7 @@ export type ServicioCreateWithoutNegocioInput = {
   barberos?: Prisma.BarberoServicioCreateNestedManyWithoutServicioInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutServicioInput
   descuentos?: Prisma.DescuentoCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutServicioInput
 }
 
 export type ServicioUncheckedCreateWithoutNegocioInput = {
@@ -656,6 +678,7 @@ export type ServicioUncheckedCreateWithoutNegocioInput = {
   barberos?: Prisma.BarberoServicioUncheckedCreateNestedManyWithoutServicioInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutServicioInput
   descuentos?: Prisma.DescuentoUncheckedCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutServicioInput
 }
 
 export type ServicioCreateOrConnectWithoutNegocioInput = {
@@ -711,6 +734,7 @@ export type ServicioCreateWithoutDescuentosInput = {
   actualizadoEn?: Date | string
   barberos?: Prisma.BarberoServicioCreateNestedManyWithoutServicioInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutServicioInput
   negocio: Prisma.NegocioCreateNestedOneWithoutServiciosInput
 }
 
@@ -727,6 +751,7 @@ export type ServicioUncheckedCreateWithoutDescuentosInput = {
   actualizadoEn?: Date | string
   barberos?: Prisma.BarberoServicioUncheckedCreateNestedManyWithoutServicioInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutServicioInput
 }
 
 export type ServicioCreateOrConnectWithoutDescuentosInput = {
@@ -756,6 +781,7 @@ export type ServicioUpdateWithoutDescuentosInput = {
   actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barberos?: Prisma.BarberoServicioUpdateManyWithoutServicioNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutServicioNestedInput
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutServiciosNestedInput
 }
 
@@ -772,6 +798,7 @@ export type ServicioUncheckedUpdateWithoutDescuentosInput = {
   actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barberos?: Prisma.BarberoServicioUncheckedUpdateManyWithoutServicioNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutServicioNestedInput
 }
 
 export type ServicioCreateWithoutBarberosInput = {
@@ -785,6 +812,7 @@ export type ServicioCreateWithoutBarberosInput = {
   actualizadoEn?: Date | string
   reservations?: Prisma.ReservationCreateNestedManyWithoutServicioInput
   descuentos?: Prisma.DescuentoCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutServicioInput
   negocio: Prisma.NegocioCreateNestedOneWithoutServiciosInput
 }
 
@@ -801,6 +829,7 @@ export type ServicioUncheckedCreateWithoutBarberosInput = {
   actualizadoEn?: Date | string
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutServicioInput
   descuentos?: Prisma.DescuentoUncheckedCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutServicioInput
 }
 
 export type ServicioCreateOrConnectWithoutBarberosInput = {
@@ -830,6 +859,7 @@ export type ServicioUpdateWithoutBarberosInput = {
   actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservations?: Prisma.ReservationUpdateManyWithoutServicioNestedInput
   descuentos?: Prisma.DescuentoUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutServicioNestedInput
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutServiciosNestedInput
 }
 
@@ -846,6 +876,7 @@ export type ServicioUncheckedUpdateWithoutBarberosInput = {
   actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutServicioNestedInput
   descuentos?: Prisma.DescuentoUncheckedUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutServicioNestedInput
 }
 
 export type ServicioCreateWithoutReservationsInput = {
@@ -859,6 +890,7 @@ export type ServicioCreateWithoutReservationsInput = {
   actualizadoEn?: Date | string
   barberos?: Prisma.BarberoServicioCreateNestedManyWithoutServicioInput
   descuentos?: Prisma.DescuentoCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutServicioInput
   negocio: Prisma.NegocioCreateNestedOneWithoutServiciosInput
 }
 
@@ -875,6 +907,7 @@ export type ServicioUncheckedCreateWithoutReservationsInput = {
   actualizadoEn?: Date | string
   barberos?: Prisma.BarberoServicioUncheckedCreateNestedManyWithoutServicioInput
   descuentos?: Prisma.DescuentoUncheckedCreateNestedManyWithoutServicioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutServicioInput
 }
 
 export type ServicioCreateOrConnectWithoutReservationsInput = {
@@ -904,6 +937,7 @@ export type ServicioUpdateWithoutReservationsInput = {
   actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barberos?: Prisma.BarberoServicioUpdateManyWithoutServicioNestedInput
   descuentos?: Prisma.DescuentoUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutServicioNestedInput
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutServiciosNestedInput
 }
 
@@ -919,6 +953,85 @@ export type ServicioUncheckedUpdateWithoutReservationsInput = {
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   barberos?: Prisma.BarberoServicioUncheckedUpdateManyWithoutServicioNestedInput
+  descuentos?: Prisma.DescuentoUncheckedUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutServicioNestedInput
+}
+
+export type ServicioCreateWithoutCalificacionesInput = {
+  nombre: string
+  descripcion?: string | null
+  precio: runtime.Decimal | runtime.DecimalJsLike | number | string
+  duracionMinutos: number
+  fotoUrl?: string | null
+  estado?: $Enums.EstadoServicio
+  creadoEn?: Date | string
+  actualizadoEn?: Date | string
+  barberos?: Prisma.BarberoServicioCreateNestedManyWithoutServicioInput
+  reservations?: Prisma.ReservationCreateNestedManyWithoutServicioInput
+  descuentos?: Prisma.DescuentoCreateNestedManyWithoutServicioInput
+  negocio: Prisma.NegocioCreateNestedOneWithoutServiciosInput
+}
+
+export type ServicioUncheckedCreateWithoutCalificacionesInput = {
+  id?: number
+  nombre: string
+  descripcion?: string | null
+  precio: runtime.Decimal | runtime.DecimalJsLike | number | string
+  duracionMinutos: number
+  fotoUrl?: string | null
+  estado?: $Enums.EstadoServicio
+  negocioId: number
+  creadoEn?: Date | string
+  actualizadoEn?: Date | string
+  barberos?: Prisma.BarberoServicioUncheckedCreateNestedManyWithoutServicioInput
+  reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutServicioInput
+  descuentos?: Prisma.DescuentoUncheckedCreateNestedManyWithoutServicioInput
+}
+
+export type ServicioCreateOrConnectWithoutCalificacionesInput = {
+  where: Prisma.ServicioWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServicioCreateWithoutCalificacionesInput, Prisma.ServicioUncheckedCreateWithoutCalificacionesInput>
+}
+
+export type ServicioUpsertWithoutCalificacionesInput = {
+  update: Prisma.XOR<Prisma.ServicioUpdateWithoutCalificacionesInput, Prisma.ServicioUncheckedUpdateWithoutCalificacionesInput>
+  create: Prisma.XOR<Prisma.ServicioCreateWithoutCalificacionesInput, Prisma.ServicioUncheckedCreateWithoutCalificacionesInput>
+  where?: Prisma.ServicioWhereInput
+}
+
+export type ServicioUpdateToOneWithWhereWithoutCalificacionesInput = {
+  where?: Prisma.ServicioWhereInput
+  data: Prisma.XOR<Prisma.ServicioUpdateWithoutCalificacionesInput, Prisma.ServicioUncheckedUpdateWithoutCalificacionesInput>
+}
+
+export type ServicioUpdateWithoutCalificacionesInput = {
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  precio?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  duracionMinutos?: Prisma.IntFieldUpdateOperationsInput | number
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado?: Prisma.EnumEstadoServicioFieldUpdateOperationsInput | $Enums.EstadoServicio
+  creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barberos?: Prisma.BarberoServicioUpdateManyWithoutServicioNestedInput
+  reservations?: Prisma.ReservationUpdateManyWithoutServicioNestedInput
+  descuentos?: Prisma.DescuentoUpdateManyWithoutServicioNestedInput
+  negocio?: Prisma.NegocioUpdateOneRequiredWithoutServiciosNestedInput
+}
+
+export type ServicioUncheckedUpdateWithoutCalificacionesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  precio?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  duracionMinutos?: Prisma.IntFieldUpdateOperationsInput | number
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado?: Prisma.EnumEstadoServicioFieldUpdateOperationsInput | $Enums.EstadoServicio
+  negocioId?: Prisma.IntFieldUpdateOperationsInput | number
+  creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  barberos?: Prisma.BarberoServicioUncheckedUpdateManyWithoutServicioNestedInput
+  reservations?: Prisma.ReservationUncheckedUpdateManyWithoutServicioNestedInput
   descuentos?: Prisma.DescuentoUncheckedUpdateManyWithoutServicioNestedInput
 }
 
@@ -946,6 +1059,7 @@ export type ServicioUpdateWithoutNegocioInput = {
   barberos?: Prisma.BarberoServicioUpdateManyWithoutServicioNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutServicioNestedInput
   descuentos?: Prisma.DescuentoUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutServicioNestedInput
 }
 
 export type ServicioUncheckedUpdateWithoutNegocioInput = {
@@ -961,6 +1075,7 @@ export type ServicioUncheckedUpdateWithoutNegocioInput = {
   barberos?: Prisma.BarberoServicioUncheckedUpdateManyWithoutServicioNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutServicioNestedInput
   descuentos?: Prisma.DescuentoUncheckedUpdateManyWithoutServicioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutServicioNestedInput
 }
 
 export type ServicioUncheckedUpdateManyWithoutNegocioInput = {
@@ -984,12 +1099,14 @@ export type ServicioCountOutputType = {
   barberos: number
   reservations: number
   descuentos: number
+  calificaciones: number
 }
 
 export type ServicioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   barberos?: boolean | ServicioCountOutputTypeCountBarberosArgs
   reservations?: boolean | ServicioCountOutputTypeCountReservationsArgs
   descuentos?: boolean | ServicioCountOutputTypeCountDescuentosArgs
+  calificaciones?: boolean | ServicioCountOutputTypeCountCalificacionesArgs
 }
 
 /**
@@ -1023,6 +1140,13 @@ export type ServicioCountOutputTypeCountDescuentosArgs<ExtArgs extends runtime.T
   where?: Prisma.DescuentoWhereInput
 }
 
+/**
+ * ServicioCountOutputType without action
+ */
+export type ServicioCountOutputTypeCountCalificacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalificacionServicioWhereInput
+}
+
 
 export type ServicioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1038,6 +1162,7 @@ export type ServicioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   barberos?: boolean | Prisma.Servicio$barberosArgs<ExtArgs>
   reservations?: boolean | Prisma.Servicio$reservationsArgs<ExtArgs>
   descuentos?: boolean | Prisma.Servicio$descuentosArgs<ExtArgs>
+  calificaciones?: boolean | Prisma.Servicio$calificacionesArgs<ExtArgs>
   negocio?: boolean | Prisma.NegocioDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.ServicioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["servicio"]>
@@ -1062,6 +1187,7 @@ export type ServicioInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   barberos?: boolean | Prisma.Servicio$barberosArgs<ExtArgs>
   reservations?: boolean | Prisma.Servicio$reservationsArgs<ExtArgs>
   descuentos?: boolean | Prisma.Servicio$descuentosArgs<ExtArgs>
+  calificaciones?: boolean | Prisma.Servicio$calificacionesArgs<ExtArgs>
   negocio?: boolean | Prisma.NegocioDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.ServicioCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1072,6 +1198,7 @@ export type $ServicioPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     barberos: Prisma.$BarberoServicioPayload<ExtArgs>[]
     reservations: Prisma.$ReservationPayload<ExtArgs>[]
     descuentos: Prisma.$DescuentoPayload<ExtArgs>[]
+    calificaciones: Prisma.$CalificacionServicioPayload<ExtArgs>[]
     negocio: Prisma.$NegocioPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1431,6 +1558,7 @@ export interface Prisma__ServicioClient<T, Null = never, ExtArgs extends runtime
   barberos<T extends Prisma.Servicio$barberosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Servicio$barberosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarberoServicioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reservations<T extends Prisma.Servicio$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Servicio$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   descuentos<T extends Prisma.Servicio$descuentosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Servicio$descuentosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DescuentoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  calificaciones<T extends Prisma.Servicio$calificacionesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Servicio$calificacionesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalificacionServicioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   negocio<T extends Prisma.NegocioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NegocioDefaultArgs<ExtArgs>>): Prisma.Prisma__NegocioClient<runtime.Types.Result.GetResult<Prisma.$NegocioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1888,6 +2016,30 @@ export type Servicio$descuentosArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.DescuentoScalarFieldEnum | Prisma.DescuentoScalarFieldEnum[]
+}
+
+/**
+ * Servicio.calificaciones
+ */
+export type Servicio$calificacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalificacionServicio
+   */
+  select?: Prisma.CalificacionServicioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalificacionServicio
+   */
+  omit?: Prisma.CalificacionServicioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalificacionServicioInclude<ExtArgs> | null
+  where?: Prisma.CalificacionServicioWhereInput
+  orderBy?: Prisma.CalificacionServicioOrderByWithRelationInput | Prisma.CalificacionServicioOrderByWithRelationInput[]
+  cursor?: Prisma.CalificacionServicioWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalificacionServicioScalarFieldEnum | Prisma.CalificacionServicioScalarFieldEnum[]
 }
 
 /**

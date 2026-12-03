@@ -35,6 +35,10 @@ erDiagram
     TARJETA_FIDELIZACION ||--o{ INSIGNIA : "acumula (1:N)"
     TARJETA_FIDELIZACION ||--o| RECOMPENSA : "genera (1:1)"
     RESERVATION ||--o| INSIGNIA : "acredita (1:1)"
+    RESERVATION ||--o| CALIFICACION_SERVICIO : "califica (1:1)"
+    RESERVATION ||--o| TOKEN_CALIFICACION : "invita (1:1)"
+    NEGOCIO ||--o{ CALIFICACION_SERVICIO : "registra (1:N)"
+    NEGOCIO ||--o{ TOKEN_CALIFICACION : "emite (1:N)"
 
     USUARIO ||--o{ ADMINISTRADOR : "identidad (1:N)"
     USUARIO ||--o{ BARBERO : "identidad (1:N)"
@@ -513,6 +517,48 @@ compuestas para impedir cruces entre negocios.
 
 * **Restricción UNIQUE 1:** `(negocioId, reservaId)` (candado de idempotencia: impide pagar dos veces la misma comisión).
 * **Índice 1:** `(negocioId, barberoId, pagadoEn)` (liquidaciones por barbero y periodo).
+
+---
+
+### 3.23 `calificaciones_servicio` (Modelo: `CalificacionServicio`)
+Valoración inmutable registrada por el cliente tras completarse su reserva (`Reservation.status = COMPLETED`). Aislamiento multitenant por `negocioId` mediante claves foráneas compuestas `(negocioId, id)` hacia reserva, cliente, barbero y servicio.
+
+| Columna | Tipo SQL | Nulo | Clave | Valor por Defecto | Descripción |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `id` | `INT` | No | **PK** | `AUTO_INCREMENT` | Identificador único de la calificación. |
+| `negocioId` | `INT` | No | **FK / UK** | — | Negocio dueño de la calificación (`ON DELETE RESTRICT`). |
+| `reservaId` | `INT` | No | **FK / UK** | — | Reserva calificada, vía `(negocioId, id)`. |
+| `clienteId` | `INT` | No | **FK** | — | Cliente autor, vía `(negocioId, id)`. |
+| `barberoId` | `INT` | No | **FK** | — | Profesional evaluado, vía `(negocioId, id)`. |
+| `servicioId` | `INT` | No | **FK** | — | Servicio prestado, vía `(negocioId, id)`. |
+| `estrellas` | `TINYINT` | No | — | — | Puntuación entera entre `1` y `5` (con restricción `CHECK`). |
+| `comentario` | `VARCHAR(500)` | Sí | — | `NULL` | Comentario opcional del cliente. |
+| `creadoEn` | `DATETIME(3)` | No | — | `CURRENT_TIMESTAMP` | Fecha y hora de registro generada por el servidor. |
+
+* **Restricción UNIQUE 1:** `(negocioId, reservaId)` (garantiza una sola valoración por reserva incluso bajo concurrencia).
+* **Restricción CHECK:** `estrellas BETWEEN 1 AND 5`.
+* **Índices:** `(negocioId, barberoId, creadoEn)`, `(negocioId, servicioId, creadoEn)`, `(negocioId, estrellas)`, `(negocioId, creadoEn)`.
+
+---
+
+### 3.24 `tokens_calificacion` (Modelo: `TokenCalificacion`)
+Invitación de un solo uso enviada al cliente al completarse la reserva. Solo almacena el hash SHA-256 del token.
+
+| Columna | Tipo SQL | Nulo | Clave | Valor por Defecto | Descripción |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `id` | `INT` | No | **PK** | `AUTO_INCREMENT` | Identificador único del token. |
+| `negocioId` | `INT` | No | **FK / UK2** | — | Negocio dueño de la invitación (`ON DELETE RESTRICT`). |
+| `reservaId` | `INT` | No | **FK / UK2** | — | Reserva invitada, vía `(negocioId, id)`. |
+| `tokenHash` | `VARCHAR(64)` | No | **UK1** | — | Hash SHA-256 hexadecimal del token enviado por correo. |
+| `expiraEn` | `DATETIME(3)` | No | — | — | Instante de expiración configurado (`CALIFICACIONES_TOKEN_EXPIRACION_HORAS`). |
+| `usadoEn` | `DATETIME(3)` | Sí | — | `NULL` | Instante en que se consumió al registrar la calificación. |
+| `enviadaEn` | `DATETIME(3)` | Sí | — | `NULL` | Instante de envío exitoso del correo (evita duplicados). |
+| `creadoEn` | `DATETIME(3)` | No | — | `CURRENT_TIMESTAMP` | Fecha de creación. |
+| `actualizadoEn` | `DATETIME(3)` | No | — | `AUTO UPDATE` | Última actualización. |
+
+* **Restricción UNIQUE 1:** `tokenHash`.
+* **Restricción UNIQUE 2:** `(negocioId, reservaId)` (una única invitación por reserva).
+* **Índice 1:** `(negocioId, expiraEn)`.
 
 ---
 

@@ -799,7 +799,136 @@ de una comisión.
 
 ---
 
-## 15. Cómo se verificó este documento
+## 15. Calificaciones del servicio (`/calificaciones`)
+
+Valoración de una reserva ya `COMPLETED` por parte del cliente y consulta
+administrativa de los resultados.
+
+- **Invitación:** al completar una reserva (`PATCH /reservas/:id/completar`) el
+  backend envía un correo con un enlace de un solo uso si el cliente tiene email.
+  El envío es *best-effort*: un fallo de SMTP no impide completar la reserva y un
+  reintento no duplica el correo ya enviado (`enviadaEn`).
+- **Credencial del cliente:** el token de la invitación. No se envían
+  `reservaId`, `clienteId` ni `negocioId`: el backend los deriva del token, de
+  modo que no se pueden manipular (anti-IDOR).
+- **Token:** 32 bytes aleatorios (64 hex). Se guarda **solo su hash SHA-256**.
+  Expira según `CALIFICACIONES_TOKEN_EXPIRACION_HORAS` (720 h por defecto, tope
+  8760 h), es de un solo uso y una reserva tiene como máximo una invitación.
+- **Reglas:** solo reservas `COMPLETED`; una valoración por reserva (índice
+  único `(negocioId, reservaId)`); estrellas entero `1..5`; comentario opcional
+  de hasta 500 caracteres; fecha de registro generada por el servidor; la
+  valoración es inmutable (no hay `PUT`/`DELETE`).
+
+| Método | Ruta | Credencial | Cuerpo/Query | Respuesta |
+|---|---|---|---|---|
+| `GET` | `/calificaciones/invitacion` | token (`?token=` o `X-Rating-Token`) | — | `200` `ValidacionInvitacionResponseDto` |
+| `POST` | `/calificaciones/invitacion` | token (`?token=` o `X-Rating-Token`) | `{ "estrellas": 5, "comentario": "..." }` | `201` `CalificacionRegistradaResponseDto` |
+| `GET` | `/calificaciones` | `JwtAuthGuard` + rol admin | `barberoId`, `servicioId`, `reservaId`, `estrellas`, `desde`, `hasta`, `pagina`, `porPagina`, `ordenarPor`, `orden` | `200` `ListadoCalificacionesResponseDto` |
+| `GET` | `/calificaciones/estadisticas` | `JwtAuthGuard` + rol admin | `desde`, `hasta` | `200` `EstadisticasGeneralesResponseDto` |
+| `GET` | `/calificaciones/estadisticas/barberos` | `JwtAuthGuard` + rol admin | `desde`, `hasta` | `200` `EstadisticasBarberosResponseDto` |
+| `GET` | `/calificaciones/estadisticas/servicios` | `JwtAuthGuard` + rol admin | `desde`, `hasta` | `200` `EstadisticasServiciosResponseDto` |
+| `GET` | `/calificaciones/:id` | `JwtAuthGuard` + rol admin | — | `200` `CalificacionAdminResponseDto` |
+
+Roles administrativos: `SUPERADMIN` y `ADMINISTRADOR`. Las consultas se acotan
+siempre al negocio activo (`X-Negocio-Slug` o subdominio).
+
+### 15.1 Validar una invitación
+
+`GET /calificaciones/invitacion?token=<64 hex>`
+
+```json
+{
+  "valido": true,
+  "reserva": {
+    "fecha": "2026-11-20",
+    "horaInicio": "15:30",
+    "servicio": "Corte clásico",
+    "barbero": "Carlos Pérez",
+    "negocio": "Barbería Elite VIP"
+  },
+  "expiraEn": "2027-01-02T15:04:05.000Z",
+  "estrellasMaximas": 5
+}
+```
+
+No incluye nombre, email ni teléfono del cliente.
+
+### 15.2 Registrar la valoración
+
+`POST /calificaciones/invitacion` con `X-Rating-Token: <64 hex>` (o `?token=`):
+
+```json
+{ "estrellas": 5, "comentario": "Excelente atención y puntualidad." }
+```
+
+Respuesta `201`:
+
+```json
+{
+  "id": 7,
+  "reservaId": 42,
+  "estrellas": 5,
+  "comentario": "Excelente atención y puntualidad.",
+  "creadoEn": "2026-12-03T15:04:05.000Z"
+}
+```
+
+- `400` token inválido/vencido, reserva no `COMPLETED`, estrellas fuera de rango,
+  decimales o comentario de más de 500 caracteres.
+- `409` token ya usado, reserva ya calificada o dos peticiones concurrentes
+  (el índice único de BD decide).
+- Límite de peticiones: `10/min` por IP en `POST`, `30/min` en `GET`.
+
+### 15.3 Estadísticas generales
+
+`GET /calificaciones/estadisticas`
+
+```json
+{
+  "promedio": 4.62,
+  "totalValoraciones": 50,
+  "distribucion": {
+    "estrellas1": 3,
+    "estrellas2": 1,
+    "estrellas3": 4,
+    "estrellas4": 10,
+    "estrellas5": 32
+  },
+  "reservasCompletadas": 120,
+  "reservasCalificadas": 50,
+  "reservasPendientes": 70,
+  "participacionClientes": 41.67
+}
+```
+
+- `promedio` es `null` cuando no hay valoraciones; las reservas sin valoración no
+  afectan al promedio.
+- `participacionClientes` = `reservasCalificadas / reservasCompletadas * 100`,
+  redondeado a 2 decimales (`0` si no hay completadas).
+- `desde`/`hasta` filtran las valoraciones por `creadoEn` y las reservas
+  completadas por `date`.
+
+### 15.4 Estadísticas por barbero y por servicio
+
+`GET /calificaciones/estadisticas/barberos` y
+`GET /calificaciones/estadisticas/servicios` devuelven `{ "datos": [...] }` con
+`promedio`, `totalValoraciones` y `distribucion` por cada dimensión, ordenados
+por promedio descendente. Los nombres se resuelven con una sola consulta
+adicional (sin N+1).
+
+### 15.5 Variables de entorno
+
+| Variable | Uso | Defecto |
+|---|---|---|
+| `CALIFICACIONES_URL_BASE` | Base del formulario público de calificación | `${FRONTEND_URL}/calificar` o `http://localhost:5173/calificar` |
+| `CALIFICACIONES_TOKEN_EXPIRACION_HORAS` | Vigencia del enlace en horas | `720` (tope `8760`) |
+
+El backend añade `?token=<token>&negocio=<slug>` a la base configurada; nunca
+incluye datos personales en la URL.
+
+---
+
+## 16. Cómo se verificó este documento
 
 - Rutas, guards y roles: extraídos de los 18 controladores del proyecto
   (`src/app.controller.ts`, `src/auth/**`, `src/modules/**`): **91 rutas** en el código
@@ -820,6 +949,10 @@ de una comisión.
 - Reportes: `src/modules/reportes/controller/reportes.controller.ts`,
   `src/modules/reportes/service/reportes.service.ts`,
   `src/modules/reportes/repository/reportes.repository.ts`.
+- Calificaciones: `src/modules/calificaciones/**`, migración
+  `prisma/migrations/20261203120000_agregar_calificaciones_servicio/` y pruebas
+  `src/modules/calificaciones/**/*.spec.ts` +
+  `test/multitenant-calificaciones.e2e-spec.ts`.
 - Idempotencia y cifrado del token: `src/modules/reservas/service/reservas.service.ts`,
   `src/modules/reservas/repository/reservas.repository.ts`,
   `prisma/schema.prisma`.

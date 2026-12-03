@@ -254,6 +254,7 @@ export type BarberoWhereInput = {
   blocks?: Prisma.BarberScheduleBlockListRelationFilter
   reservations?: Prisma.ReservationListRelationFilter
   pagosComision?: Prisma.PagoComisionListRelationFilter
+  calificaciones?: Prisma.CalificacionServicioListRelationFilter
 }
 
 export type BarberoOrderByWithRelationInput = {
@@ -271,6 +272,7 @@ export type BarberoOrderByWithRelationInput = {
   blocks?: Prisma.BarberScheduleBlockOrderByRelationAggregateInput
   reservations?: Prisma.ReservationOrderByRelationAggregateInput
   pagosComision?: Prisma.PagoComisionOrderByRelationAggregateInput
+  calificaciones?: Prisma.CalificacionServicioOrderByRelationAggregateInput
   _relevance?: Prisma.BarberoOrderByRelevanceInput
 }
 
@@ -294,6 +296,7 @@ export type BarberoWhereUniqueInput = Prisma.AtLeast<{
   blocks?: Prisma.BarberScheduleBlockListRelationFilter
   reservations?: Prisma.ReservationListRelationFilter
   pagosComision?: Prisma.PagoComisionListRelationFilter
+  calificaciones?: Prisma.CalificacionServicioListRelationFilter
 }, "id" | "negocioId_usuarioId" | "negocioId_id">
 
 export type BarberoOrderByWithAggregationInput = {
@@ -336,6 +339,7 @@ export type BarberoCreateInput = {
   blocks?: Prisma.BarberScheduleBlockCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoUncheckedCreateInput = {
@@ -351,6 +355,7 @@ export type BarberoUncheckedCreateInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoUpdateInput = {
@@ -365,6 +370,7 @@ export type BarberoUpdateInput = {
   blocks?: Prisma.BarberScheduleBlockUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateInput = {
@@ -380,6 +386,7 @@ export type BarberoUncheckedUpdateInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoCreateManyInput = {
@@ -646,6 +653,20 @@ export type BarberoUpdateOneRequiredWithoutPagosComisionNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BarberoUpdateToOneWithWhereWithoutPagosComisionInput, Prisma.BarberoUpdateWithoutPagosComisionInput>, Prisma.BarberoUncheckedUpdateWithoutPagosComisionInput>
 }
 
+export type BarberoCreateNestedOneWithoutCalificacionesInput = {
+  create?: Prisma.XOR<Prisma.BarberoCreateWithoutCalificacionesInput, Prisma.BarberoUncheckedCreateWithoutCalificacionesInput>
+  connectOrCreate?: Prisma.BarberoCreateOrConnectWithoutCalificacionesInput
+  connect?: Prisma.BarberoWhereUniqueInput
+}
+
+export type BarberoUpdateOneRequiredWithoutCalificacionesNestedInput = {
+  create?: Prisma.XOR<Prisma.BarberoCreateWithoutCalificacionesInput, Prisma.BarberoUncheckedCreateWithoutCalificacionesInput>
+  connectOrCreate?: Prisma.BarberoCreateOrConnectWithoutCalificacionesInput
+  upsert?: Prisma.BarberoUpsertWithoutCalificacionesInput
+  connect?: Prisma.BarberoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BarberoUpdateToOneWithWhereWithoutCalificacionesInput, Prisma.BarberoUpdateWithoutCalificacionesInput>, Prisma.BarberoUncheckedUpdateWithoutCalificacionesInput>
+}
+
 export type BarberoCreateWithoutNegocioInput = {
   telefono: string
   porcentajeComision: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -657,6 +678,7 @@ export type BarberoCreateWithoutNegocioInput = {
   blocks?: Prisma.BarberScheduleBlockCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoUncheckedCreateWithoutNegocioInput = {
@@ -671,6 +693,7 @@ export type BarberoUncheckedCreateWithoutNegocioInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoCreateOrConnectWithoutNegocioInput = {
@@ -723,6 +746,7 @@ export type BarberoCreateWithoutUsuarioInput = {
   blocks?: Prisma.BarberScheduleBlockCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoUncheckedCreateWithoutUsuarioInput = {
@@ -737,6 +761,7 @@ export type BarberoUncheckedCreateWithoutUsuarioInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoCreateOrConnectWithoutUsuarioInput = {
@@ -776,6 +801,7 @@ export type BarberoCreateWithoutServiciosInput = {
   blocks?: Prisma.BarberScheduleBlockCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoUncheckedCreateWithoutServiciosInput = {
@@ -790,6 +816,7 @@ export type BarberoUncheckedCreateWithoutServiciosInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoCreateOrConnectWithoutServiciosInput = {
@@ -819,6 +846,7 @@ export type BarberoUpdateWithoutServiciosInput = {
   blocks?: Prisma.BarberScheduleBlockUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateWithoutServiciosInput = {
@@ -833,6 +861,7 @@ export type BarberoUncheckedUpdateWithoutServiciosInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoCreateWithoutWeeklySlotsInput = {
@@ -846,6 +875,7 @@ export type BarberoCreateWithoutWeeklySlotsInput = {
   blocks?: Prisma.BarberScheduleBlockCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoUncheckedCreateWithoutWeeklySlotsInput = {
@@ -860,6 +890,7 @@ export type BarberoUncheckedCreateWithoutWeeklySlotsInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoCreateOrConnectWithoutWeeklySlotsInput = {
@@ -889,6 +920,7 @@ export type BarberoUpdateWithoutWeeklySlotsInput = {
   blocks?: Prisma.BarberScheduleBlockUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateWithoutWeeklySlotsInput = {
@@ -903,6 +935,7 @@ export type BarberoUncheckedUpdateWithoutWeeklySlotsInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoCreateWithoutBlocksInput = {
@@ -916,6 +949,7 @@ export type BarberoCreateWithoutBlocksInput = {
   weeklySlots?: Prisma.BarberWeeklySlotCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoUncheckedCreateWithoutBlocksInput = {
@@ -930,6 +964,7 @@ export type BarberoUncheckedCreateWithoutBlocksInput = {
   weeklySlots?: Prisma.BarberWeeklySlotUncheckedCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoCreateOrConnectWithoutBlocksInput = {
@@ -959,6 +994,7 @@ export type BarberoUpdateWithoutBlocksInput = {
   weeklySlots?: Prisma.BarberWeeklySlotUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateWithoutBlocksInput = {
@@ -973,6 +1009,7 @@ export type BarberoUncheckedUpdateWithoutBlocksInput = {
   weeklySlots?: Prisma.BarberWeeklySlotUncheckedUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoCreateWithoutReservationsInput = {
@@ -986,6 +1023,7 @@ export type BarberoCreateWithoutReservationsInput = {
   weeklySlots?: Prisma.BarberWeeklySlotCreateNestedManyWithoutBarberoInput
   blocks?: Prisma.BarberScheduleBlockCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoUncheckedCreateWithoutReservationsInput = {
@@ -1000,6 +1038,7 @@ export type BarberoUncheckedCreateWithoutReservationsInput = {
   weeklySlots?: Prisma.BarberWeeklySlotUncheckedCreateNestedManyWithoutBarberoInput
   blocks?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutBarberoInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoCreateOrConnectWithoutReservationsInput = {
@@ -1029,6 +1068,7 @@ export type BarberoUpdateWithoutReservationsInput = {
   weeklySlots?: Prisma.BarberWeeklySlotUpdateManyWithoutBarberoNestedInput
   blocks?: Prisma.BarberScheduleBlockUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateWithoutReservationsInput = {
@@ -1043,6 +1083,7 @@ export type BarberoUncheckedUpdateWithoutReservationsInput = {
   weeklySlots?: Prisma.BarberWeeklySlotUncheckedUpdateManyWithoutBarberoNestedInput
   blocks?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoCreateWithoutPagosComisionInput = {
@@ -1056,6 +1097,7 @@ export type BarberoCreateWithoutPagosComisionInput = {
   weeklySlots?: Prisma.BarberWeeklySlotCreateNestedManyWithoutBarberoInput
   blocks?: Prisma.BarberScheduleBlockCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoUncheckedCreateWithoutPagosComisionInput = {
@@ -1070,6 +1112,7 @@ export type BarberoUncheckedCreateWithoutPagosComisionInput = {
   weeklySlots?: Prisma.BarberWeeklySlotUncheckedCreateNestedManyWithoutBarberoInput
   blocks?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutBarberoInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBarberoInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutBarberoInput
 }
 
 export type BarberoCreateOrConnectWithoutPagosComisionInput = {
@@ -1099,6 +1142,7 @@ export type BarberoUpdateWithoutPagosComisionInput = {
   weeklySlots?: Prisma.BarberWeeklySlotUpdateManyWithoutBarberoNestedInput
   blocks?: Prisma.BarberScheduleBlockUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateWithoutPagosComisionInput = {
@@ -1113,6 +1157,81 @@ export type BarberoUncheckedUpdateWithoutPagosComisionInput = {
   weeklySlots?: Prisma.BarberWeeklySlotUncheckedUpdateManyWithoutBarberoNestedInput
   blocks?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutBarberoNestedInput
+}
+
+export type BarberoCreateWithoutCalificacionesInput = {
+  telefono: string
+  porcentajeComision: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fotoUrl?: string | null
+  estado?: $Enums.EstadoUsuario
+  usuario: Prisma.UsuarioCreateNestedOneWithoutBarberosInput
+  negocio: Prisma.NegocioCreateNestedOneWithoutBarberosInput
+  servicios?: Prisma.BarberoServicioCreateNestedManyWithoutBarberoInput
+  weeklySlots?: Prisma.BarberWeeklySlotCreateNestedManyWithoutBarberoInput
+  blocks?: Prisma.BarberScheduleBlockCreateNestedManyWithoutBarberoInput
+  reservations?: Prisma.ReservationCreateNestedManyWithoutBarberoInput
+  pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutBarberoInput
+}
+
+export type BarberoUncheckedCreateWithoutCalificacionesInput = {
+  id?: number
+  usuarioId: number
+  negocioId: number
+  telefono: string
+  porcentajeComision: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fotoUrl?: string | null
+  estado?: $Enums.EstadoUsuario
+  servicios?: Prisma.BarberoServicioUncheckedCreateNestedManyWithoutBarberoInput
+  weeklySlots?: Prisma.BarberWeeklySlotUncheckedCreateNestedManyWithoutBarberoInput
+  blocks?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutBarberoInput
+  reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBarberoInput
+  pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutBarberoInput
+}
+
+export type BarberoCreateOrConnectWithoutCalificacionesInput = {
+  where: Prisma.BarberoWhereUniqueInput
+  create: Prisma.XOR<Prisma.BarberoCreateWithoutCalificacionesInput, Prisma.BarberoUncheckedCreateWithoutCalificacionesInput>
+}
+
+export type BarberoUpsertWithoutCalificacionesInput = {
+  update: Prisma.XOR<Prisma.BarberoUpdateWithoutCalificacionesInput, Prisma.BarberoUncheckedUpdateWithoutCalificacionesInput>
+  create: Prisma.XOR<Prisma.BarberoCreateWithoutCalificacionesInput, Prisma.BarberoUncheckedCreateWithoutCalificacionesInput>
+  where?: Prisma.BarberoWhereInput
+}
+
+export type BarberoUpdateToOneWithWhereWithoutCalificacionesInput = {
+  where?: Prisma.BarberoWhereInput
+  data: Prisma.XOR<Prisma.BarberoUpdateWithoutCalificacionesInput, Prisma.BarberoUncheckedUpdateWithoutCalificacionesInput>
+}
+
+export type BarberoUpdateWithoutCalificacionesInput = {
+  telefono?: Prisma.StringFieldUpdateOperationsInput | string
+  porcentajeComision?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado?: Prisma.EnumEstadoUsuarioFieldUpdateOperationsInput | $Enums.EstadoUsuario
+  usuario?: Prisma.UsuarioUpdateOneRequiredWithoutBarberosNestedInput
+  negocio?: Prisma.NegocioUpdateOneRequiredWithoutBarberosNestedInput
+  servicios?: Prisma.BarberoServicioUpdateManyWithoutBarberoNestedInput
+  weeklySlots?: Prisma.BarberWeeklySlotUpdateManyWithoutBarberoNestedInput
+  blocks?: Prisma.BarberScheduleBlockUpdateManyWithoutBarberoNestedInput
+  reservations?: Prisma.ReservationUpdateManyWithoutBarberoNestedInput
+  pagosComision?: Prisma.PagoComisionUpdateManyWithoutBarberoNestedInput
+}
+
+export type BarberoUncheckedUpdateWithoutCalificacionesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  usuarioId?: Prisma.IntFieldUpdateOperationsInput | number
+  negocioId?: Prisma.IntFieldUpdateOperationsInput | number
+  telefono?: Prisma.StringFieldUpdateOperationsInput | string
+  porcentajeComision?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fotoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  estado?: Prisma.EnumEstadoUsuarioFieldUpdateOperationsInput | $Enums.EstadoUsuario
+  servicios?: Prisma.BarberoServicioUncheckedUpdateManyWithoutBarberoNestedInput
+  weeklySlots?: Prisma.BarberWeeklySlotUncheckedUpdateManyWithoutBarberoNestedInput
+  blocks?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutBarberoNestedInput
+  reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBarberoNestedInput
+  pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoCreateManyNegocioInput = {
@@ -1135,6 +1254,7 @@ export type BarberoUpdateWithoutNegocioInput = {
   blocks?: Prisma.BarberScheduleBlockUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateWithoutNegocioInput = {
@@ -1149,6 +1269,7 @@ export type BarberoUncheckedUpdateWithoutNegocioInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateManyWithoutNegocioInput = {
@@ -1180,6 +1301,7 @@ export type BarberoUpdateWithoutUsuarioInput = {
   blocks?: Prisma.BarberScheduleBlockUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateWithoutUsuarioInput = {
@@ -1194,6 +1316,7 @@ export type BarberoUncheckedUpdateWithoutUsuarioInput = {
   blocks?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutBarberoNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBarberoNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutBarberoNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutBarberoNestedInput
 }
 
 export type BarberoUncheckedUpdateManyWithoutUsuarioInput = {
@@ -1216,6 +1339,7 @@ export type BarberoCountOutputType = {
   blocks: number
   reservations: number
   pagosComision: number
+  calificaciones: number
 }
 
 export type BarberoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1224,6 +1348,7 @@ export type BarberoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   blocks?: boolean | BarberoCountOutputTypeCountBlocksArgs
   reservations?: boolean | BarberoCountOutputTypeCountReservationsArgs
   pagosComision?: boolean | BarberoCountOutputTypeCountPagosComisionArgs
+  calificaciones?: boolean | BarberoCountOutputTypeCountCalificacionesArgs
 }
 
 /**
@@ -1271,6 +1396,13 @@ export type BarberoCountOutputTypeCountPagosComisionArgs<ExtArgs extends runtime
   where?: Prisma.PagoComisionWhereInput
 }
 
+/**
+ * BarberoCountOutputType without action
+ */
+export type BarberoCountOutputTypeCountCalificacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalificacionServicioWhereInput
+}
+
 
 export type BarberoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1287,6 +1419,7 @@ export type BarberoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   blocks?: boolean | Prisma.Barbero$blocksArgs<ExtArgs>
   reservations?: boolean | Prisma.Barbero$reservationsArgs<ExtArgs>
   pagosComision?: boolean | Prisma.Barbero$pagosComisionArgs<ExtArgs>
+  calificaciones?: boolean | Prisma.Barbero$calificacionesArgs<ExtArgs>
   _count?: boolean | Prisma.BarberoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["barbero"]>
 
@@ -1311,6 +1444,7 @@ export type BarberoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   blocks?: boolean | Prisma.Barbero$blocksArgs<ExtArgs>
   reservations?: boolean | Prisma.Barbero$reservationsArgs<ExtArgs>
   pagosComision?: boolean | Prisma.Barbero$pagosComisionArgs<ExtArgs>
+  calificaciones?: boolean | Prisma.Barbero$calificacionesArgs<ExtArgs>
   _count?: boolean | Prisma.BarberoCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1324,6 +1458,7 @@ export type $BarberoPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     blocks: Prisma.$BarberScheduleBlockPayload<ExtArgs>[]
     reservations: Prisma.$ReservationPayload<ExtArgs>[]
     pagosComision: Prisma.$PagoComisionPayload<ExtArgs>[]
+    calificaciones: Prisma.$CalificacionServicioPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1683,6 +1818,7 @@ export interface Prisma__BarberoClient<T, Null = never, ExtArgs extends runtime.
   blocks<T extends Prisma.Barbero$blocksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barbero$blocksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BarberScheduleBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reservations<T extends Prisma.Barbero$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barbero$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pagosComision<T extends Prisma.Barbero$pagosComisionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barbero$pagosComisionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PagoComisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  calificaciones<T extends Prisma.Barbero$calificacionesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Barbero$calificacionesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalificacionServicioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2184,6 +2320,30 @@ export type Barbero$pagosComisionArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.PagoComisionScalarFieldEnum | Prisma.PagoComisionScalarFieldEnum[]
+}
+
+/**
+ * Barbero.calificaciones
+ */
+export type Barbero$calificacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalificacionServicio
+   */
+  select?: Prisma.CalificacionServicioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalificacionServicio
+   */
+  omit?: Prisma.CalificacionServicioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalificacionServicioInclude<ExtArgs> | null
+  where?: Prisma.CalificacionServicioWhereInput
+  orderBy?: Prisma.CalificacionServicioOrderByWithRelationInput | Prisma.CalificacionServicioOrderByWithRelationInput[]
+  cursor?: Prisma.CalificacionServicioWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalificacionServicioScalarFieldEnum | Prisma.CalificacionServicioScalarFieldEnum[]
 }
 
 /**

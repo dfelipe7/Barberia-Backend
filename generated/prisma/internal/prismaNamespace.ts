@@ -413,6 +413,8 @@ export const ModelName = {
   GeneralClosure: 'GeneralClosure',
   Reservation: 'Reservation',
   PagoComision: 'PagoComision',
+  CalificacionServicio: 'CalificacionServicio',
+  TokenCalificacion: 'TokenCalificacion',
   WhatsAppPlantilla: 'WhatsAppPlantilla',
   ConfiguracionSistema: 'ConfiguracionSistema',
   ConfiguracionNegocio: 'ConfiguracionNegocio',
@@ -434,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "negocio" | "perfilNegocio" | "redSocialNegocio" | "usuario" | "administrador" | "barbero" | "cliente" | "servicio" | "producto" | "descuento" | "barberoServicio" | "barberWeeklySlot" | "barberScheduleBlock" | "generalClosure" | "reservation" | "pagoComision" | "whatsAppPlantilla" | "configuracionSistema" | "configuracionNegocio" | "tarjetaFidelizacion" | "insignia" | "recompensa"
+    modelProps: "negocio" | "perfilNegocio" | "redSocialNegocio" | "usuario" | "administrador" | "barbero" | "cliente" | "servicio" | "producto" | "descuento" | "barberoServicio" | "barberWeeklySlot" | "barberScheduleBlock" | "generalClosure" | "reservation" | "pagoComision" | "calificacionServicio" | "tokenCalificacion" | "whatsAppPlantilla" | "configuracionSistema" | "configuracionNegocio" | "tarjetaFidelizacion" | "insignia" | "recompensa"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1494,6 +1496,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CalificacionServicio: {
+      payload: Prisma.$CalificacionServicioPayload<ExtArgs>
+      fields: Prisma.CalificacionServicioFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CalificacionServicioFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalificacionServicioPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CalificacionServicioFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalificacionServicioPayload>
+        }
+        findFirst: {
+          args: Prisma.CalificacionServicioFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalificacionServicioPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CalificacionServicioFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalificacionServicioPayload>
+        }
+        findMany: {
+          args: Prisma.CalificacionServicioFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalificacionServicioPayload>[]
+        }
+        create: {
+          args: Prisma.CalificacionServicioCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalificacionServicioPayload>
+        }
+        createMany: {
+          args: Prisma.CalificacionServicioCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.CalificacionServicioDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalificacionServicioPayload>
+        }
+        update: {
+          args: Prisma.CalificacionServicioUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalificacionServicioPayload>
+        }
+        deleteMany: {
+          args: Prisma.CalificacionServicioDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CalificacionServicioUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.CalificacionServicioUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalificacionServicioPayload>
+        }
+        aggregate: {
+          args: Prisma.CalificacionServicioAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCalificacionServicio>
+        }
+        groupBy: {
+          args: Prisma.CalificacionServicioGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalificacionServicioGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CalificacionServicioCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalificacionServicioCountAggregateOutputType> | number
+        }
+      }
+    }
+    TokenCalificacion: {
+      payload: Prisma.$TokenCalificacionPayload<ExtArgs>
+      fields: Prisma.TokenCalificacionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TokenCalificacionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TokenCalificacionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TokenCalificacionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TokenCalificacionPayload>
+        }
+        findFirst: {
+          args: Prisma.TokenCalificacionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TokenCalificacionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TokenCalificacionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TokenCalificacionPayload>
+        }
+        findMany: {
+          args: Prisma.TokenCalificacionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TokenCalificacionPayload>[]
+        }
+        create: {
+          args: Prisma.TokenCalificacionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TokenCalificacionPayload>
+        }
+        createMany: {
+          args: Prisma.TokenCalificacionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.TokenCalificacionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TokenCalificacionPayload>
+        }
+        update: {
+          args: Prisma.TokenCalificacionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TokenCalificacionPayload>
+        }
+        deleteMany: {
+          args: Prisma.TokenCalificacionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TokenCalificacionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.TokenCalificacionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TokenCalificacionPayload>
+        }
+        aggregate: {
+          args: Prisma.TokenCalificacionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTokenCalificacion>
+        }
+        groupBy: {
+          args: Prisma.TokenCalificacionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TokenCalificacionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TokenCalificacionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TokenCalificacionCountAggregateOutputType> | number
+        }
+      }
+    }
     WhatsAppPlantilla: {
       payload: Prisma.$WhatsAppPlantillaPayload<ExtArgs>
       fields: Prisma.WhatsAppPlantillaFieldRefs
@@ -2174,6 +2308,36 @@ export const PagoComisionScalarFieldEnum = {
 export type PagoComisionScalarFieldEnum = (typeof PagoComisionScalarFieldEnum)[keyof typeof PagoComisionScalarFieldEnum]
 
 
+export const CalificacionServicioScalarFieldEnum = {
+  id: 'id',
+  negocioId: 'negocioId',
+  reservaId: 'reservaId',
+  clienteId: 'clienteId',
+  barberoId: 'barberoId',
+  servicioId: 'servicioId',
+  estrellas: 'estrellas',
+  comentario: 'comentario',
+  creadoEn: 'creadoEn'
+} as const
+
+export type CalificacionServicioScalarFieldEnum = (typeof CalificacionServicioScalarFieldEnum)[keyof typeof CalificacionServicioScalarFieldEnum]
+
+
+export const TokenCalificacionScalarFieldEnum = {
+  id: 'id',
+  negocioId: 'negocioId',
+  reservaId: 'reservaId',
+  tokenHash: 'tokenHash',
+  expiraEn: 'expiraEn',
+  usadoEn: 'usadoEn',
+  enviadaEn: 'enviadaEn',
+  creadoEn: 'creadoEn',
+  actualizadoEn: 'actualizadoEn'
+} as const
+
+export type TokenCalificacionScalarFieldEnum = (typeof TokenCalificacionScalarFieldEnum)[keyof typeof TokenCalificacionScalarFieldEnum]
+
+
 export const WhatsAppPlantillaScalarFieldEnum = {
   id: 'id',
   tipo: 'tipo',
@@ -2414,6 +2578,20 @@ export const ReservationOrderByRelevanceFieldEnum = {
 } as const
 
 export type ReservationOrderByRelevanceFieldEnum = (typeof ReservationOrderByRelevanceFieldEnum)[keyof typeof ReservationOrderByRelevanceFieldEnum]
+
+
+export const CalificacionServicioOrderByRelevanceFieldEnum = {
+  comentario: 'comentario'
+} as const
+
+export type CalificacionServicioOrderByRelevanceFieldEnum = (typeof CalificacionServicioOrderByRelevanceFieldEnum)[keyof typeof CalificacionServicioOrderByRelevanceFieldEnum]
+
+
+export const TokenCalificacionOrderByRelevanceFieldEnum = {
+  tokenHash: 'tokenHash'
+} as const
+
+export type TokenCalificacionOrderByRelevanceFieldEnum = (typeof TokenCalificacionOrderByRelevanceFieldEnum)[keyof typeof TokenCalificacionOrderByRelevanceFieldEnum]
 
 
 export const WhatsAppPlantillaOrderByRelevanceFieldEnum = {
@@ -2776,6 +2954,8 @@ export type GlobalOmitConfig = {
   generalClosure?: Prisma.GeneralClosureOmit
   reservation?: Prisma.ReservationOmit
   pagoComision?: Prisma.PagoComisionOmit
+  calificacionServicio?: Prisma.CalificacionServicioOmit
+  tokenCalificacion?: Prisma.TokenCalificacionOmit
   whatsAppPlantilla?: Prisma.WhatsAppPlantillaOmit
   configuracionSistema?: Prisma.ConfiguracionSistemaOmit
   configuracionNegocio?: Prisma.ConfiguracionNegocioOmit

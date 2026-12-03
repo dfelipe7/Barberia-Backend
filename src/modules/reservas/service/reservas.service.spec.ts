@@ -28,6 +28,7 @@ import { EstadoFranja } from '../../horarios/common/estado-franja';
 import { BarberosRepository } from '../../usuarios/repository/barberos.repository';
 import { ConfiguracionService } from '../../configuracion/service/configuracion.service';
 import { FidelizacionService } from '../../fidelizacion/service/fidelizacion.service';
+import { InvitacionCalificacionService } from '../../calificaciones/service/invitacion-calificacion.service';
 import {
   EstadoUsuario,
   ReservationStatus,
@@ -100,6 +101,10 @@ describe('ReservasService', () => {
     acreditarReservaCompletada: jest.fn(),
   };
 
+  const invitacionCalificacionService = {
+    invitarSiCorresponde: jest.fn(),
+  };
+
   const franjaDisponible = {
     startTime: HORA,
     endTime: '15:00',
@@ -161,6 +166,10 @@ describe('ReservasService', () => {
         { provide: BarberosRepository, useValue: barberosRepository },
         { provide: ConfiguracionService, useValue: configuracionService },
         { provide: FidelizacionService, useValue: fidelizacionService },
+        {
+          provide: InvitacionCalificacionService,
+          useValue: invitacionCalificacionService,
+        },
       ],
     }).compile();
 
@@ -2006,6 +2015,27 @@ describe('ReservasService', () => {
       await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
 
       expect(whatsapp.enviarCompletadoReserva).not.toHaveBeenCalled();
+    });
+
+    it('dispara la invitación a calificar al completar y absorbe fallos', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase(),
+      );
+      reservasRepository.completar.mockResolvedValue(true);
+      invitacionCalificacionService.invitarSiCorresponde.mockRejectedValueOnce(
+        new Error('fallo invitación'),
+      );
+
+      const respuesta = await service.completarReserva(
+        usuarioSuperadmin,
+        ['SUPERADMIN'],
+        42,
+      );
+
+      expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
+      expect(
+        invitacionCalificacionService.invitarSiCorresponde,
+      ).toHaveBeenCalledWith(42);
     });
   });
 
