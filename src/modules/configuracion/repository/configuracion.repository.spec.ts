@@ -266,8 +266,10 @@ describe('ConfiguracionRepository', () => {
   describe('inicialización idempotente', () => {
     it('crea solo las claves que faltan y conserva las existentes', async () => {
       mockPrismaService.configuracionNegocio.findFirst
-        // La primera clave ya existe; las demás no.
+        // La primera clave ya existe; las otras seis no.
         .mockResolvedValueOnce({ id: 1 })
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(null)
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce(null)
@@ -284,10 +286,12 @@ describe('ConfiguracionRepository', () => {
         'negocio_direccion',
         'recordatorio_minutos_anticipacion',
         'reserva_max_citas_diarias_cliente',
+        'fidelizacion_insignias_por_tarjeta',
+        'fidelizacion_recompensa_descripcion',
       ]);
       expect(
         mockPrismaService.configuracionNegocio.create,
-      ).toHaveBeenCalledTimes(4);
+      ).toHaveBeenCalledTimes(6);
       expect(
         mockPrismaService.configuracionNegocio.create,
       ).toHaveBeenCalledWith({

@@ -413,6 +413,8 @@ describe('Lógica de migración al modelo multitenant (sin base de datos)', () =
         'negocio_direccion',
         'recordatorio_minutos_anticipacion',
         'reserva_max_citas_diarias_cliente',
+        'fidelizacion_insignias_por_tarjeta',
+        'fidelizacion_recompensa_descripcion',
       ]);
     });
   });

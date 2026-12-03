@@ -18,11 +18,10 @@
 name: Build
 on:
   push:
+    # Cualquier rama dispara las suites; la lista anterior dejaba ramas como
+    # tarjetadefidelizacion sin ejecutar pruebas al hacer push.
     branches:
-      - master
-      - main
-      - feature/cambio-arquitectura
-      - feature/multitenant-core-fixes
+      - '**'
   pull_request:
     types: [opened, synchronize, reopened]
 jobs:

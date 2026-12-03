@@ -27,6 +27,7 @@ import { FechaBogotaService } from '../../horarios/common/fecha-bogota.service';
 import { EstadoFranja } from '../../horarios/common/estado-franja';
 import { BarberosRepository } from '../../usuarios/repository/barberos.repository';
 import { ConfiguracionService } from '../../configuracion/service/configuracion.service';
+import { FidelizacionService } from '../../fidelizacion/service/fidelizacion.service';
 import {
   EstadoUsuario,
   ReservationStatus,
@@ -94,6 +95,11 @@ describe('ReservasService', () => {
     ),
   };
 
+  const fidelizacionService = {
+    asegurarTarjeta: jest.fn(),
+    acreditarReservaCompletada: jest.fn(),
+  };
+
   const franjaDisponible = {
     startTime: HORA,
     endTime: '15:00',
@@ -154,6 +160,7 @@ describe('ReservasService', () => {
         { provide: FechaBogotaService, useValue: fechaBogotaService },
         { provide: BarberosRepository, useValue: barberosRepository },
         { provide: ConfiguracionService, useValue: configuracionService },
+        { provide: FidelizacionService, useValue: fidelizacionService },
       ],
     }).compile();
 
@@ -187,6 +194,10 @@ describe('ReservasService', () => {
       franjaDisponible,
     ]);
     reservasRepository.crearConBloqueo.mockResolvedValue(reservaCreada);
+    barberosRepository.obtenerBarberoPorId.mockResolvedValue({
+      id: 3,
+      porcentajeComision: '40.00',
+    });
     serviciosRepository.obtenerServicioActivoPorId.mockResolvedValue(
       servicioActivo,
     );
@@ -557,61 +568,6 @@ describe('ReservasService', () => {
       ).rejects.toThrow(MENSAJE_FRANJA_OCUPADA);
 
       expect(reservasRepository.crearConBloqueo).not.toHaveBeenCalled();
-    });
-
-    it('rechaza con 400 si se intenta reservar una hora que ya pasó en el día actual', async () => {
-      fechaBogotaService.obtenerFechaBogota.mockReturnValue(FECHA);
-      fechaBogotaService.obtenerHoraBogota.mockReturnValue('15:00');
-
-      await expect(
-        service.crearReserva({
-          ...dtoBase,
-          hora: '14:00',
-          nombre: 'Ana',
-          telefono: '3001234567',
-        }),
-      ).rejects.toThrow('No es posible reservar en un horario que ya pasó');
-
-      expect(disponibilidadService.calcularDisponibilidad).not.toHaveBeenCalled();
-      expect(reservasRepository.crearConBloqueo).not.toHaveBeenCalled();
-    });
-
-    it('permite a crearReservaAdmin agendar en la franja en curso mientras no haya terminado', async () => {
-      fechaBogotaService.obtenerFechaBogota.mockReturnValue(FECHA);
-      fechaBogotaService.obtenerHoraBogota.mockReturnValue('14:30');
-      barberosRepository.obtenerBarberoActivoPorId.mockResolvedValue({
-        id: dtoBase.barberoId,
-        estado: EstadoUsuario.ACTIVO,
-      } as any);
-      serviciosRepository.existeAsignacionBarbero.mockResolvedValue(true);
-      disponibilidadService.calcularDisponibilidad.mockResolvedValue([
-        { startTime: HORA, endTime: '15:00', estado: EstadoFranja.AVAILABLE },
-      ]);
-      reservasRepository.crearConBloqueo.mockResolvedValue({
-        id: 77,
-        barberoId: dtoBase.barberoId,
-        servicioId: dtoBase.servicioId,
-        clienteId: 10,
-        date: new Date(`${FECHA}T00:00:00.000Z`),
-        dayOfWeek: 'SUNDAY',
-        startTime: HORA,
-        endTime: '15:00',
-        status: ReservationStatus.CONFIRMED,
-        precioReservado: 25000,
-        gestionTokenHash: null,
-        gestionTokenCifrado: null,
-        barbero: { id: 1, usuario: { nombre: 'Pedro', apellido: 'Pérez' } },
-        servicio: { id: 2, nombre: 'Corte', duracionMinutos: 45, precio: 25000 },
-        cliente: { id: 10, nombre: 'Ana', apellido: null, telefono: '3001234567' },
-      } as any);
-
-      const respuesta = await service.crearReservaAdmin({
-        ...dtoBase,
-        nombre: 'Ana',
-        telefono: '3001234567',
-      });
-
-      expect(respuesta.id).toBe(77);
     });
 
     it('rechaza una hora que no corresponde a una franja del catálogo (400)', async () => {
@@ -1807,7 +1763,22 @@ describe('ReservasService', () => {
       expect(respuesta.mensaje).toBe(MENSAJE_RESERVA_COMPLETADA);
       expect(respuesta.id).toBe(42);
       expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
-      expect(reservasRepository.completar).toHaveBeenCalledWith(42);
+      expect(reservasRepository.completar).toHaveBeenCalledWith(42, 40);
+    });
+
+    it('congela el porcentaje de comisión vigente al completar (HE-09)', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase(),
+      );
+      barberosRepository.obtenerBarberoPorId.mockResolvedValue({
+        id: 3,
+        porcentajeComision: '37.50',
+      });
+      reservasRepository.completar.mockResolvedValue(true);
+
+      await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
+
+      expect(reservasRepository.completar).toHaveBeenCalledWith(42, 37.5);
     });
 
     it('permite a SUPERADMIN completar cualquier reserva', async () => {
@@ -1819,24 +1790,6 @@ describe('ReservasService', () => {
       const respuesta = await service.completarReserva(
         usuarioSuperadmin,
         ['SUPERADMIN'],
-        42,
-      );
-
-      expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
-      expect(
-        barberosRepository.obtenerBarberoPorUsuarioId,
-      ).not.toHaveBeenCalled();
-    });
-
-    it('permite a un SUPERADMIN/ADMINISTRADOR con doble rol BARBERO completar la reserva de otro barbero', async () => {
-      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
-        reservaCompletarBase({ barberoId: 99 }),
-      );
-      reservasRepository.completar.mockResolvedValue(true);
-
-      const respuesta = await service.completarReserva(
-        usuarioSuperadmin,
-        ['SUPERADMIN', 'BARBERO'],
         42,
       );
 
@@ -1885,27 +1838,86 @@ describe('ReservasService', () => {
       expect(reservasRepository.completar).not.toHaveBeenCalled();
     });
 
-    it('rechaza con 409 si aún no ha llegado la hora de inicio de la reserva', async () => {
-      fechaBogotaService.obtenerHoraBogota.mockReturnValue('13:30');
+    it('acredita una insignia cuando la reserva es de un cliente identificado (HE-11-HU-02)', async () => {
       reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
-        reservaCompletarBase(),
-      );
-
-      await expect(
-        service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42),
-      ).rejects.toThrow(
-        'No es posible completar una reserva antes de su hora de inicio',
-      );
-
-      expect(reservasRepository.completar).not.toHaveBeenCalled();
-    });
-
-    it('permite completar la reserva una vez iniciada aunque no haya llegado la hora de finalización', async () => {
-      fechaBogotaService.obtenerHoraBogota.mockReturnValue('14:30');
-      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
-        reservaCompletarBase(),
+        reservaCompletarBase({
+          cliente: {
+            nombre: 'Ana',
+            apellido: 'Pérez',
+            telefono: '3001234567',
+            googleId: 'google-123',
+            usuarioId: null,
+          },
+        }),
       );
       reservasRepository.completar.mockResolvedValue(true);
+
+      await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
+
+      expect(
+        fidelizacionService.acreditarReservaCompletada,
+      ).toHaveBeenCalledWith(42, 77);
+    });
+
+    it('no acredita insignias a un invitado sin vínculo verificado', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase({
+          cliente: {
+            nombre: 'Invitado',
+            apellido: null,
+            telefono: '3001234567',
+            googleId: null,
+            usuarioId: null,
+          },
+        }),
+      );
+      reservasRepository.completar.mockResolvedValue(true);
+
+      await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
+
+      expect(
+        fidelizacionService.acreditarReservaCompletada,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('reintenta la acreditación en la rama idempotente (auto-reparación)', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase({
+          status: ReservationStatus.COMPLETED,
+          cliente: {
+            nombre: 'Ana',
+            apellido: 'Pérez',
+            telefono: '3001234567',
+            googleId: 'google-123',
+            usuarioId: null,
+          },
+        }),
+      );
+
+      await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
+
+      expect(reservasRepository.completar).not.toHaveBeenCalled();
+      expect(
+        fidelizacionService.acreditarReservaCompletada,
+      ).toHaveBeenCalledWith(42, 77);
+    });
+
+    it('responde igual si la acreditación de fidelización falla', async () => {
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase({
+          cliente: {
+            nombre: 'Ana',
+            apellido: 'Pérez',
+            telefono: '3001234567',
+            googleId: 'google-123',
+            usuarioId: null,
+          },
+        }),
+      );
+      reservasRepository.completar.mockResolvedValue(true);
+      fidelizacionService.acreditarReservaCompletada.mockRejectedValueOnce(
+        new Error('fallo de fidelización'),
+      );
 
       const respuesta = await service.completarReserva(
         usuarioSuperadmin,
@@ -1914,7 +1926,21 @@ describe('ReservasService', () => {
       );
 
       expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
-      expect(reservasRepository.completar).toHaveBeenCalledWith(42);
+    });
+
+    it('rechaza con 409 si aún no ha finalizado la franja horaria', async () => {
+      fechaBogotaService.obtenerHoraBogota.mockReturnValue('14:30');
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase(),
+      );
+
+      await expect(
+        service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42),
+      ).rejects.toThrow(
+        'No es posible completar una reserva antes de su hora de finalización',
+      );
+
+      expect(reservasRepository.completar).not.toHaveBeenCalled();
     });
 
     it('responde 404 si la reserva no existe', async () => {
@@ -2046,24 +2072,6 @@ describe('ReservasService', () => {
       ).rejects.toThrow(MENSAJE_RESERVA_NO_DISPONIBLE);
 
       expect(reservasRepository.marcarNoShow).not.toHaveBeenCalled();
-    });
-
-    it('permite a un ADMINISTRADOR con doble rol BARBERO marcar noShow en la reserva de otro barbero', async () => {
-      reservasRepository.obtenerReservaParaNoShow.mockResolvedValue(
-        reservaNoShowBase({ barberoId: 99 }),
-      );
-      reservasRepository.marcarNoShow.mockResolvedValue(true);
-
-      const respuesta = await service.noShowReserva(
-        usuarioSuperadmin,
-        ['ADMINISTRADOR', 'BARBERO'],
-        42,
-      );
-
-      expect(respuesta.estado).toBe(ReservationStatus.NO_SHOW);
-      expect(
-        barberosRepository.obtenerBarberoPorUsuarioId,
-      ).not.toHaveBeenCalled();
     });
 
     it('rechaza con 409 si la reserva está cancelada', async () => {
@@ -2313,73 +2321,6 @@ describe('ReservasService', () => {
           precioReservado: 20000,
         }),
         expect.anything(),
-      );
-    });
-  });
-
-  describe('Prevención de auto-reserva de barbero', () => {
-    it('rechaza crearReserva cuando el cliente autenticado coincide con el barbero por googleId', async () => {
-      fechaBogotaService.esFechaCalendarioValida.mockReturnValue(true);
-      fechaBogotaService.obtenerFechaBogota.mockReturnValue('2026-11-04');
-      clientesRepository.obtenerPorId.mockResolvedValue({
-        id: 55,
-        googleId: 'sub-barbero-1',
-        email: 'carlos@barber.com',
-        usuarioId: null,
-        telefono: '3001112233',
-      });
-      barberosRepository.obtenerBarberoPorId.mockResolvedValue({
-        id: dtoBase.barberoId,
-        usuarioId: 9,
-        usuario: {
-          id: 9,
-          googleId: 'sub-barbero-1',
-          email: 'carlos@barber.com',
-        },
-      });
-
-      await expect(
-        service.crearReserva(dtoBase, { clienteId: 55 }),
-      ).rejects.toThrow(
-        'No puedes agendarte una cita contigo mismo. Elige otro barbero disponible.',
-      );
-      expect(reservasRepository.crearConBloqueo).not.toHaveBeenCalled();
-    });
-
-    it('rechaza modificarReserva de cliente autenticado si intenta reasignar la cita a sí mismo', async () => {
-      reservasRepository.obtenerReservaDeCliente.mockResolvedValue(
-        crearReservaRelacion({ id: 42, clienteId: 55, barberoId: 99 }),
-      );
-      serviciosRepository.obtenerServicioActivoPorId.mockResolvedValue({
-        id: 2,
-        nombre: 'Corte',
-        precio: 30000,
-        durationMinutes: 30,
-      });
-      barberosRepository.obtenerBarberoActivoPorId.mockResolvedValue({
-        id: 3,
-        usuarioId: 9,
-      });
-      clientesRepository.obtenerPorId.mockResolvedValue({
-        id: 55,
-        googleId: 'sub-barbero-1',
-        email: 'carlos@barber.com',
-        usuarioId: 9,
-      });
-      barberosRepository.obtenerBarberoPorId.mockResolvedValue({
-        id: 3,
-        usuarioId: 9,
-        usuario: {
-          id: 9,
-          googleId: 'sub-barbero-1',
-          email: 'carlos@barber.com',
-        },
-      });
-
-      await expect(
-        service.modificarReserva({ clienteId: 55 }, 42, { barberoId: 3 }),
-      ).rejects.toThrow(
-        'No puedes agendarte una cita contigo mismo. Elige otro barbero disponible.',
       );
     });
   });

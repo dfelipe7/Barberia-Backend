@@ -22,7 +22,8 @@ name: DAST Security Audit (OWASP ZAP)
 
 on:
   push:
-    branches: [ "master", "main" ]
+    # Cualquier rama dispara el escaneo dinámico sobre la app arrancada.
+    branches: [ '**' ]
   pull_request:
     branches: [ "master", "main" ]
   workflow_dispatch:

@@ -661,13 +661,152 @@ El módulo `src/modules/configuracion` expone los endpoints de gobernanza operat
 
 ---
 
-## 13. Cómo se verificó este documento
+## 13. Fidelización (`/fidelizacion`)
 
-- Rutas, guards y roles: extraídos de los 16 controladores del proyecto
-  (`src/app.controller.ts`, `src/auth/**`, `src/modules/**`): **86 rutas** en el código.
-- Contraste con el documento OpenAPI generado en ejecución (`GET /api/docs-json`): el
-  backend expone **86 operaciones**, una por ruta. Las 86 están presentes en
-  `docs/api/REFERENCIA_API.md` (verificado en ambos sentidos por script).
+Tarjeta de fidelización **por cliente y barbería** (HE-11). No hay endpoints de
+escritura: el servidor crea la tarjeta y acredita las insignias; el cliente solo
+consulta su progreso.
+
+- **Guard:** `ClienteJwtAuthGuard` (token de cliente, no de personal).
+- **Cabecera requerida:** `Authorization: Bearer <token_cliente>`.
+- **Ámbito:** la barbería del contexto (subdominio o `X-Negocio-Slug`). La misma
+  persona en otra barbería tiene otra tarjeta y otro progreso.
+
+### 13.1 Consultar mi tarjeta
+
+- **Método y Ruta:** `GET /fidelizacion/tarjetas/:clienteId`
+- **Descripción:** devuelve la meta configurada, el progreso del ciclo actual
+  ("n de 10"), los ciclos ya completados y las recompensas emitidas.
+- **Autorización:** el `clienteId` de la ruta **debe coincidir** con el del
+  token; si no, `403`. No existe forma de leer la tarjeta de otra persona.
+- **Respuesta exitosa (`200 OK`):**
+
+```json
+{
+  "clienteId": 7,
+  "negocioId": 1,
+  "meta": 10,
+  "tarjetaActual": { "id": 6, "ciclo": 2, "insignias": 4, "faltan": 6 },
+  "tarjetasCompletadas": [
+    {
+      "ciclo": 1,
+      "insignias": 10,
+      "completadaEn": "2026-11-20T20:00:00.000Z"
+    }
+  ],
+  "recompensas": [
+    {
+      "id": 1,
+      "ciclo": 1,
+      "descripcion": "Corte gratis",
+      "estado": "DISPONIBLE",
+      "emitidaEn": "2026-11-20T20:00:00.000Z",
+      "canjeadaEn": null
+    }
+  ]
+}
+```
+
+- **Errores:** `401` sin token de cliente válido; `403` si se pide la tarjeta de
+  otra persona o el token pertenece a otra barbería; `404` si el negocio del
+  contexto no existe.
+
+### 13.2 Reglas de acreditación (sin endpoint propio)
+
+- La tarjeta se crea de forma idempotente al iniciar sesión y al consultar el
+  progreso: un cliente sin visitas ve directamente `0 de 10`.
+- Se acredita **una insignia** cuando una reserva pasa a `COMPLETED`. El índice
+  único `(negocioId, reservaId)` impide duplicados aunque se reintente.
+- `CANCELLED`, `NO_SHOW` y los estados pendientes no acreditan.
+- Las reservas de invitado sin vínculo verificado (`googleId`/`usuarioId`) no se
+  acreditan hasta HE-11-HU-06.
+- Al llegar a la meta se cierra el ciclo, se emite la recompensa y se abre el
+  ciclo siguiente en `0`.
+- Parámetros por barbería en `configuraciones_negocio`:
+  `fidelizacion_insignias_por_tarjeta` (por defecto `10`, rango 1–100) y
+  `fidelizacion_recompensa_descripcion`.
+
+---
+
+## 14. Reportes financieros (`/reportes`)
+
+Reportes de la barbería activa (HE-09). Solo lectura, salvo el registro del pago
+de una comisión.
+
+- **Guard:** `JwtAuthGuard` + `RolesGuard`, con la cabecera `X-Negocio-Slug` (o
+  subdominio). Todo se acota al `negocioId` del contexto.
+- **Ingreso:** `precioReservado` de reservas `COMPLETADAS`, filtradas por `date`
+  (día de la cita, `YYYY-MM-DD`, inclusive). `CANCELLED` y `NO_SHOW` no cuentan.
+- **Moneda:** `COP`, constante documentada (el esquema no modela moneda).
+- **Comisión:** se usa el porcentaje congelado en `porcentajeComisionReserva` al
+  completar la reserva. Las completadas antes de HE-09 tienen `NULL` y usan el
+  porcentaje vigente del barbero como fallback (ver `DEBT-010`). Importes
+  redondeados a 2 decimales.
+- **Caja neta:** `totalIngresos - totalComisiones` (comisiones devengadas, ya
+  pagadas o no).
+
+| Método | Ruta | Rol | Cuerpo/Query | Respuesta |
+|---|---|---|---|---|
+| `GET` | `/reportes/ingresos` | `SUPERADMIN`, `ADMINISTRADOR` | `desde`, `hasta`, `barberoId` | `200` `IngresosResponseDto` |
+| `GET` | `/reportes/servicios` | `SUPERADMIN`, `ADMINISTRADOR`, `BARBERO` | `desde`, `hasta`, `barberoId` (solo admin), `limite` (1–200, por defecto 50) | `200` `ServiciosResponseDto` |
+| `GET` | `/reportes/comisiones` | `SUPERADMIN`, `ADMINISTRADOR` | `desde`, `hasta`, `barberoId` | `200` `ComisionesResponseDto` |
+| `POST` | `/reportes/comisiones/pagar` | `SUPERADMIN`, `ADMINISTRADOR` | `{ "reservaId": 42 }` | `200` `PagoComisionResponseDto` |
+
+### 14.1 Ejemplo de liquidación
+
+```json
+{
+  "moneda": "COP",
+  "desde": "2026-11-01",
+  "hasta": "2026-11-30",
+  "totalIngresos": 500000,
+  "totalComisiones": 200000,
+  "cajaNeta": 300000,
+  "totalPagado": 120000,
+  "totalPendiente": 80000,
+  "porBarbero": [
+    {
+      "barberoId": 3,
+      "nombre": "Carlos Gómez",
+      "porcentaje": 40,
+      "ingresos": 500000,
+      "comision": 200000,
+      "pagado": 120000,
+      "pendiente": 80000,
+      "reservas": 10
+    }
+  ],
+  "pendientes": [
+    {
+      "reservaId": 42,
+      "fecha": "2026-11-20T00:00:00.000Z",
+      "barberoId": 3,
+      "barbero": "Carlos Gómez",
+      "monto": 20000
+    }
+  ]
+}
+```
+
+- **Errores:** `400` si `desde > hasta` o si las fechas no son `YYYY-MM-DD`;
+  `403` si el rol no aplica o un barbero pide otro `barberoId`; `404` si la
+  reserva del pago no existe en el negocio; `409` si la reserva no está
+  `COMPLETED` o la comisión ya fue pagada (candado único
+  `(negocioId, reservaId)`).
+- `GET /reportes/servicios` expone `estadoComision` (`PAGADA`/`PENDIENTE`) por
+  reserva. El `barberoId` del barbero se resuelve desde el token: nunca se acepta
+  el de otro usuario.
+
+---
+
+## 15. Cómo se verificó este documento
+
+- Rutas, guards y roles: extraídos de los 18 controladores del proyecto
+  (`src/app.controller.ts`, `src/auth/**`, `src/modules/**`): **91 rutas** en el código
+  (87 previas + 4 de `src/modules/reportes/controller/reportes.controller.ts`).
+- OpenAPI: `docs/api/openapi.json` refleja el contrato anterior (87 operaciones).
+  Regenerar con `npm run openapi:export` al publicar HE-09; no se regeneró en esta
+  sesión.
 - Formato de error: `src/logger/all-exceptions.filter.ts`.
 - Resolución de tenant: `src/modules/negocios/service/negocio-resolucion.service.ts` y
   `src/modules/negocios/middleware/negocio-contexto.middleware.ts`.
@@ -675,6 +814,12 @@ El módulo `src/modules/configuracion` expone los endpoints de gobernanza operat
 - Descuentos: `src/modules/descuentos/controller/descuentos.controller.ts`,
   `src/modules/descuentos/service/descuento.service.ts`,
   `src/modules/descuentos/repository/descuento.repository.ts`.
+- Fidelización: `src/modules/fidelizacion/controller/fidelizacion.controller.ts`,
+  `src/modules/fidelizacion/service/fidelizacion.service.ts`,
+  `src/modules/fidelizacion/repository/fidelizacion.repository.ts`.
+- Reportes: `src/modules/reportes/controller/reportes.controller.ts`,
+  `src/modules/reportes/service/reportes.service.ts`,
+  `src/modules/reportes/repository/reportes.repository.ts`.
 - Idempotencia y cifrado del token: `src/modules/reservas/service/reservas.service.ts`,
   `src/modules/reservas/repository/reservas.repository.ts`,
   `prisma/schema.prisma`.

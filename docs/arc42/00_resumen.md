@@ -8,13 +8,14 @@
 ---
 
 ## Propósito del Sistema
-Barbería VIP SaaS es una solución integral multi-negocio (*multitenant*) orientada al sector de la estética masculina y barberías. El sistema permite que múltiples negocios independientes operen sobre una infraestructura compartida con aislamiento estricto de datos, personalización de marca, gestión de citas en tiempo real, control de comisiones por profesional y notificaciones automatizadas vía WhatsApp.
+Barbería VIP SaaS es una solución integral multi-negocio (*multitenant*) orientada al sector de la estética masculina y barberías. El sistema permite que múltiples negocios independientes operen sobre una infraestructura compartida con aislamiento estricto de datos, personalización de marca, gestión de citas en tiempo real, control de comisiones por profesional y control de comisiones por profesional, reportes financieros, fidelización por insignias y notificaciones automatizadas vía WhatsApp.
 
 ## Componentes Principales
 1. **Backend Core (NestJS 11 + Prisma 7 + MySQL 8.0):**
    * Arquitectura modular con resolución dinámica de contexto de negocio vía encabezado `X-Negocio-Slug` o subdominio.
    * Aislamiento lógico de datos mediante discriminador indexado por columna (`negocioId`).
    * Motor de reservas atómico con control de concurrencia y prevención de *double-booking*.
+   * Fidelización por insignias acreditadas al completar reservas y reportes financieros con comisión congelada por reserva (`porcentajeComisionReserva`) y registro de pago de comisiones.
    * Pool de sesiones de WhatsApp independiente por sede mediante WebSockets (`@whiskeysockets/baileys`).
    * Aislamiento de almacenamiento físico para archivos multimedia por sede (`uploads/negocios/{negocioId}/`).
 

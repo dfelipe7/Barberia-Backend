@@ -58,7 +58,9 @@ El backend se organiza en módulos de dominio de alta cohesión y bajo acoplamie
 | **`modules/horarios/`** | Definición de horarios semanales de atención por barbero, configuración de días de descanso y bloqueos de agenda por fechas especiales. | `GET /horarios/disponibilidad`<br>`PUT /horarios/semanal`<br>`POST /horarios/bloqueos` |
 | **`modules/reservas/`** | Motor transaccional de citas. Creación con bloqueo atómico (`crearConBloqueo`), cálculo de horas libres de 60 minutos, cambios de estado y cancelaciones seguras. | `GET /reservas`<br>`POST /reservas`<br>`PATCH /reservas/:id/estado`<br>`POST /reservas/:id/cancelar` |
 | **`modules/whatsapp/`** | Administración del pool de sockets Baileys por negocio, generación de código QR para vinculación, reconexión automática y despacho de plantillas. | `GET /whatsapp/qr`<br>`GET /whatsapp/status`<br>`POST /whatsapp/desconectar` |
-| **`modules/configuracion/`** | Parámetros operativos y variables de negocio por sede. | `GET /configuracion`<br>`PUT /configuracion` |
+| **`modules/configuracion/`** | Parámetros operativos y variables de negocio por sede, incluyendo claves de fidelización (meta/recompensa). | `GET /configuracion`<br>`PUT /configuracion` |
+| **`modules/fidelizacion/`** | Tarjeta de fidelización por cliente y sede. Acredita insignias al completar reservas y expone consulta autenticada al cliente. | `GET /fidelizacion/tarjetas/:clienteId` |
+| **`modules/reportes/`** | Reportes financieros (ingresos, servicios completados, comisiones) y registro de pago de comisión por reserva completada. | `GET /reportes/ingresos`<br>`GET /reportes/servicios`<br>`GET /reportes/comisiones`<br>`POST /reportes/comisiones/pagar` |
 | **`modules/alerts/`** | Despacho de notificaciones operativas internas de la plataforma. | Servicio interno. |
 | **`prisma/`** | Servicio singleton de base de datos que encapsula transacciones y extensiones de Prisma Client. | Inyección de dependencias `PrismaService`. |
 

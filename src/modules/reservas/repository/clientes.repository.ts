@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { EstadoUsuario } from '../../../../generated/prisma/enums';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { NegocioAislamientoService } from '../../negocios/negocio-aislamiento.service';
 
@@ -69,44 +68,6 @@ export class ClientesRepository {
     return this.prisma.cliente.findUnique({
       where: this.aislamiento.filtroEscritura({ id }),
     });
-  }
-
-  /**
-   * Si la identidad del cliente coincide con un perfil de barbero activo en la
-   * sede actual (por `usuarioId`, `googleId` o `email`), devuelve su `Barbero.id`.
-   */
-  async obtenerBarberoPropioId(cliente: {
-    usuarioId?: number | null;
-    googleId?: string | null;
-    email?: string | null;
-  }): Promise<number | null> {
-    const condicionesUsuario: Array<Record<string, unknown>> = [];
-    if (cliente.usuarioId != null) {
-      condicionesUsuario.push({ id: cliente.usuarioId });
-    }
-    if (cliente.googleId) {
-      condicionesUsuario.push({ googleId: cliente.googleId });
-    }
-    const emailNormalizado = cliente.email?.trim().toLowerCase();
-    if (emailNormalizado) {
-      condicionesUsuario.push({ email: emailNormalizado });
-    }
-    if (condicionesUsuario.length === 0) {
-      return null;
-    }
-
-    const barbero = await this.prisma.barbero.findFirst({
-      where: this.aislamiento.filtroLectura({
-        estado: EstadoUsuario.ACTIVO,
-        usuario: {
-          estado: EstadoUsuario.ACTIVO,
-          OR: condicionesUsuario,
-        },
-      }),
-      select: { id: true },
-    });
-
-    return barbero?.id ?? null;
   }
 
   /**

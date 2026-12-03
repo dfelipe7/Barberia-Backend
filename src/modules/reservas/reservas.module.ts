@@ -10,6 +10,7 @@ import { ReservasService } from './service/reservas.service';
 
 import { WhatsAppModule } from '../whatsapp/whatsapp.module';
 import { DescuentosModule } from '../descuentos/descuentos.module';
+import { FidelizacionInfraModule } from '../fidelizacion/fidelizacion-infra.module';
 import { RecordatoriosCron } from './cron/recordatorios.cron';
 
 /**
@@ -23,6 +24,7 @@ import { RecordatoriosCron } from './cron/recordatorios.cron';
  *   ReservasModule ──▶ UsuariosModule      (BarberosRepository para agenda del barbero)
  *   ReservasModule ──▶ AuthModule          (guards de personal JWT/Roles)
  *   ReservasModule ──▶ WhatsAppModule      (WhatsAppService para confirmaciones y recordatorios)
+ *   ReservasModule ──▶ FidelizacionInfraModule (acreditación de insignias HE-11)
  *
  * No duplica lógica de disponibilidad: consume `DisponibilidadService` (HE-08).
  * La identidad/autenticación de clientes vive en `ClientesAuthModule`.
@@ -37,6 +39,7 @@ import { RecordatoriosCron } from './cron/recordatorios.cron';
     ClientesAuthModule,
     WhatsAppModule,
     DescuentosModule,
+    FidelizacionInfraModule,
   ],
   controllers: [ReservasController],
   providers: [ReservasService, RecordatoriosCron],

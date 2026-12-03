@@ -93,3 +93,26 @@ Los Registros de Decisiones de Arquitectura (ADRs) documentan las elecciones cla
 * **Decisión:** Crear componentes reactivos accesibles como `ConfirmDialog` para confirmaciones críticas y diseñar controles interactivos en CSS puro (`.redes-switch`) para eliminar dependencias externas frágiles.
 * **Consecuencias:**
   * *Positivas:* Experiencia de usuario uniforme, fluida y totalmente responsiva.
+
+
+---
+
+## ADR-007 ? Fidelizaci?n Descriptiva sin Canje Transaccional (HE-11)
+
+* **Estado:** Aceptado (alcance controlado; DEBT-009 ACEPTADA).
+* **Contexto:** Se requer?a incentivar recurrencia con bajo riesgo operativo, sin introducir flujo de caja, cupones ni validaci?n en punto de venta.
+* **Decisi?n:** Implementar fidelizaci?n por insignias acreditadas por el servidor al completar reservas. La recompensa emitida es descriptiva (`DISPONIBLE`/`CANJEADA` como estado de cat?logo, sin canje real).
+* **Consecuencias:**
+  * *Positivas:* Entrega r?pida, sin afectar facturaci?n ni reservas.
+  * *Negativas:* El beneficio no se aplica autom?ticamente; requiere coordinaci?n operativa hasta implementar canje real.
+
+---
+
+## ADR-008 ? Snapshot de Comisi?n y Pago Idempotente por Reserva (HE-09)
+
+* **Estado:** Aceptado (DEBT-010 ACEPTADA para hist?rico previo).
+* **Contexto:** Los reportes financieros deben ser consistentes aunque cambie el porcentaje de comisi?n del barbero despu?s de atender una reserva.
+* **Decisi?n:** Congelar `porcentajeComisionReserva` al completar la reserva y registrar pagos en `PagoComision` con `reservaId` ?nico. Los reportes usan solo reservas `COMPLETED` y excluyen `CANCELLED`/`NO_SHOW`.
+* **Consecuencias:**
+  * *Positivas:* Reportes hist?ricos estables, doble pago prevenido por restricci?n ?nica.
+  * *Negativas:* Reservas completadas antes de HE-09 pueden carecer de snapshot; se usa fallback documentado.

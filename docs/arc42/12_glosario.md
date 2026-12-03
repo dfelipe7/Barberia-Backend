@@ -22,3 +22,13 @@ Define los conceptos técnicos y de dominio utilizados a lo largo de la arquitec
 | **WCAG 2.1 AA** | Pautas internacionales de accesibilidad web que exigen una relación de contraste mínima de 4.5:1 entre el texto y el fondo para garantizar legibilidad. |
 | **Theming Reactivo** | Capacidad del frontend de cambiar colores, tipografías y bordes en caliente inyectando atributos en el nodo raíz del HTML (`data-tenant-theme`). |
 | **Rutas Reservadas** | Segmentos de URL globales del sistema (`/login`, `/dashboard`, `/reservas`, `/plataforma`, etc.) que el enrutador nunca interpreta como slugs de barberías. |
+
+| **Fidelización** | Mecanismo por sede que premia recurrencia de clientes registrados mediante insignias acumuladas por reservas completadas. |
+| **Insignia** | Unidad de progreso acreditada por el servidor al completar una reserva elegible. |
+| **Tarjeta de fidelización** | Registro por `(negocioId, clienteId)` que contiene ciclo activo, insignias y recompensas emitidas. |
+| **Ciclo de fidelización** | Periodo de acumulación desde 0 hasta la meta configurada; al completarse se emite recompensa y se abre otro ciclo. |
+| **Recompensa descriptiva** | Beneficio configurado al completar la meta; en HE-11 no tiene canje transaccional automático (DEBT-009). |
+| **Reporte financiero** | Vista agregada de ingresos, servicios completados y comisiones de la sede en un rango de fechas. |
+| **Comisión devengada** | Valor calculado por reserva completada usando `precioReservado * porcentajeComisionReserva / 100`. |
+| **Pago de comisión** | Registro en `PagoComision` que marca una reserva completada como pagada; es único por reserva. |
+| **Snapshot de comisión** | `porcentajeComisionReserva` congelado al completar la reserva para preservar consistencia histórica (DEBT-010). |

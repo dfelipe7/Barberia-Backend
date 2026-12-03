@@ -81,8 +81,6 @@ describe('ReservasService - Administración (HU-13 y SUPERADMIN)', () => {
         .fn()
         .mockImplementation((f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f)),
       obtenerDiaSemana: jest.fn().mockReturnValue('FRIDAY'),
-      obtenerFechaBogota: jest.fn().mockReturnValue('2026-10-01'),
-      obtenerHoraBogota: jest.fn().mockReturnValue('08:00'),
     };
 
     barberosRepo = {

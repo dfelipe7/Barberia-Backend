@@ -71,6 +71,7 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { ServiciosRepository } from '../../servicios/repository/servicios.repository';
 import { BarberosRepository } from '../../usuarios/repository/barberos.repository';
 import { ConfiguracionService } from '../../configuracion/service/configuracion.service';
+import { FidelizacionService } from '../../fidelizacion/service/fidelizacion.service';
 import {
   CLAVES_CONFIGURACION,
   LIMITES_CITAS_DIARIAS,
@@ -169,6 +170,7 @@ export class ReservasService {
     private readonly configuracionService: ConfiguracionService,
     @Optional() private readonly whatsappService?: WhatsAppService,
     @Optional() private readonly descuentoEvaluador?: DescuentoEvaluadorService,
+    @Optional() private readonly fidelizacionService?: FidelizacionService,
   ) {}
 
   /**
@@ -204,10 +206,6 @@ export class ReservasService {
     this.validarFecha(dto.fecha);
 
     const cliente = await this.resolverCliente(dto, identidad);
-
-    if (identidad && cliente.clienteIdConocido != null) {
-      await this.validarNoAutoReserva(cliente.clienteIdConocido, dto.barberoId);
-    }
 
     // IDEMPOTENCIA (antes que el duplicado del propio cliente): un reintento
     // con la misma clave debe recuperar la reserva original, no rebotar con un
@@ -809,8 +807,6 @@ export class ReservasService {
       dto.servicioId,
       dto.fecha,
       dto.hora,
-      undefined,
-      true,
     );
 
     const recordatorioYaCubiertoAdmin =
@@ -1090,11 +1086,15 @@ export class ReservasService {
       throw new NotFoundException(MENSAJE_RESERVA_NO_DISPONIBLE);
     }
 
-    await this.validarPropiedadSiEsSoloBarbero(
-      usuarioAutenticado,
-      roles,
-      reserva.barberoId,
-    );
+    // Anti-BOLA/IDOR: un BARBERO solo puede completar sus propias reservas. Se
+    // responde 404 uniforme para no revelar la existencia de reservas ajenas.
+    if (roles?.includes('BARBERO')) {
+      const barbero = await this.obtenerBarberoAutenticado(usuarioAutenticado);
+
+      if (reserva.barberoId !== barbero.id) {
+        throw new NotFoundException(MENSAJE_RESERVA_NO_DISPONIBLE);
+      }
+    }
 
     if (reserva.status === ReservationStatus.CANCELLED) {
       throw new ConflictException(
@@ -1104,6 +1104,10 @@ export class ReservasService {
 
     // Idempotencia: repetir la petición no duplica efectos ni notificaciones.
     if (reserva.status === ReservationStatus.COMPLETED) {
+      // Auto-reparación: si una acreditación anterior falló, el reintento la
+      // completa sin sumar una segunda insignia (índice único por reserva).
+      await this.acreditarFidelizacion(reserva);
+
       return {
         mensaje: MENSAJE_RESERVA_COMPLETADA,
         id: reserva.id,
@@ -1111,9 +1115,17 @@ export class ReservasService {
       };
     }
 
-    this.validarHoraDeInicioParaCompletar(reserva);
+    this.validarHoraDeFinalizacion(reserva);
 
-    const transiciono = await this.reservasRepository.completar(reserva.id);
+    // HE-09: se congela la comisión vigente del barbero en la reserva para que
+    // los reportes no cambien si el porcentaje se edita después.
+    const barbero = await this.barberosRepository.obtenerBarberoPorId(
+      reserva.barberoId,
+    );
+    const transiciono = await this.reservasRepository.completar(
+      reserva.id,
+      barbero ? Number(barbero.porcentajeComision) : undefined,
+    );
 
     if (transiciono) {
       this.logger.log(
@@ -1122,11 +1134,49 @@ export class ReservasService {
       this.dispararCompletadoWhatsApp(reserva);
     }
 
+    await this.acreditarFidelizacion(reserva);
+
     return {
       mensaje: MENSAJE_RESERVA_COMPLETADA,
       id: reserva.id,
       estado: ReservationStatus.COMPLETED,
     };
+  }
+
+  /**
+   * Acredita la insignia de fidelización de una reserva completada.
+   *
+   * HU-11-HU-02: solo se acredita a clientes identificados. Un invitado sin
+   * vínculo verificado (`googleId`/`usuarioId`) queda fuera hasta el flujo de
+   * vinculación de HE-11-HU-06.
+   *
+   * La acreditación es best-effort respecto a la respuesta HTTP: la reserva ya
+   * está completada y un fallo aquí no debe deshacerla. El reintento de
+   * `completarReserva` la repara (es idempotente).
+   */
+  private async acreditarFidelizacion(
+    reserva: ReservaCompletarRegistro,
+  ): Promise<void> {
+    if (!this.fidelizacionService) {
+      return;
+    }
+
+    const { googleId, usuarioId } = reserva.cliente;
+
+    if (!googleId && !usuarioId) {
+      return;
+    }
+
+    try {
+      await this.fidelizacionService.acreditarReservaCompletada(
+        reserva.id,
+        reserva.clienteId,
+      );
+    } catch (error) {
+      this.logger.error(
+        `FIDELIZACION: no se pudo acreditar la reserva ${reserva.id}: ${(error as Error).message}`,
+      );
+    }
   }
 
   /**
@@ -1149,11 +1199,15 @@ export class ReservasService {
       throw new NotFoundException(MENSAJE_RESERVA_NO_DISPONIBLE);
     }
 
-    await this.validarPropiedadSiEsSoloBarbero(
-      usuarioAutenticado,
-      roles,
-      reserva.barberoId,
-    );
+    // Anti-BOLA/IDOR: un BARBERO solo puede marcar sus propias reservas. Se
+    // responde 404 uniforme para no revelar la existencia de reservas ajenas.
+    if (roles?.includes('BARBERO')) {
+      const barbero = await this.obtenerBarberoAutenticado(usuarioAutenticado);
+
+      if (reserva.barberoId !== barbero.id) {
+        throw new NotFoundException(MENSAJE_RESERVA_NO_DISPONIBLE);
+      }
+    }
 
     if (reserva.status === ReservationStatus.CANCELLED) {
       throw new ConflictException(
@@ -1300,42 +1354,17 @@ export class ReservasService {
   }
 
   /**
-   * Anti-BOLA/IDOR: si el usuario actúa únicamente como BARBERO (sin rol
-   * ADMINISTRADOR ni SUPERADMIN), solo puede gestionar sus propias reservas.
-   */
-  private async validarPropiedadSiEsSoloBarbero(
-    usuarioAutenticado: unknown,
-    roles: string[] | undefined,
-    reservaBarberoId: number,
-  ): Promise<void> {
-    const esAdmin =
-      roles?.includes('SUPERADMIN') || roles?.includes('ADMINISTRADOR');
-
-    if (esAdmin || !roles?.includes('BARBERO')) {
-      return;
-    }
-
-    const barbero = await this.obtenerBarberoAutenticado(usuarioAutenticado);
-
-    if (reservaBarberoId !== barbero.id) {
-      throw new NotFoundException(MENSAJE_RESERVA_NO_DISPONIBLE);
-    }
-  }
-
-  /**
-   * Exige que la hora de inicio de la reserva ya haya llegado (en Bogotá)
+   * Exige que la hora de finalización de la reserva ya haya pasado (en Bogotá)
    * para poder marcarla como completada.
    */
-  private validarHoraDeInicioParaCompletar(
-    reserva: ReservaCompletarRegistro,
-  ): void {
+  private validarHoraDeFinalizacion(reserva: ReservaCompletarRegistro): void {
     const ahora = new Date();
     const claveAhora = `${this.fechaBogotaService.obtenerFechaBogota(ahora)}T${this.fechaBogotaService.obtenerHoraBogota(ahora)}`;
-    const claveInicio = `${this.aFechaCalendario(reserva.date)}T${reserva.startTime}`;
+    const claveFin = `${this.aFechaCalendario(reserva.date)}T${reserva.endTime}`;
 
-    if (claveAhora < claveInicio) {
+    if (claveAhora < claveFin) {
       throw new ConflictException(
-        'No es posible completar una reserva antes de su hora de inicio',
+        'No es posible completar una reserva antes de su hora de finalización',
       );
     }
   }
@@ -1459,10 +1488,6 @@ export class ReservasService {
       throw new NotFoundException(
         `El barbero ${barberoDestinoId} no existe o no está activo`,
       );
-    }
-
-    if (modalidad === 'autenticado') {
-      await this.validarNoAutoReserva(reserva.clienteId, barberoDestinoId);
     }
 
     const asignado = await this.serviciosRepository.existeAsignacionBarbero(
@@ -1938,40 +1963,6 @@ export class ReservasService {
    *   el login con Google). No se confía en ningún id del frontend.
    * - Invitado → exige nombre y teléfono y se creará sin `usuarioId`.
    */
-  /**
-   * Impide que un barbero autenticado como cliente se agende o mueva una cita
-   * consigo mismo. No se aplica en el flujo administrativo (`crearReservaAdmin`),
-   * donde un administrador que también es barbero puede agendar clientes reales.
-   */
-  private async validarNoAutoReserva(
-    clienteId: number,
-    barberoId: number,
-  ): Promise<void> {
-    const cliente = await this.clientesRepository.obtenerPorId(clienteId);
-    if (!cliente) return;
-
-    const barbero = await this.barberosRepository.obtenerBarberoPorId?.(barberoId);
-    if (!barbero) return;
-
-    const mismoUsuarioId =
-      cliente.usuarioId != null && cliente.usuarioId === barbero.usuarioId;
-    const mismoGoogleId =
-      Boolean(cliente.googleId) &&
-      Boolean(barbero.usuario?.googleId) &&
-      cliente.googleId === barbero.usuario?.googleId;
-    const mismoEmail =
-      Boolean(cliente.email) &&
-      Boolean(barbero.usuario?.email) &&
-      cliente.email!.trim().toLowerCase() ===
-        barbero.usuario!.email.trim().toLowerCase();
-
-    if (mismoUsuarioId || mismoGoogleId || mismoEmail) {
-      throw new BadRequestException(
-        'No puedes agendarte una cita contigo mismo. Elige otro barbero disponible.',
-      );
-    }
-  }
-
   private async resolverCliente(
     dto: CrearReservaDto,
     identidad?: IdentidadClienteAutenticado,
@@ -2034,12 +2025,7 @@ export class ReservasService {
     fecha: string,
     hora: string,
     excluirReservaId?: number,
-    permitirFranjaEnCurso = false,
   ): Promise<FranjaEvaluada> {
-    if (!permitirFranjaEnCurso) {
-      this.validarHorarioNoPasadoEnHoy(fecha, hora);
-    }
-
     const franjas = await this.disponibilidadService.calcularDisponibilidad({
       barberoId,
       servicioId,
@@ -2053,10 +2039,6 @@ export class ReservasService {
       throw new BadRequestException(
         `La hora "${hora}" no corresponde a una franja válida de la jornada`,
       );
-    }
-
-    if (permitirFranjaEnCurso) {
-      this.validarHorarioNoPasadoEnHoy(fecha, franja.endTime);
     }
 
     if (franja.estado !== EstadoFranja.AVAILABLE) {
@@ -2399,43 +2381,19 @@ export class ReservasService {
     );
   }
 
-  private validarHorarioNoPasadoEnHoy(fecha: string, hora: string): void {
-    const ahora = new Date();
-    const fechaHoy = this.fechaBogotaService.obtenerFechaBogota(ahora);
-    if (fecha === fechaHoy) {
-      const horaActual = this.fechaBogotaService.obtenerHoraBogota(ahora);
-      if (hora <= horaActual) {
-        throw new BadRequestException(
-          'No es posible reservar en un horario que ya pasó',
-        );
-      }
-    }
-  }
-
   /** Hasta tres franjas libres del mismo barbero y la misma fecha. */
   private async calcularHorariosAlternativos(
     datos: CrearReservaDatos,
   ): Promise<Array<{ hora: string; horaFin: string }>> {
     try {
-      const fecha = this.aFechaCalendario(datos.date);
-      const ahora = new Date();
-      const esHoy = fecha === this.fechaBogotaService.obtenerFechaBogota(ahora);
-      const horaActual = esHoy
-        ? this.fechaBogotaService.obtenerHoraBogota(ahora)
-        : null;
-
       const franjas = await this.disponibilidadService.calcularDisponibilidad({
         barberoId: datos.barberoId,
         servicioId: datos.servicioId,
-        fecha,
+        fecha: this.aFechaCalendario(datos.date),
       });
 
       return franjas
-        .filter(
-          (franja) =>
-            franja.estado === EstadoFranja.AVAILABLE &&
-            (horaActual === null || franja.startTime > horaActual),
-        )
+        .filter((franja) => franja.estado === EstadoFranja.AVAILABLE)
         .slice(0, 3)
         .map((franja) => ({
           hora: franja.startTime,

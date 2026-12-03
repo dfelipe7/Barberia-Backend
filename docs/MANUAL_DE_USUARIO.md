@@ -27,6 +27,7 @@
    * [3.5 Procedimiento: Consultar y cancelar cita con enlace corto](#35-procedimiento-consultar-y-cancelar-cita-con-enlace-corto)
    * [3.6 Procedimiento: Pedir un producto por WhatsApp](#36-procedimiento-pedir-un-producto-por-whatsapp)
    * [3.7 Portal del cliente registrado ("Mi cuenta")](#37-portal-del-cliente-registrado-mi-cuenta)
+   * [3.8 Tarjeta de fidelización y recompensas](#38-tarjeta-de-fidelización-y-recompensas)
 4. [Módulo 2: Operatoria del barbero (Staff)](#4-módulo-2-operatoria-del-barbero-staff)
    * [4.1 Procedimiento: Iniciar sesión en la barbería con Google](#41-procedimiento-iniciar-sesión-en-la-barbería-con-google)
    * [4.2 Consulta de agenda diaria y semanal](#42-consulta-de-agenda-diaria-y-semanal)
@@ -42,8 +43,9 @@
    * [5.6 Personalización de plantillas, variables y anticipación](#56-personalización-de-plantillas-variables-y-anticipación)
    * [5.7 Procedimiento: Registrar reserva administrativa en mostrador (Walk-in)](#57-procedimiento-registrar-reserva-administrativa-en-mostrador-walk-in)
    * [5.8 Tablero de control y métricas del negocio (Dashboard)](#58-tablero-de-control-y-métricas-del-negocio-dashboard)
-   * [5.9 Procedimiento: Configurar políticas operativas de reserva](#59-procedimiento-configurar-políticas-operativas-de-reserva)
-   * [5.10 Procedimiento: Gestión de Administradores del Negocio (Exclusivo Dueño)](#510-procedimiento-gestión-de-administradores-del-negocio-exclusivo-dueño)
+   * [5.9 Procedimiento: Consultar reportes financieros y registrar pago de comisiones](#59-procedimiento-consultar-reportes-financieros-y-registrar-pago-de-comisiones)
+   * [5.10 Procedimiento: Configurar políticas operativas de reserva](#510-procedimiento-configurar-políticas-operativas-de-reserva)
+   * [5.11 Procedimiento: Gestión de Administradores del Negocio (Exclusivo Dueño)](#511-procedimiento-gestión-de-administradores-del-negocio-exclusivo-dueño)
 6. [Errores del sistema y solución de problemas](#6-errores-del-sistema-y-solución-de-problemas)
    * [6.1 Tabla de mensajes de error de la interfaz](#61-tabla-de-mensajes-de-error-de-la-interfaz)
    * [6.2 Preguntas frecuentes (FAQ)](#62-preguntas-frecuentes-faq)
@@ -305,6 +307,48 @@ Si agendas con frecuencia y prefieres no buscar enlaces en WhatsApp:
 
 ---
 
+### 3.8 Tarjeta de fidelización y recompensas
+
+* **Quién:** Cliente registrado en la barbería, con sesión iniciada en su cuenta.
+* **Antes de empezar:** Debes haber iniciado sesión en **Mi cuenta** (`/cliente/mi-cuenta` o `/cliente/login`) con la misma barbería donde recibes el servicio. La tarjeta es por cliente y por barbería: el progreso no se comparte entre sedes.
+
+```mermaid
+flowchart TD
+    Reserva["Reserva completada"] --> Insignia["Se acredita 1 insignia"]
+    Insignia --> Progreso["Avance visible: n de 10"]
+    Progreso --> Meta{"¿Meta alcanzada?"}
+    Meta -->|No| Sigue["Sigue acumulando en el ciclo actual"]
+    Meta -->|Sí| Recompensa["Se emite recompensa (DISPONIBLE)"]
+    Recompensa --> Nuevo["Se abre nuevo ciclo desde 0"]
+```
+
+#### Pasos para consultar tu tarjeta:
+1. Inicia sesión en **Mi cuenta** de la barbería donde te atiendes.
+2. Entra a la sección de fidelización de tu cuenta (`GET /fidelizacion/tarjetas/:clienteId`, autenticación de cliente requerida).
+3. Revisa el progreso del ciclo actual en formato **n de 10** (o la meta configurada por la barbería), los ciclos completados y las recompensas emitidas.
+
+* **Resultado:** Ves cuántas insignias tienes, cuántas faltan para la recompensa y el estado de tus recompensas (`DISPONIBLE` o `CANJEADA`).
+* **Si algo falla:** Si intentas consultar la tarjeta de otra persona, el sistema responde `403 Forbidden`.
+
+> [!NOTE]
+> Las insignias las acredita el servidor automáticamente cuando la barbería marca tu reserva como **Completada**. No hay botones ni formularios para acreditar insignias manualmente.
+
+> [!IMPORTANT]
+> La recompensa emitida al completar la tarjeta es **descriptiva** (DEBT-009, estado ACEPTADA): indica el beneficio configurado, pero su canje no se registra todavía en el sistema. La aplicación del beneficio se coordina con el personal de la barbería.
+
+#### Campos visibles en la tarjeta de fidelización
+
+| Campo | Tipo | Descripción | Ejemplo |
+| :--- | :--- | :--- | :--- |
+| **Meta (`meta`)** | Entero | Insignias necesarias para completar un ciclo. | `10` |
+| **Insignias actuales (`tarjetaActual.insignias`)** | Entero | Insignias acumuladas en el ciclo activo. | `4` |
+| **Faltan (`tarjetaActual.faltan`)** | Entero | Insignias restantes para completar el ciclo. | `6` |
+| **Ciclo (`tarjetaActual.ciclo`)** | Entero | Número de tarjeta/ciclo activo del cliente en la barbería. | `2` |
+| **Recompensa (`recompensas[].descripcion`)** | Texto | Beneficio configurado al completar la tarjeta. | `Servicio gratis` |
+| **Estado recompensa (`recompensas[].estado`)** | Enum | `DISPONIBLE` o `CANJEADA`. | `DISPONIBLE` |
+
+---
+
 ## 4. Módulo 2: Operatoria del barbero (Staff)
 
 Este módulo describe las tareas de los profesionales en el área de atención.
@@ -418,8 +462,9 @@ graph TD
     AdminPanel --> ModWhatsApp["5. Conexión WhatsApp QR"]
     AdminPanel --> ModMostrador["6. Citas en Mostrador Walk-in"]
     AdminPanel --> ModDashboard["7. Métricas & Dashboard"]
-    AdminPanel --> ModPoliticas["8. Políticas de Reserva"]
-    AdminPanel --> ModAdmins["9. Gestión de Administradores"]
+    AdminPanel --> ModReportes["8. Reportes Financieros & Comisiones"]
+    AdminPanel --> ModPoliticas["9. Políticas de Reserva"]
+    AdminPanel --> ModAdmins["10. Gestión de Administradores"]
 ```
 
 ### 5.0 Matriz de roles y permisos en la barbería
@@ -433,6 +478,8 @@ Dentro de la administración de la barbería existen dos niveles de autoridad cl
 | **Vincular y desvincular WhatsApp (Código QR)** | ✅ Permitido | ✅ Permitido |
 | **Configurar Políticas de Reserva (Cancelación y No-Show)** | ✅ Permitido | ✅ Permitido |
 | **Liquidación y consulta de comisiones de barberos** | ✅ Permitido | ✅ Permitido |
+| **Consultar reportes financieros e ingresos** | ✅ Permitido | ✅ Permitido |
+| **Registrar pago de comisiones** | ✅ Permitido | ✅ Permitido |
 | **Crear y editar catálogo de servicios y precios** | ✅ Permitido | ✅ Permitido |
 | **Crear y editar catálogo comercial de productos** | ✅ Permitido | ✅ Permitido |
 | **Registrar citas en mostrador (Walk-in)** | ✅ Permitido | ✅ Permitido |
@@ -668,7 +715,59 @@ El panel principal (`/dashboard`) es la herramienta de supervisión diaria del a
 
 ---
 
-### 5.9 Procedimiento: Configurar políticas operativas de reserva
+### 5.9 Procedimiento: Consultar reportes financieros y registrar pago de comisiones
+
+* **Quién:** Administrador de la sede o Superadministrador.
+* **Antes de empezar:** Debes iniciar sesión con rol `SUPERADMIN` o `ADMINISTRADOR`. Los reportes solo consideran reservas en estado **COMPLETADA** y se calculan sobre el precio reservado de la cita (`precioReservado`).
+
+```mermaid
+flowchart TD
+    Admin["Administrador"] --> Filtro["Selecciona rango de fechas / barbero"]
+    Filtro --> Ingresos["GET /reportes/ingresos"]
+    Filtro --> Servicios["GET /reportes/servicios"]
+    Filtro --> Comisiones["GET /reportes/comisiones"]
+    Comisiones --> Pendiente{"¿Comisión pendiente?"}
+    Pendiente -->|Sí| Pagar["POST /reportes/comisiones/pagar"]
+    Pagar --> Pagada["Estado: PAGADA"]
+    Pendiente -->|No| SinAccion["Sin acción"]
+```
+
+#### Pasos para consultar ingresos:
+1. Entra al módulo de reportes financieros (`/reportes` o la vista de reportes del panel).
+2. Selecciona **Desde** y **Hasta** en formato `YYYY-MM-DD` para filtrar por fecha de la cita. Si omites el rango, el sistema muestra el total histórico.
+3. Opcionalmente selecciona un **Barbero** para desglosar el resultado.
+4. Revisa el total de ingresos, el total de reservas completadas y el desglose por barbero. La moneda se muestra en **COP**.
+
+#### Pasos para consultar servicios realizados:
+1. En la vista de servicios completados, aplica el filtro de fechas y, si aplica, el barbero.
+2. Revisa la tabla con reserva, fecha, hora, servicio, barbero, precio y estado de comisión (`PAGADA` o `PENDIENTE`).
+3. El sistema limita el resultado a un máximo de 200 filas por consulta (`limite` por defecto 50).
+
+#### Pasos para consultar y registrar comisiones:
+1. En la vista de comisiones, revisa el total de ingresos, comisiones devengadas, caja neta (`ingresos - comisiones`), total pagado y total pendiente.
+2. En la tabla de pendientes, identifica la reserva con comisión por pagar.
+3. Pulsa la acción de pago y confirma el identificador de la reserva.
+4. El sistema registra el pago con `POST /reportes/comisiones/pagar`.
+
+* **Resultado:** La comisión queda registrada con fecha de pago y deja de aparecer como pendiente. El índice único impide pagar dos veces la misma reserva.
+* **Si algo falla:** Si la reserva no está completada o ya fue pagada, el sistema responde `409 Conflict`. Si la reserva no existe en el negocio activo, responde `404 Not Found`.
+
+> [!IMPORTANT]
+> Los reportes excluyen reservas `CANCELLED` y `NO_SHOW`. El porcentaje de comisión se toma del valor congelado al completar la reserva (`porcentajeComisionReserva`); las reservas completadas antes de HE-09 pueden usar el porcentaje vigente como fallback (DEBT-010, estado ACEPTADA).
+
+#### Campos de filtros y respuesta de reportes
+
+| Campo | Obligatorio | Formato o límite | Ejemplo |
+| :--- | :---: | :--- | :--- |
+| **Desde (`desde`)** | No | Fecha `YYYY-MM-DD` | `2026-11-01` |
+| **Hasta (`hasta`)** | No | Fecha `YYYY-MM-DD` | `2026-11-30` |
+| **Barbero (`barberoId`)** | No | Entero positivo | `3` |
+| **Límite (`limite`)** | No | Entero 1 a 200, por defecto 50 | `50` |
+| **Reserva a pagar (`reservaId`)** | Sí (al pagar) | Entero positivo, reserva COMPLETADA | `42` |
+
+---
+
+### 5.10 Procedimiento: Configurar políticas operativas de reserva
 
 * **Quién:** Administrador de la sede o Superadministrador.
 * **Antes de empezar:** Debes haber consensuado con el equipo de barberos las reglas de antelación para cancelaciones y el margen de espera antes de declarar inasistencias (*No-Show*).

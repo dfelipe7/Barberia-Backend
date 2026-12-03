@@ -82,3 +82,23 @@ El sistema permite a los administradores de cada barbería gobernar sus propias 
   3. `reservaMaxCitasDiariasCliente`: Cantidad máxima de reservas activas que un cliente puede agendar en una misma fecha (previene acaparamiento abusivo de turnos).
 * **Persistencia y Aislamiento:** Almacenado en la tabla `configuraciones_negocio` con clave única `(negocioId, clave)`, garantizando que la política de una sede jamás afecte a otra.
 * **Interfaz de Administración:** El panel web expone la pestaña `TabPoliticasReserva.tsx` dentro de `ConfiguracionNegocioPage.tsx`, comunicándose a través de `politicasReservaApi` con los endpoints `/configuracion/politicas` (`GET` y `PUT`).
+
+
+---
+
+## 8.9 Fidelizaci?n por Insignias (HE-11)
+
+* **?mbito:** Tarjeta por `(negocioId, clienteId)`. El progreso no se comparte entre sedes.
+* **Acreditaci?n:** El servidor acredita insignias al marcar una reserva como `COMPLETED`; no existen endpoints de escritura manual para insignias.
+* **Recompensa descriptiva:** Al completar la meta se emite `RecompensaFidelizacion` con estado `DISPONIBLE` y descripci?n configurable. El canje transaccional no est? implementado (DEBT-009, ACEPTADA).
+* **Acceso:** El cliente consulta solo su propia tarjeta (`ClienteJwtAuthGuard`, validaci?n de propiedad).
+
+---
+
+## 8.10 Reportes Financieros y Comisiones (HE-09)
+
+* **Moneda y base:** COP. Ingresos calculados sobre `precioReservado` de reservas `COMPLETED`.
+* **Exclusiones:** Reservas `CANCELLED` y `NO_SHOW` no se incluyen en ingresos, servicios ni comisiones.
+* **Snapshot de comisi?n:** `porcentajeComisionReserva` se congela al completar la reserva. Reservas previas a HE-09 pueden usar porcentaje vigente como fallback (DEBT-010, ACEPTADA).
+* **Idempotencia de pago:** `PagoComision.reservaId` es ?nico; el sistema rechaza doble pago con `409 Conflict`.
+* **Autorizaci?n:** Endpoints de reportes protegidos por `JwtAuthGuard + RolesGuard` para `SUPERADMIN` y `ADMINISTRADOR`, con aislamiento por `negocioId`.

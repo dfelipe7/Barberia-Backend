@@ -19,7 +19,8 @@ name: Security Audit Pipeline
 
 on:
   push:
-    branches: [ "master", "main" ]
+    # Cualquier rama dispara la auditoría de dependencias.
+    branches: [ '**' ]
   pull_request:
     branches: [ "master", "main" ]
   schedule:
