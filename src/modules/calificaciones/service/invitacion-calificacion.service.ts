@@ -1,0 +1,177 @@
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { MailerService } from '@nestjs-modules/mailer';
+import { ReservationStatus } from '../../../../generated/prisma/enums';
+import {
+  CalificacionesRepository,
+  type ReservaCalificable,
+} from '../repository/calificaciones.repository';
+import { CalificacionTokenService } from './calificacion-token.service';
+
+/** Base por defecto del enlace de calificación (frontend local). */
+export const URL_CALIFICACION_POR_DEFECTO = 'http://localhost:5173/calificar';
+
+/** Escapa texto para incluirlo en el HTML del correo. */
+export function escaparHtml(valor: string): string {
+  return valor
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Envía la invitación a calificar cuando una reserva pasa a COMPLETED.
+ *
+ * DISEÑO BEST-EFFORT
+ * Cualquier fallo (sin correo, SMTP caído, error de BD) se registra y se
+ * absorbe: completar la reserva NUNCA depende del envío. El reintento de
+ * `completarReserva` vuelve a intentarlo.
+ *
+ * ANTI-DUPLICADOS
+ * `enviadaEn` marca el envío exitoso. Si ya está fijado, no se reenvía. Si el
+ * envío falló, queda NULL y el siguiente intento rota el token y reenvía.
+ */
+@Injectable()
+export class InvitacionCalificacionService {
+  private readonly logger = new Logger(InvitacionCalificacionService.name);
+
+  constructor(
+    private readonly calificacionesRepository: CalificacionesRepository,
+    private readonly tokenService: CalificacionTokenService,
+    @Optional() private readonly mailerService?: MailerService,
+  ) {}
+
+  /**
+   * Punto de entrada desde el flujo de reservas. Nunca lanza.
+   */
+  async invitarSiCorresponde(reservaId: number): Promise<void> {
+    try {
+      await this.procesar(reservaId);
+    } catch (error) {
+      this.logger.error(
+        `CALIFICACIONES: no se pudo enviar la invitación de la reserva ${reservaId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
+
+  private async procesar(reservaId: number): Promise<void> {
+    if (!this.mailerService) {
+      this.logger.warn(
+        'CALIFICACIONES: MailerService no disponible; se omite la invitación',
+      );
+      return;
+    }
+
+    const reserva =
+      await this.calificacionesRepository.obtenerReservaParaCalificar(
+        reservaId,
+      );
+
+    if (!reserva) {
+      this.logger.warn(
+        `CALIFICACIONES: la reserva ${reservaId} no existe en este negocio`,
+      );
+      return;
+    }
+
+    if (reserva.status !== ReservationStatus.COMPLETED) {
+      return;
+    }
+
+    const destinatario = reserva.cliente.email?.trim();
+    if (!destinatario) {
+      this.logger.warn(
+        `CALIFICACIONES: la reserva ${reservaId} no tiene correo de cliente; no se envía invitación`,
+      );
+      return;
+    }
+
+    const existente =
+      await this.calificacionesRepository.obtenerTokenPorReserva(reservaId);
+
+    // Envío ya confirmado: repetir `completarReserva` no duplica el correo.
+    if (existente?.enviadaEn) {
+      return;
+    }
+
+    const token = this.tokenService.generarToken();
+    const tokenHash = this.tokenService.hashearToken(token);
+    const expiraEn = this.tokenService.calcularExpiracion();
+
+    const registro = existente
+      ? await this.calificacionesRepository.rotarToken(
+          existente.id,
+          tokenHash,
+          expiraEn,
+        )
+      : await this.calificacionesRepository.crearToken({
+          reservaId,
+          tokenHash,
+          expiraEn,
+        });
+
+    await this.enviarCorreo(destinatario, reserva, token);
+
+    // Solo se marca cuando el envío terminó bien.
+    await this.calificacionesRepository.marcarInvitacionEnviada(
+      registro.id,
+      new Date(),
+    );
+  }
+
+  /** URL que consume el frontend. No contiene datos personales. */
+  construirEnlace(token: string, negocioSlug: string): string {
+    const base = (
+      process.env.CALIFICACIONES_URL_BASE?.trim() ||
+      `${process.env.FRONTEND_URL?.trim() || 'http://localhost:5173'}/calificar`
+    ).replace(/\/+$/, '');
+
+    return `${base}?token=${encodeURIComponent(token)}&negocio=${encodeURIComponent(negocioSlug)}`;
+  }
+
+  private async enviarCorreo(
+    destinatario: string,
+    reserva: ReservaCalificable,
+    token: string,
+  ): Promise<void> {
+    const enlace = this.construirEnlace(token, reserva.negocio.slug);
+    const servicio = reserva.servicio.nombre;
+    const barbero = `${reserva.barbero.usuario.nombre} ${
+      reserva.barbero.usuario.apellido ?? ''
+    }`.trim();
+    const fecha = reserva.date.toISOString().slice(0, 10);
+    const negocio = reserva.negocio.nombre;
+    const horas = this.tokenService.obtenerHorasExpiracion();
+
+    await this.mailerService!.sendMail({
+      to: destinatario,
+      subject: `Califica tu servicio en ${negocio}`,
+      text: [
+        `Gracias por visitarnos en ${negocio}.`,
+        `Servicio: ${servicio}`,
+        `Profesional: ${barbero}`,
+        `Fecha: ${fecha} ${reserva.startTime}`,
+        '',
+        'Cuéntanos cómo fue tu experiencia (1 a 5 estrellas):',
+        enlace,
+        '',
+        `El enlace estará disponible durante ${horas} horas y solo permite una valoración.`,
+      ].join('\n'),
+      html: `
+        <h2>¿Cómo fue tu servicio en ${escaparHtml(negocio)}?</h2>
+        <p>Gracias por visitarnos. Tu opinión ayuda a mejorar la atención.</p>
+        <ul>
+          <li><strong>Servicio:</strong> ${escaparHtml(servicio)}</li>
+          <li><strong>Profesional:</strong> ${escaparHtml(barbero)}</li>
+          <li><strong>Fecha:</strong> ${escaparHtml(fecha)} ${escaparHtml(reserva.startTime)}</li>
+        </ul>
+        <p>Califica tu experiencia (1 a 5 estrellas):</p>
+        <p><a href="${escaparHtml(enlace)}">Calificar servicio</a></p>
+        <p><small>El enlace estará disponible durante ${horas} horas y solo permite una valoración.</small></p>
+      `,
+    });
+  }
+}
