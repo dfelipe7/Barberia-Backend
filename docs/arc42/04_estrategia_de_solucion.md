@@ -60,3 +60,20 @@ Para evitar que una barbería sobreescriba o visualice recursos de otra:
 * El frontend opera como una SPA única que adapta su apariencia inyectando atributos en el nodo raíz: `<html data-tenant-theme="..." data-theme="...">`.
 * Soporta 6 personalidades de diseño predefinidas (`clasico-azul`, `cyber-lime`, `sunset-amber`, `midnight-cyan`, `crimson-velvet`, `monochrome-noir`) garantizando contraste WCAG AA dual.
 * Las rutas de la plataforma SaaS (`/`, `/plataforma`, `/explorar`) limpian el estado de tenant para no mostrar residuos visuales de barberías visitadas con anterioridad.
+
+
+---
+
+## 4.7 Fidelizaci?n por Insignias (HE-11)
+
+* **Modelo:** Una tarjeta de fidelizaci?n por `(negocioId, clienteId)`, con ciclos de `meta` insignias (configurable por sede, por defecto 10). Al completar una reserva, el servidor acredita una insignia en la transacci?n de negocio; al alcanzar la meta se crea una recompensa descriptiva `DISPONIBLE` y se abre un nuevo ciclo.
+* **Alcance controlado:** No existe canje transaccional ni cup?n; la recompensa es informativa (DEBT-009, ACEPTADA). El cliente solo puede consultar su propia tarjeta mediante `ClienteJwtAuthGuard`.
+* **Configuraci?n:** Claves operativas en `ConfiguracionNegocio` (`fidelizacion_meta_insignias`, `fidelizacion_recompensa_descripcion`) le?das por el servicio de fidelizaci?n.
+
+---
+
+## 4.8 Reportes Financieros y Comisiones (HE-09)
+
+* **Fuente de verdad:** Reservas con estado `COMPLETED`; se excluyen `CANCELLED` y `NO_SHOW`. El ingreso se calcula sobre `precioReservado`.
+* **Snapshot de comisi?n:** Al completar una reserva se congela `porcentajeComisionReserva`, evitando que cambios posteriores en el porcentaje del barbero alteren reportes hist?ricos. Reservas previas a HE-09 pueden usar fallback del porcentaje vigente (DEBT-010, ACEPTADA).
+* **Pago de comisi?n:** `PagoComision` registra un pago por reserva (`reservaId` ?nico), impidiendo doble pago. Endpoints protegidos por `JwtAuthGuard + RolesGuard` (`SUPERADMIN`, `ADMINISTRADOR`) y contexto de negocio.

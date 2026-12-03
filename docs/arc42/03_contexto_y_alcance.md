@@ -31,9 +31,9 @@ flowchart LR
 
 | Actor | Canal de Entrada | Acciones Principales | Canal de Salida |
 | :--- | :--- | :--- | :--- |
-| **Cliente** | Navegador Web / Móvil (`/:slug/reservar`) | Selección de servicio, barbero y franja horaria. | Comprobante digital en pantalla y mensaje de confirmación por WhatsApp. |
-| **Barbero** | Navegador Web (`/:slug/dashboard`) | Consulta de agenda diaria, marcar cita completada o inasistencia. | Vista reactiva de citas y cálculo de comisiones generadas. |
-| **Admin** | Navegador Web (`/:slug/configuracion`) | Modificación de precios, horarios, vinculación de WhatsApp y tema. | Catálogo actualizado para clientes y socket WhatsApp conectado. |
+| **Cliente** | Navegador Web / Móvil (`/:slug/reservar`, `/cliente/mi-cuenta`) | Selección de servicio, barbero y franja horaria; consulta de tarjeta de fidelización. | Comprobante digital, mensaje de WhatsApp y progreso/recompensas descriptivas por sede. |
+| **Barbero** | Navegador Web (`/:slug/dashboard`) | Consulta de agenda diaria, marcar cita completada o inasistencia. | Vista reactiva de citas; al completar se acredita insignia y se congela el porcentaje de comisión. |
+| **Admin** | Navegador Web (`/:slug/configuracion`, `/reportes`) | Modificación de precios, horarios, vinculación de WhatsApp, tema, consulta de reportes y registro de pago de comisiones. | Catálogo actualizado, socket WhatsApp conectado y reportes financieros/comisiones en COP. |
 | **Superadmin** | Navegador Web (`/plataforma`) | Creación de nuevas barberías y auditoría global. | Nueva sede operativa accesible bajo su propio subdominio/slug. |
 
 ---

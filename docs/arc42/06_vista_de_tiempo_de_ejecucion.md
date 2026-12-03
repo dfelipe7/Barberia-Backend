@@ -126,3 +126,68 @@ sequenceDiagram
 
     PC-->>Front: HTTP 200 OK con URL pública del recurso
 ```
+
+
+---
+
+## 6.4 Escenario 4: Acreditaci?n de Insignia de Fidelizaci?n al Completar Reserva
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Staff as Admin/Barbero
+    participant RC as ReservasController
+    participant RS as ReservasService
+    participant DB as MySQL (Prisma)
+    participant FS as FidelizacionService
+
+    Staff->>RC: PATCH /reservas/:id/estado { estado: COMPLETED }
+    RC->>RS: actualizarEstado(...)
+    RS->>DB: UPDATE reservas SET estado='COMPLETED', porcentajeComisionReserva=snapshot
+    DB-->>RS: Reserva completada
+    RS->>FS: acreditarInsignia(negocioId, clienteId)
+    FS->>DB: UPSERT tarjeta/ciclo, incrementa insignias
+    alt Meta alcanzada
+        FS->>DB: Crea recompensa DISPONIBLE y nuevo ciclo
+    else Meta no alcanzada
+        FS->>DB: Conserva ciclo activo
+    end
+    RS-->>RC: Reserva actualizada
+    RC-->>Staff: HTTP 200 OK
+```
+
+> [!NOTE]
+> La recompensa es descriptiva (DEBT-009, ACEPTADA): no existe endpoint de canje transaccional.
+
+---
+
+## 6.5 Escenario 5: Consulta de Reportes y Pago de Comisi?n
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Admin as Administrador
+    participant RepC as ReportesController
+    participant RG as JwtAuthGuard/RolesGuard
+    participant RepS as ReportesService
+    participant DB as MySQL (Prisma)
+
+    Admin->>RepC: GET /reportes/comisiones?desde=&hasta=
+    RepC->>RG: Valida JWT, rol y contexto negocio
+    RG-->>RepC: Acceso permitido
+    RepC->>RepS: obtenerComisiones(filtro)
+    RepS->>DB: SELECT reservas COMPLETED + pagos_comision
+    DB-->>RepS: Filas con precioReservado y snapshot comisi?n
+    RepS-->>Admin: HTTP 200 {devengadas, pagadas, pendientes}
+
+    Admin->>RepC: POST /reportes/comisiones/pagar {reservaId}
+    RepC->>RepS: pagarComision(reservaId)
+    RepS->>DB: Verifica reserva COMPLETED y PagoComision ?nico
+    alt Ya pagada o no completada
+        DB-->>RepS: Conflicto
+        RepS-->>Admin: HTTP 409 Conflict
+    else Pendiente
+        RepS->>DB: INSERT pagos_comision
+        RepS-->>Admin: HTTP 201 {estado: PAGADA}
+    end
+```
