@@ -1928,8 +1928,8 @@ describe('ReservasService', () => {
       expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
     });
 
-    it('rechaza con 409 si aún no ha finalizado la franja horaria', async () => {
-      fechaBogotaService.obtenerHoraBogota.mockReturnValue('14:30');
+    it('rechaza con 409 si aún no ha iniciado la franja horaria', async () => {
+      fechaBogotaService.obtenerHoraBogota.mockReturnValue('13:30');
       reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
         reservaCompletarBase(),
       );
@@ -1937,10 +1937,26 @@ describe('ReservasService', () => {
       await expect(
         service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42),
       ).rejects.toThrow(
-        'No es posible completar una reserva antes de su hora de finalización',
+        'No es posible completar una reserva antes de su hora de inicio',
       );
 
       expect(reservasRepository.completar).not.toHaveBeenCalled();
+    });
+
+    it('permite completar una reserva en curso después de su hora de inicio', async () => {
+      fechaBogotaService.obtenerHoraBogota.mockReturnValue('14:30');
+      reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+        reservaCompletarBase(),
+      );
+      reservasRepository.completar.mockResolvedValue(true);
+
+      const respuesta = await service.completarReserva(
+        usuarioSuperadmin,
+        ['SUPERADMIN'],
+        42,
+      );
+
+      expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
     });
 
     it('responde 404 si la reserva no existe', async () => {
@@ -2321,6 +2337,73 @@ describe('ReservasService', () => {
           precioReservado: 20000,
         }),
         expect.anything(),
+      );
+    });
+  });
+
+  describe('Prevención de auto-reserva de barbero', () => {
+    it('rechaza crearReserva cuando el cliente autenticado coincide con el barbero por googleId', async () => {
+      fechaBogotaService.esFechaCalendarioValida.mockReturnValue(true);
+      fechaBogotaService.obtenerFechaBogota.mockReturnValue('2026-11-04');
+      clientesRepository.obtenerPorId.mockResolvedValue({
+        id: 55,
+        googleId: 'sub-barbero-1',
+        email: 'carlos@barber.com',
+        usuarioId: null,
+        telefono: '3001112233',
+      });
+      barberosRepository.obtenerBarberoPorId.mockResolvedValue({
+        id: dtoBase.barberoId,
+        usuarioId: 9,
+        usuario: {
+          id: 9,
+          googleId: 'sub-barbero-1',
+          email: 'carlos@barber.com',
+        },
+      });
+
+      await expect(
+        service.crearReserva(dtoBase, { clienteId: 55 }),
+      ).rejects.toThrow(
+        'No puedes agendarte una cita contigo mismo. Elige otro barbero disponible.',
+      );
+      expect(reservasRepository.crearConBloqueo).not.toHaveBeenCalled();
+    });
+
+    it('rechaza modificarReserva de cliente autenticado si intenta reasignar la cita a sí mismo', async () => {
+      reservasRepository.obtenerReservaDeCliente.mockResolvedValue(
+        crearReservaRelacion({ id: 42, clienteId: 55, barberoId: 99 }),
+      );
+      serviciosRepository.obtenerServicioActivoPorId.mockResolvedValue({
+        id: 2,
+        nombre: 'Corte',
+        precio: 30000,
+        durationMinutes: 30,
+      });
+      barberosRepository.obtenerBarberoActivoPorId.mockResolvedValue({
+        id: 3,
+        usuarioId: 9,
+      });
+      clientesRepository.obtenerPorId.mockResolvedValue({
+        id: 55,
+        googleId: 'sub-barbero-1',
+        email: 'carlos@barber.com',
+        usuarioId: 9,
+      });
+      barberosRepository.obtenerBarberoPorId.mockResolvedValue({
+        id: 3,
+        usuarioId: 9,
+        usuario: {
+          id: 9,
+          googleId: 'sub-barbero-1',
+          email: 'carlos@barber.com',
+        },
+      });
+
+      await expect(
+        service.modificarReserva({ clienteId: 55 }, 42, { barberoId: 3 }),
+      ).rejects.toThrow(
+        'No puedes agendarte una cita contigo mismo. Elige otro barbero disponible.',
       );
     });
   });
