@@ -139,6 +139,19 @@ export class DisponibilidadService {
     consulta: ConsultaDisponibilidad,
   ): Promise<DisponibilidadPublicaResponseDto> {
     const franjas = await this.calcularDisponibilidad(consulta);
+    const ahora = new Date();
+    const fechaHoyBogota = this.fechaBogotaService.obtenerFechaBogota(ahora);
+
+    if (consulta.fecha === fechaHoyBogota) {
+      const horaActualBogota = this.fechaBogotaService.obtenerHoraBogota(ahora);
+      const franjasVigentes = franjas.filter((franja) =>
+        consulta.incluirEnCurso
+          ? franja.endTime > horaActualBogota
+          : franja.startTime > horaActualBogota,
+      );
+      return this.mapper.aPublica(consulta, franjasVigentes);
+    }
+
     return this.mapper.aPublica(consulta, franjas);
   }
 

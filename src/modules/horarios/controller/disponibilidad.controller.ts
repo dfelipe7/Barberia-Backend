@@ -73,6 +73,7 @@ export class DisponibilidadController {
       barberoId,
       servicioId: consulta.servicioId,
       fecha: consulta.fecha,
+      incluirEnCurso: consulta.incluirEnCurso,
     });
   }
 }

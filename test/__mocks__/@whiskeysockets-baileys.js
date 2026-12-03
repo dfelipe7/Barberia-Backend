@@ -39,6 +39,10 @@ module.exports = {
     state: {},
     saveCreds: jest.fn(),
   }),
+  fetchLatestBaileysVersion: jest.fn().mockResolvedValue({
+    version: [2, 3000, 1020000000],
+    isLatest: true,
+  }),
   isJidBroadcast: jest.fn().mockReturnValue(false),
   isJidStatusBroadcast: jest.fn().mockReturnValue(false),
   isJidNewsletter: jest.fn().mockReturnValue(false),
