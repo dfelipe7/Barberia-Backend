@@ -16,6 +16,7 @@ export const MODELOS_TENANT_SCOPED = [
   'BarberoServicio',
   'BarberScheduleBlock',
   'BarberWeeklySlot',
+  'CalificacionServicio',
   'Cliente',
   'ConfiguracionNegocio',
   'Descuento',
@@ -28,6 +29,7 @@ export const MODELOS_TENANT_SCOPED = [
   'Reservation',
   'Servicio',
   'TarjetaFidelizacion',
+  'TokenCalificacion',
 ] as const;
 
 export type ModeloTenantScoped = (typeof MODELOS_TENANT_SCOPED)[number];

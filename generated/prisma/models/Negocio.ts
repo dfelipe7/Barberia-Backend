@@ -264,6 +264,8 @@ export type NegocioWhereInput = {
   insignias?: Prisma.InsigniaListRelationFilter
   recompensas?: Prisma.RecompensaListRelationFilter
   pagosComision?: Prisma.PagoComisionListRelationFilter
+  calificaciones?: Prisma.CalificacionServicioListRelationFilter
+  tokensCalificacion?: Prisma.TokenCalificacionListRelationFilter
 }
 
 export type NegocioOrderByWithRelationInput = {
@@ -293,6 +295,8 @@ export type NegocioOrderByWithRelationInput = {
   insignias?: Prisma.InsigniaOrderByRelationAggregateInput
   recompensas?: Prisma.RecompensaOrderByRelationAggregateInput
   pagosComision?: Prisma.PagoComisionOrderByRelationAggregateInput
+  calificaciones?: Prisma.CalificacionServicioOrderByRelationAggregateInput
+  tokensCalificacion?: Prisma.TokenCalificacionOrderByRelationAggregateInput
   _relevance?: Prisma.NegocioOrderByRelevanceInput
 }
 
@@ -326,6 +330,8 @@ export type NegocioWhereUniqueInput = Prisma.AtLeast<{
   insignias?: Prisma.InsigniaListRelationFilter
   recompensas?: Prisma.RecompensaListRelationFilter
   pagosComision?: Prisma.PagoComisionListRelationFilter
+  calificaciones?: Prisma.CalificacionServicioListRelationFilter
+  tokensCalificacion?: Prisma.TokenCalificacionListRelationFilter
 }, "id" | "slug">
 
 export type NegocioOrderByWithAggregationInput = {
@@ -382,6 +388,8 @@ export type NegocioCreateInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateInput = {
@@ -411,6 +419,8 @@ export type NegocioUncheckedCreateInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUpdateInput = {
@@ -439,6 +449,8 @@ export type NegocioUpdateInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateInput = {
@@ -468,6 +480,8 @@ export type NegocioUncheckedUpdateInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateManyInput = {
@@ -769,6 +783,34 @@ export type NegocioUpdateOneRequiredWithoutPagosComisionNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.NegocioUpdateToOneWithWhereWithoutPagosComisionInput, Prisma.NegocioUpdateWithoutPagosComisionInput>, Prisma.NegocioUncheckedUpdateWithoutPagosComisionInput>
 }
 
+export type NegocioCreateNestedOneWithoutCalificacionesInput = {
+  create?: Prisma.XOR<Prisma.NegocioCreateWithoutCalificacionesInput, Prisma.NegocioUncheckedCreateWithoutCalificacionesInput>
+  connectOrCreate?: Prisma.NegocioCreateOrConnectWithoutCalificacionesInput
+  connect?: Prisma.NegocioWhereUniqueInput
+}
+
+export type NegocioUpdateOneRequiredWithoutCalificacionesNestedInput = {
+  create?: Prisma.XOR<Prisma.NegocioCreateWithoutCalificacionesInput, Prisma.NegocioUncheckedCreateWithoutCalificacionesInput>
+  connectOrCreate?: Prisma.NegocioCreateOrConnectWithoutCalificacionesInput
+  upsert?: Prisma.NegocioUpsertWithoutCalificacionesInput
+  connect?: Prisma.NegocioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NegocioUpdateToOneWithWhereWithoutCalificacionesInput, Prisma.NegocioUpdateWithoutCalificacionesInput>, Prisma.NegocioUncheckedUpdateWithoutCalificacionesInput>
+}
+
+export type NegocioCreateNestedOneWithoutTokensCalificacionInput = {
+  create?: Prisma.XOR<Prisma.NegocioCreateWithoutTokensCalificacionInput, Prisma.NegocioUncheckedCreateWithoutTokensCalificacionInput>
+  connectOrCreate?: Prisma.NegocioCreateOrConnectWithoutTokensCalificacionInput
+  connect?: Prisma.NegocioWhereUniqueInput
+}
+
+export type NegocioUpdateOneRequiredWithoutTokensCalificacionNestedInput = {
+  create?: Prisma.XOR<Prisma.NegocioCreateWithoutTokensCalificacionInput, Prisma.NegocioUncheckedCreateWithoutTokensCalificacionInput>
+  connectOrCreate?: Prisma.NegocioCreateOrConnectWithoutTokensCalificacionInput
+  upsert?: Prisma.NegocioUpsertWithoutTokensCalificacionInput
+  connect?: Prisma.NegocioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NegocioUpdateToOneWithWhereWithoutTokensCalificacionInput, Prisma.NegocioUpdateWithoutTokensCalificacionInput>, Prisma.NegocioUncheckedUpdateWithoutTokensCalificacionInput>
+}
+
 export type NegocioCreateNestedOneWithoutPlantillasWhatsAppInput = {
   create?: Prisma.XOR<Prisma.NegocioCreateWithoutPlantillasWhatsAppInput, Prisma.NegocioUncheckedCreateWithoutPlantillasWhatsAppInput>
   connectOrCreate?: Prisma.NegocioCreateOrConnectWithoutPlantillasWhatsAppInput
@@ -866,6 +908,8 @@ export type NegocioCreateWithoutPerfilInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutPerfilInput = {
@@ -894,6 +938,8 @@ export type NegocioUncheckedCreateWithoutPerfilInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutPerfilInput = {
@@ -937,6 +983,8 @@ export type NegocioUpdateWithoutPerfilInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutPerfilInput = {
@@ -965,6 +1013,8 @@ export type NegocioUncheckedUpdateWithoutPerfilInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutRedesSocialesInput = {
@@ -992,6 +1042,8 @@ export type NegocioCreateWithoutRedesSocialesInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutRedesSocialesInput = {
@@ -1020,6 +1072,8 @@ export type NegocioUncheckedCreateWithoutRedesSocialesInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutRedesSocialesInput = {
@@ -1063,6 +1117,8 @@ export type NegocioUpdateWithoutRedesSocialesInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutRedesSocialesInput = {
@@ -1091,6 +1147,8 @@ export type NegocioUncheckedUpdateWithoutRedesSocialesInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutAdministradoresInput = {
@@ -1118,6 +1176,8 @@ export type NegocioCreateWithoutAdministradoresInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutAdministradoresInput = {
@@ -1146,6 +1206,8 @@ export type NegocioUncheckedCreateWithoutAdministradoresInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutAdministradoresInput = {
@@ -1189,6 +1251,8 @@ export type NegocioUpdateWithoutAdministradoresInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutAdministradoresInput = {
@@ -1217,6 +1281,8 @@ export type NegocioUncheckedUpdateWithoutAdministradoresInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutBarberosInput = {
@@ -1244,6 +1310,8 @@ export type NegocioCreateWithoutBarberosInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutBarberosInput = {
@@ -1272,6 +1340,8 @@ export type NegocioUncheckedCreateWithoutBarberosInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutBarberosInput = {
@@ -1315,6 +1385,8 @@ export type NegocioUpdateWithoutBarberosInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutBarberosInput = {
@@ -1343,6 +1415,8 @@ export type NegocioUncheckedUpdateWithoutBarberosInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutClientesInput = {
@@ -1370,6 +1444,8 @@ export type NegocioCreateWithoutClientesInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutClientesInput = {
@@ -1398,6 +1474,8 @@ export type NegocioUncheckedCreateWithoutClientesInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutClientesInput = {
@@ -1441,6 +1519,8 @@ export type NegocioUpdateWithoutClientesInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutClientesInput = {
@@ -1469,6 +1549,8 @@ export type NegocioUncheckedUpdateWithoutClientesInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutServiciosInput = {
@@ -1496,6 +1578,8 @@ export type NegocioCreateWithoutServiciosInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutServiciosInput = {
@@ -1524,6 +1608,8 @@ export type NegocioUncheckedCreateWithoutServiciosInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutServiciosInput = {
@@ -1567,6 +1653,8 @@ export type NegocioUpdateWithoutServiciosInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutServiciosInput = {
@@ -1595,6 +1683,8 @@ export type NegocioUncheckedUpdateWithoutServiciosInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutProductosInput = {
@@ -1622,6 +1712,8 @@ export type NegocioCreateWithoutProductosInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutProductosInput = {
@@ -1650,6 +1742,8 @@ export type NegocioUncheckedCreateWithoutProductosInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutProductosInput = {
@@ -1693,6 +1787,8 @@ export type NegocioUpdateWithoutProductosInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutProductosInput = {
@@ -1721,6 +1817,8 @@ export type NegocioUncheckedUpdateWithoutProductosInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutDescuentosInput = {
@@ -1748,6 +1846,8 @@ export type NegocioCreateWithoutDescuentosInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutDescuentosInput = {
@@ -1776,6 +1876,8 @@ export type NegocioUncheckedCreateWithoutDescuentosInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutDescuentosInput = {
@@ -1819,6 +1921,8 @@ export type NegocioUpdateWithoutDescuentosInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutDescuentosInput = {
@@ -1847,6 +1951,8 @@ export type NegocioUncheckedUpdateWithoutDescuentosInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutBarberoServiciosInput = {
@@ -1874,6 +1980,8 @@ export type NegocioCreateWithoutBarberoServiciosInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutBarberoServiciosInput = {
@@ -1902,6 +2010,8 @@ export type NegocioUncheckedCreateWithoutBarberoServiciosInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutBarberoServiciosInput = {
@@ -1945,6 +2055,8 @@ export type NegocioUpdateWithoutBarberoServiciosInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutBarberoServiciosInput = {
@@ -1973,6 +2085,8 @@ export type NegocioUncheckedUpdateWithoutBarberoServiciosInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutFranjasSemanalesInput = {
@@ -2000,6 +2114,8 @@ export type NegocioCreateWithoutFranjasSemanalesInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutFranjasSemanalesInput = {
@@ -2028,6 +2144,8 @@ export type NegocioUncheckedCreateWithoutFranjasSemanalesInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutFranjasSemanalesInput = {
@@ -2071,6 +2189,8 @@ export type NegocioUpdateWithoutFranjasSemanalesInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutFranjasSemanalesInput = {
@@ -2099,6 +2219,8 @@ export type NegocioUncheckedUpdateWithoutFranjasSemanalesInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutBloqueosHorarioInput = {
@@ -2126,6 +2248,8 @@ export type NegocioCreateWithoutBloqueosHorarioInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutBloqueosHorarioInput = {
@@ -2154,6 +2278,8 @@ export type NegocioUncheckedCreateWithoutBloqueosHorarioInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutBloqueosHorarioInput = {
@@ -2197,6 +2323,8 @@ export type NegocioUpdateWithoutBloqueosHorarioInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutBloqueosHorarioInput = {
@@ -2225,6 +2353,8 @@ export type NegocioUncheckedUpdateWithoutBloqueosHorarioInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutCierresGeneralesInput = {
@@ -2252,6 +2382,8 @@ export type NegocioCreateWithoutCierresGeneralesInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutCierresGeneralesInput = {
@@ -2280,6 +2412,8 @@ export type NegocioUncheckedCreateWithoutCierresGeneralesInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutCierresGeneralesInput = {
@@ -2323,6 +2457,8 @@ export type NegocioUpdateWithoutCierresGeneralesInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutCierresGeneralesInput = {
@@ -2351,6 +2487,8 @@ export type NegocioUncheckedUpdateWithoutCierresGeneralesInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutReservasInput = {
@@ -2378,6 +2516,8 @@ export type NegocioCreateWithoutReservasInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutReservasInput = {
@@ -2406,6 +2546,8 @@ export type NegocioUncheckedCreateWithoutReservasInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutReservasInput = {
@@ -2449,6 +2591,8 @@ export type NegocioUpdateWithoutReservasInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutReservasInput = {
@@ -2477,6 +2621,8 @@ export type NegocioUncheckedUpdateWithoutReservasInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutPagosComisionInput = {
@@ -2504,6 +2650,8 @@ export type NegocioCreateWithoutPagosComisionInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutNegocioInput
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutPagosComisionInput = {
@@ -2532,6 +2680,8 @@ export type NegocioUncheckedCreateWithoutPagosComisionInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutNegocioInput
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutPagosComisionInput = {
@@ -2575,6 +2725,8 @@ export type NegocioUpdateWithoutPagosComisionInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutNegocioNestedInput
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutPagosComisionInput = {
@@ -2603,6 +2755,276 @@ export type NegocioUncheckedUpdateWithoutPagosComisionInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutNegocioNestedInput
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
+}
+
+export type NegocioCreateWithoutCalificacionesInput = {
+  slug: string
+  nombre: string
+  estado?: $Enums.EstadoNegocio
+  zonaHoraria?: string
+  creadoEn?: Date | string
+  actualizadoEn?: Date | string
+  administradores?: Prisma.AdministradorCreateNestedManyWithoutNegocioInput
+  barberos?: Prisma.BarberoCreateNestedManyWithoutNegocioInput
+  clientes?: Prisma.ClienteCreateNestedManyWithoutNegocioInput
+  servicios?: Prisma.ServicioCreateNestedManyWithoutNegocioInput
+  productos?: Prisma.ProductoCreateNestedManyWithoutNegocioInput
+  barberoServicios?: Prisma.BarberoServicioCreateNestedManyWithoutNegocioInput
+  reservas?: Prisma.ReservationCreateNestedManyWithoutNegocioInput
+  franjasSemanales?: Prisma.BarberWeeklySlotCreateNestedManyWithoutNegocioInput
+  bloqueosHorario?: Prisma.BarberScheduleBlockCreateNestedManyWithoutNegocioInput
+  cierresGenerales?: Prisma.GeneralClosureCreateNestedManyWithoutNegocioInput
+  configuraciones?: Prisma.ConfiguracionNegocioCreateNestedManyWithoutNegocioInput
+  descuentos?: Prisma.DescuentoCreateNestedManyWithoutNegocioInput
+  plantillasWhatsApp?: Prisma.WhatsAppPlantillaCreateNestedManyWithoutNegocioInput
+  perfil?: Prisma.PerfilNegocioCreateNestedOneWithoutNegocioInput
+  redesSociales?: Prisma.RedSocialNegocioCreateNestedManyWithoutNegocioInput
+  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutNegocioInput
+  insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
+  recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
+  pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
+}
+
+export type NegocioUncheckedCreateWithoutCalificacionesInput = {
+  id?: number
+  slug: string
+  nombre: string
+  estado?: $Enums.EstadoNegocio
+  zonaHoraria?: string
+  creadoEn?: Date | string
+  actualizadoEn?: Date | string
+  administradores?: Prisma.AdministradorUncheckedCreateNestedManyWithoutNegocioInput
+  barberos?: Prisma.BarberoUncheckedCreateNestedManyWithoutNegocioInput
+  clientes?: Prisma.ClienteUncheckedCreateNestedManyWithoutNegocioInput
+  servicios?: Prisma.ServicioUncheckedCreateNestedManyWithoutNegocioInput
+  productos?: Prisma.ProductoUncheckedCreateNestedManyWithoutNegocioInput
+  barberoServicios?: Prisma.BarberoServicioUncheckedCreateNestedManyWithoutNegocioInput
+  reservas?: Prisma.ReservationUncheckedCreateNestedManyWithoutNegocioInput
+  franjasSemanales?: Prisma.BarberWeeklySlotUncheckedCreateNestedManyWithoutNegocioInput
+  bloqueosHorario?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutNegocioInput
+  cierresGenerales?: Prisma.GeneralClosureUncheckedCreateNestedManyWithoutNegocioInput
+  configuraciones?: Prisma.ConfiguracionNegocioUncheckedCreateNestedManyWithoutNegocioInput
+  descuentos?: Prisma.DescuentoUncheckedCreateNestedManyWithoutNegocioInput
+  plantillasWhatsApp?: Prisma.WhatsAppPlantillaUncheckedCreateNestedManyWithoutNegocioInput
+  perfil?: Prisma.PerfilNegocioUncheckedCreateNestedOneWithoutNegocioInput
+  redesSociales?: Prisma.RedSocialNegocioUncheckedCreateNestedManyWithoutNegocioInput
+  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutNegocioInput
+  insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
+  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
+  pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
+}
+
+export type NegocioCreateOrConnectWithoutCalificacionesInput = {
+  where: Prisma.NegocioWhereUniqueInput
+  create: Prisma.XOR<Prisma.NegocioCreateWithoutCalificacionesInput, Prisma.NegocioUncheckedCreateWithoutCalificacionesInput>
+}
+
+export type NegocioUpsertWithoutCalificacionesInput = {
+  update: Prisma.XOR<Prisma.NegocioUpdateWithoutCalificacionesInput, Prisma.NegocioUncheckedUpdateWithoutCalificacionesInput>
+  create: Prisma.XOR<Prisma.NegocioCreateWithoutCalificacionesInput, Prisma.NegocioUncheckedCreateWithoutCalificacionesInput>
+  where?: Prisma.NegocioWhereInput
+}
+
+export type NegocioUpdateToOneWithWhereWithoutCalificacionesInput = {
+  where?: Prisma.NegocioWhereInput
+  data: Prisma.XOR<Prisma.NegocioUpdateWithoutCalificacionesInput, Prisma.NegocioUncheckedUpdateWithoutCalificacionesInput>
+}
+
+export type NegocioUpdateWithoutCalificacionesInput = {
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoNegocioFieldUpdateOperationsInput | $Enums.EstadoNegocio
+  zonaHoraria?: Prisma.StringFieldUpdateOperationsInput | string
+  creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  administradores?: Prisma.AdministradorUpdateManyWithoutNegocioNestedInput
+  barberos?: Prisma.BarberoUpdateManyWithoutNegocioNestedInput
+  clientes?: Prisma.ClienteUpdateManyWithoutNegocioNestedInput
+  servicios?: Prisma.ServicioUpdateManyWithoutNegocioNestedInput
+  productos?: Prisma.ProductoUpdateManyWithoutNegocioNestedInput
+  barberoServicios?: Prisma.BarberoServicioUpdateManyWithoutNegocioNestedInput
+  reservas?: Prisma.ReservationUpdateManyWithoutNegocioNestedInput
+  franjasSemanales?: Prisma.BarberWeeklySlotUpdateManyWithoutNegocioNestedInput
+  bloqueosHorario?: Prisma.BarberScheduleBlockUpdateManyWithoutNegocioNestedInput
+  cierresGenerales?: Prisma.GeneralClosureUpdateManyWithoutNegocioNestedInput
+  configuraciones?: Prisma.ConfiguracionNegocioUpdateManyWithoutNegocioNestedInput
+  descuentos?: Prisma.DescuentoUpdateManyWithoutNegocioNestedInput
+  plantillasWhatsApp?: Prisma.WhatsAppPlantillaUpdateManyWithoutNegocioNestedInput
+  perfil?: Prisma.PerfilNegocioUpdateOneWithoutNegocioNestedInput
+  redesSociales?: Prisma.RedSocialNegocioUpdateManyWithoutNegocioNestedInput
+  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutNegocioNestedInput
+  insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
+  recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
+  pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
+}
+
+export type NegocioUncheckedUpdateWithoutCalificacionesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoNegocioFieldUpdateOperationsInput | $Enums.EstadoNegocio
+  zonaHoraria?: Prisma.StringFieldUpdateOperationsInput | string
+  creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  administradores?: Prisma.AdministradorUncheckedUpdateManyWithoutNegocioNestedInput
+  barberos?: Prisma.BarberoUncheckedUpdateManyWithoutNegocioNestedInput
+  clientes?: Prisma.ClienteUncheckedUpdateManyWithoutNegocioNestedInput
+  servicios?: Prisma.ServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  productos?: Prisma.ProductoUncheckedUpdateManyWithoutNegocioNestedInput
+  barberoServicios?: Prisma.BarberoServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  reservas?: Prisma.ReservationUncheckedUpdateManyWithoutNegocioNestedInput
+  franjasSemanales?: Prisma.BarberWeeklySlotUncheckedUpdateManyWithoutNegocioNestedInput
+  bloqueosHorario?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutNegocioNestedInput
+  cierresGenerales?: Prisma.GeneralClosureUncheckedUpdateManyWithoutNegocioNestedInput
+  configuraciones?: Prisma.ConfiguracionNegocioUncheckedUpdateManyWithoutNegocioNestedInput
+  descuentos?: Prisma.DescuentoUncheckedUpdateManyWithoutNegocioNestedInput
+  plantillasWhatsApp?: Prisma.WhatsAppPlantillaUncheckedUpdateManyWithoutNegocioNestedInput
+  perfil?: Prisma.PerfilNegocioUncheckedUpdateOneWithoutNegocioNestedInput
+  redesSociales?: Prisma.RedSocialNegocioUncheckedUpdateManyWithoutNegocioNestedInput
+  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutNegocioNestedInput
+  insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
+  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
+  pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
+}
+
+export type NegocioCreateWithoutTokensCalificacionInput = {
+  slug: string
+  nombre: string
+  estado?: $Enums.EstadoNegocio
+  zonaHoraria?: string
+  creadoEn?: Date | string
+  actualizadoEn?: Date | string
+  administradores?: Prisma.AdministradorCreateNestedManyWithoutNegocioInput
+  barberos?: Prisma.BarberoCreateNestedManyWithoutNegocioInput
+  clientes?: Prisma.ClienteCreateNestedManyWithoutNegocioInput
+  servicios?: Prisma.ServicioCreateNestedManyWithoutNegocioInput
+  productos?: Prisma.ProductoCreateNestedManyWithoutNegocioInput
+  barberoServicios?: Prisma.BarberoServicioCreateNestedManyWithoutNegocioInput
+  reservas?: Prisma.ReservationCreateNestedManyWithoutNegocioInput
+  franjasSemanales?: Prisma.BarberWeeklySlotCreateNestedManyWithoutNegocioInput
+  bloqueosHorario?: Prisma.BarberScheduleBlockCreateNestedManyWithoutNegocioInput
+  cierresGenerales?: Prisma.GeneralClosureCreateNestedManyWithoutNegocioInput
+  configuraciones?: Prisma.ConfiguracionNegocioCreateNestedManyWithoutNegocioInput
+  descuentos?: Prisma.DescuentoCreateNestedManyWithoutNegocioInput
+  plantillasWhatsApp?: Prisma.WhatsAppPlantillaCreateNestedManyWithoutNegocioInput
+  perfil?: Prisma.PerfilNegocioCreateNestedOneWithoutNegocioInput
+  redesSociales?: Prisma.RedSocialNegocioCreateNestedManyWithoutNegocioInput
+  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutNegocioInput
+  insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
+  recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
+  pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+}
+
+export type NegocioUncheckedCreateWithoutTokensCalificacionInput = {
+  id?: number
+  slug: string
+  nombre: string
+  estado?: $Enums.EstadoNegocio
+  zonaHoraria?: string
+  creadoEn?: Date | string
+  actualizadoEn?: Date | string
+  administradores?: Prisma.AdministradorUncheckedCreateNestedManyWithoutNegocioInput
+  barberos?: Prisma.BarberoUncheckedCreateNestedManyWithoutNegocioInput
+  clientes?: Prisma.ClienteUncheckedCreateNestedManyWithoutNegocioInput
+  servicios?: Prisma.ServicioUncheckedCreateNestedManyWithoutNegocioInput
+  productos?: Prisma.ProductoUncheckedCreateNestedManyWithoutNegocioInput
+  barberoServicios?: Prisma.BarberoServicioUncheckedCreateNestedManyWithoutNegocioInput
+  reservas?: Prisma.ReservationUncheckedCreateNestedManyWithoutNegocioInput
+  franjasSemanales?: Prisma.BarberWeeklySlotUncheckedCreateNestedManyWithoutNegocioInput
+  bloqueosHorario?: Prisma.BarberScheduleBlockUncheckedCreateNestedManyWithoutNegocioInput
+  cierresGenerales?: Prisma.GeneralClosureUncheckedCreateNestedManyWithoutNegocioInput
+  configuraciones?: Prisma.ConfiguracionNegocioUncheckedCreateNestedManyWithoutNegocioInput
+  descuentos?: Prisma.DescuentoUncheckedCreateNestedManyWithoutNegocioInput
+  plantillasWhatsApp?: Prisma.WhatsAppPlantillaUncheckedCreateNestedManyWithoutNegocioInput
+  perfil?: Prisma.PerfilNegocioUncheckedCreateNestedOneWithoutNegocioInput
+  redesSociales?: Prisma.RedSocialNegocioUncheckedCreateNestedManyWithoutNegocioInput
+  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutNegocioInput
+  insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
+  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
+  pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+}
+
+export type NegocioCreateOrConnectWithoutTokensCalificacionInput = {
+  where: Prisma.NegocioWhereUniqueInput
+  create: Prisma.XOR<Prisma.NegocioCreateWithoutTokensCalificacionInput, Prisma.NegocioUncheckedCreateWithoutTokensCalificacionInput>
+}
+
+export type NegocioUpsertWithoutTokensCalificacionInput = {
+  update: Prisma.XOR<Prisma.NegocioUpdateWithoutTokensCalificacionInput, Prisma.NegocioUncheckedUpdateWithoutTokensCalificacionInput>
+  create: Prisma.XOR<Prisma.NegocioCreateWithoutTokensCalificacionInput, Prisma.NegocioUncheckedCreateWithoutTokensCalificacionInput>
+  where?: Prisma.NegocioWhereInput
+}
+
+export type NegocioUpdateToOneWithWhereWithoutTokensCalificacionInput = {
+  where?: Prisma.NegocioWhereInput
+  data: Prisma.XOR<Prisma.NegocioUpdateWithoutTokensCalificacionInput, Prisma.NegocioUncheckedUpdateWithoutTokensCalificacionInput>
+}
+
+export type NegocioUpdateWithoutTokensCalificacionInput = {
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoNegocioFieldUpdateOperationsInput | $Enums.EstadoNegocio
+  zonaHoraria?: Prisma.StringFieldUpdateOperationsInput | string
+  creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  administradores?: Prisma.AdministradorUpdateManyWithoutNegocioNestedInput
+  barberos?: Prisma.BarberoUpdateManyWithoutNegocioNestedInput
+  clientes?: Prisma.ClienteUpdateManyWithoutNegocioNestedInput
+  servicios?: Prisma.ServicioUpdateManyWithoutNegocioNestedInput
+  productos?: Prisma.ProductoUpdateManyWithoutNegocioNestedInput
+  barberoServicios?: Prisma.BarberoServicioUpdateManyWithoutNegocioNestedInput
+  reservas?: Prisma.ReservationUpdateManyWithoutNegocioNestedInput
+  franjasSemanales?: Prisma.BarberWeeklySlotUpdateManyWithoutNegocioNestedInput
+  bloqueosHorario?: Prisma.BarberScheduleBlockUpdateManyWithoutNegocioNestedInput
+  cierresGenerales?: Prisma.GeneralClosureUpdateManyWithoutNegocioNestedInput
+  configuraciones?: Prisma.ConfiguracionNegocioUpdateManyWithoutNegocioNestedInput
+  descuentos?: Prisma.DescuentoUpdateManyWithoutNegocioNestedInput
+  plantillasWhatsApp?: Prisma.WhatsAppPlantillaUpdateManyWithoutNegocioNestedInput
+  perfil?: Prisma.PerfilNegocioUpdateOneWithoutNegocioNestedInput
+  redesSociales?: Prisma.RedSocialNegocioUpdateManyWithoutNegocioNestedInput
+  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutNegocioNestedInput
+  insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
+  recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
+  pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+}
+
+export type NegocioUncheckedUpdateWithoutTokensCalificacionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoNegocioFieldUpdateOperationsInput | $Enums.EstadoNegocio
+  zonaHoraria?: Prisma.StringFieldUpdateOperationsInput | string
+  creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actualizadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  administradores?: Prisma.AdministradorUncheckedUpdateManyWithoutNegocioNestedInput
+  barberos?: Prisma.BarberoUncheckedUpdateManyWithoutNegocioNestedInput
+  clientes?: Prisma.ClienteUncheckedUpdateManyWithoutNegocioNestedInput
+  servicios?: Prisma.ServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  productos?: Prisma.ProductoUncheckedUpdateManyWithoutNegocioNestedInput
+  barberoServicios?: Prisma.BarberoServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  reservas?: Prisma.ReservationUncheckedUpdateManyWithoutNegocioNestedInput
+  franjasSemanales?: Prisma.BarberWeeklySlotUncheckedUpdateManyWithoutNegocioNestedInput
+  bloqueosHorario?: Prisma.BarberScheduleBlockUncheckedUpdateManyWithoutNegocioNestedInput
+  cierresGenerales?: Prisma.GeneralClosureUncheckedUpdateManyWithoutNegocioNestedInput
+  configuraciones?: Prisma.ConfiguracionNegocioUncheckedUpdateManyWithoutNegocioNestedInput
+  descuentos?: Prisma.DescuentoUncheckedUpdateManyWithoutNegocioNestedInput
+  plantillasWhatsApp?: Prisma.WhatsAppPlantillaUncheckedUpdateManyWithoutNegocioNestedInput
+  perfil?: Prisma.PerfilNegocioUncheckedUpdateOneWithoutNegocioNestedInput
+  redesSociales?: Prisma.RedSocialNegocioUncheckedUpdateManyWithoutNegocioNestedInput
+  tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutNegocioNestedInput
+  insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
+  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
+  pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutPlantillasWhatsAppInput = {
@@ -2630,6 +3052,8 @@ export type NegocioCreateWithoutPlantillasWhatsAppInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutPlantillasWhatsAppInput = {
@@ -2658,6 +3082,8 @@ export type NegocioUncheckedCreateWithoutPlantillasWhatsAppInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutPlantillasWhatsAppInput = {
@@ -2701,6 +3127,8 @@ export type NegocioUpdateWithoutPlantillasWhatsAppInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutPlantillasWhatsAppInput = {
@@ -2729,6 +3157,8 @@ export type NegocioUncheckedUpdateWithoutPlantillasWhatsAppInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutConfiguracionesInput = {
@@ -2756,6 +3186,8 @@ export type NegocioCreateWithoutConfiguracionesInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutConfiguracionesInput = {
@@ -2784,6 +3216,8 @@ export type NegocioUncheckedCreateWithoutConfiguracionesInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutConfiguracionesInput = {
@@ -2827,6 +3261,8 @@ export type NegocioUpdateWithoutConfiguracionesInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutConfiguracionesInput = {
@@ -2855,6 +3291,8 @@ export type NegocioUncheckedUpdateWithoutConfiguracionesInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutTarjetasFidelizacionInput = {
@@ -2882,6 +3320,8 @@ export type NegocioCreateWithoutTarjetasFidelizacionInput = {
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutTarjetasFidelizacionInput = {
@@ -2910,6 +3350,8 @@ export type NegocioUncheckedCreateWithoutTarjetasFidelizacionInput = {
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutTarjetasFidelizacionInput = {
@@ -2953,6 +3395,8 @@ export type NegocioUpdateWithoutTarjetasFidelizacionInput = {
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutTarjetasFidelizacionInput = {
@@ -2981,6 +3425,8 @@ export type NegocioUncheckedUpdateWithoutTarjetasFidelizacionInput = {
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutInsigniasInput = {
@@ -3008,6 +3454,8 @@ export type NegocioCreateWithoutInsigniasInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutInsigniasInput = {
@@ -3036,6 +3484,8 @@ export type NegocioUncheckedCreateWithoutInsigniasInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutNegocioInput
   recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutInsigniasInput = {
@@ -3079,6 +3529,8 @@ export type NegocioUpdateWithoutInsigniasInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutInsigniasInput = {
@@ -3107,6 +3559,8 @@ export type NegocioUncheckedUpdateWithoutInsigniasInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutNegocioNestedInput
   recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioCreateWithoutRecompensasInput = {
@@ -3134,6 +3588,8 @@ export type NegocioCreateWithoutRecompensasInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionCreateNestedManyWithoutNegocioInput
   insignias?: Prisma.InsigniaCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioUncheckedCreateWithoutRecompensasInput = {
@@ -3162,6 +3618,8 @@ export type NegocioUncheckedCreateWithoutRecompensasInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedCreateNestedManyWithoutNegocioInput
   insignias?: Prisma.InsigniaUncheckedCreateNestedManyWithoutNegocioInput
   pagosComision?: Prisma.PagoComisionUncheckedCreateNestedManyWithoutNegocioInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedCreateNestedManyWithoutNegocioInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedCreateNestedManyWithoutNegocioInput
 }
 
 export type NegocioCreateOrConnectWithoutRecompensasInput = {
@@ -3205,6 +3663,8 @@ export type NegocioUpdateWithoutRecompensasInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUpdateManyWithoutNegocioNestedInput
   insignias?: Prisma.InsigniaUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUpdateManyWithoutNegocioNestedInput
 }
 
 export type NegocioUncheckedUpdateWithoutRecompensasInput = {
@@ -3233,6 +3693,8 @@ export type NegocioUncheckedUpdateWithoutRecompensasInput = {
   tarjetasFidelizacion?: Prisma.TarjetaFidelizacionUncheckedUpdateManyWithoutNegocioNestedInput
   insignias?: Prisma.InsigniaUncheckedUpdateManyWithoutNegocioNestedInput
   pagosComision?: Prisma.PagoComisionUncheckedUpdateManyWithoutNegocioNestedInput
+  calificaciones?: Prisma.CalificacionServicioUncheckedUpdateManyWithoutNegocioNestedInput
+  tokensCalificacion?: Prisma.TokenCalificacionUncheckedUpdateManyWithoutNegocioNestedInput
 }
 
 
@@ -3259,6 +3721,8 @@ export type NegocioCountOutputType = {
   insignias: number
   recompensas: number
   pagosComision: number
+  calificaciones: number
+  tokensCalificacion: number
 }
 
 export type NegocioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3280,6 +3744,8 @@ export type NegocioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   insignias?: boolean | NegocioCountOutputTypeCountInsigniasArgs
   recompensas?: boolean | NegocioCountOutputTypeCountRecompensasArgs
   pagosComision?: boolean | NegocioCountOutputTypeCountPagosComisionArgs
+  calificaciones?: boolean | NegocioCountOutputTypeCountCalificacionesArgs
+  tokensCalificacion?: boolean | NegocioCountOutputTypeCountTokensCalificacionArgs
 }
 
 /**
@@ -3418,6 +3884,20 @@ export type NegocioCountOutputTypeCountPagosComisionArgs<ExtArgs extends runtime
   where?: Prisma.PagoComisionWhereInput
 }
 
+/**
+ * NegocioCountOutputType without action
+ */
+export type NegocioCountOutputTypeCountCalificacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalificacionServicioWhereInput
+}
+
+/**
+ * NegocioCountOutputType without action
+ */
+export type NegocioCountOutputTypeCountTokensCalificacionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TokenCalificacionWhereInput
+}
+
 
 export type NegocioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3446,6 +3926,8 @@ export type NegocioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   insignias?: boolean | Prisma.Negocio$insigniasArgs<ExtArgs>
   recompensas?: boolean | Prisma.Negocio$recompensasArgs<ExtArgs>
   pagosComision?: boolean | Prisma.Negocio$pagosComisionArgs<ExtArgs>
+  calificaciones?: boolean | Prisma.Negocio$calificacionesArgs<ExtArgs>
+  tokensCalificacion?: boolean | Prisma.Negocio$tokensCalificacionArgs<ExtArgs>
   _count?: boolean | Prisma.NegocioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["negocio"]>
 
@@ -3482,6 +3964,8 @@ export type NegocioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   insignias?: boolean | Prisma.Negocio$insigniasArgs<ExtArgs>
   recompensas?: boolean | Prisma.Negocio$recompensasArgs<ExtArgs>
   pagosComision?: boolean | Prisma.Negocio$pagosComisionArgs<ExtArgs>
+  calificaciones?: boolean | Prisma.Negocio$calificacionesArgs<ExtArgs>
+  tokensCalificacion?: boolean | Prisma.Negocio$tokensCalificacionArgs<ExtArgs>
   _count?: boolean | Prisma.NegocioCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -3510,6 +3994,8 @@ export type $NegocioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     insignias: Prisma.$InsigniaPayload<ExtArgs>[]
     recompensas: Prisma.$RecompensaPayload<ExtArgs>[]
     pagosComision: Prisma.$PagoComisionPayload<ExtArgs>[]
+    calificaciones: Prisma.$CalificacionServicioPayload<ExtArgs>[]
+    tokensCalificacion: Prisma.$TokenCalificacionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -3878,6 +4364,8 @@ export interface Prisma__NegocioClient<T, Null = never, ExtArgs extends runtime.
   insignias<T extends Prisma.Negocio$insigniasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Negocio$insigniasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InsigniaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recompensas<T extends Prisma.Negocio$recompensasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Negocio$recompensasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecompensaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pagosComision<T extends Prisma.Negocio$pagosComisionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Negocio$pagosComisionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PagoComisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  calificaciones<T extends Prisma.Negocio$calificacionesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Negocio$calificacionesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalificacionServicioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tokensCalificacion<T extends Prisma.Negocio$tokensCalificacionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Negocio$tokensCalificacionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TokenCalificacionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4710,6 +5198,54 @@ export type Negocio$pagosComisionArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.PagoComisionScalarFieldEnum | Prisma.PagoComisionScalarFieldEnum[]
+}
+
+/**
+ * Negocio.calificaciones
+ */
+export type Negocio$calificacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalificacionServicio
+   */
+  select?: Prisma.CalificacionServicioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalificacionServicio
+   */
+  omit?: Prisma.CalificacionServicioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalificacionServicioInclude<ExtArgs> | null
+  where?: Prisma.CalificacionServicioWhereInput
+  orderBy?: Prisma.CalificacionServicioOrderByWithRelationInput | Prisma.CalificacionServicioOrderByWithRelationInput[]
+  cursor?: Prisma.CalificacionServicioWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalificacionServicioScalarFieldEnum | Prisma.CalificacionServicioScalarFieldEnum[]
+}
+
+/**
+ * Negocio.tokensCalificacion
+ */
+export type Negocio$tokensCalificacionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TokenCalificacion
+   */
+  select?: Prisma.TokenCalificacionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TokenCalificacion
+   */
+  omit?: Prisma.TokenCalificacionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TokenCalificacionInclude<ExtArgs> | null
+  where?: Prisma.TokenCalificacionWhereInput
+  orderBy?: Prisma.TokenCalificacionOrderByWithRelationInput | Prisma.TokenCalificacionOrderByWithRelationInput[]
+  cursor?: Prisma.TokenCalificacionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TokenCalificacionScalarFieldEnum | Prisma.TokenCalificacionScalarFieldEnum[]
 }
 
 /**

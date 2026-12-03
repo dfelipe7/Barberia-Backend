@@ -11,6 +11,7 @@ import { ReservasService } from './service/reservas.service';
 import { WhatsAppModule } from '../whatsapp/whatsapp.module';
 import { DescuentosModule } from '../descuentos/descuentos.module';
 import { FidelizacionInfraModule } from '../fidelizacion/fidelizacion-infra.module';
+import { CalificacionesInfraModule } from '../calificaciones/calificaciones-infra.module';
 import { RecordatoriosCron } from './cron/recordatorios.cron';
 
 /**
@@ -40,6 +41,7 @@ import { RecordatoriosCron } from './cron/recordatorios.cron';
     WhatsAppModule,
     DescuentosModule,
     FidelizacionInfraModule,
+    CalificacionesInfraModule,
   ],
   controllers: [ReservasController],
   providers: [ReservasService, RecordatoriosCron],

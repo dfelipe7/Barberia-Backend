@@ -67,6 +67,8 @@ export const ModelName = {
   GeneralClosure: 'GeneralClosure',
   Reservation: 'Reservation',
   PagoComision: 'PagoComision',
+  CalificacionServicio: 'CalificacionServicio',
+  TokenCalificacion: 'TokenCalificacion',
   WhatsAppPlantilla: 'WhatsAppPlantilla',
   ConfiguracionSistema: 'ConfiguracionSistema',
   ConfiguracionNegocio: 'ConfiguracionNegocio',
@@ -336,6 +338,36 @@ export const PagoComisionScalarFieldEnum = {
 export type PagoComisionScalarFieldEnum = (typeof PagoComisionScalarFieldEnum)[keyof typeof PagoComisionScalarFieldEnum]
 
 
+export const CalificacionServicioScalarFieldEnum = {
+  id: 'id',
+  negocioId: 'negocioId',
+  reservaId: 'reservaId',
+  clienteId: 'clienteId',
+  barberoId: 'barberoId',
+  servicioId: 'servicioId',
+  estrellas: 'estrellas',
+  comentario: 'comentario',
+  creadoEn: 'creadoEn'
+} as const
+
+export type CalificacionServicioScalarFieldEnum = (typeof CalificacionServicioScalarFieldEnum)[keyof typeof CalificacionServicioScalarFieldEnum]
+
+
+export const TokenCalificacionScalarFieldEnum = {
+  id: 'id',
+  negocioId: 'negocioId',
+  reservaId: 'reservaId',
+  tokenHash: 'tokenHash',
+  expiraEn: 'expiraEn',
+  usadoEn: 'usadoEn',
+  enviadaEn: 'enviadaEn',
+  creadoEn: 'creadoEn',
+  actualizadoEn: 'actualizadoEn'
+} as const
+
+export type TokenCalificacionScalarFieldEnum = (typeof TokenCalificacionScalarFieldEnum)[keyof typeof TokenCalificacionScalarFieldEnum]
+
+
 export const WhatsAppPlantillaScalarFieldEnum = {
   id: 'id',
   tipo: 'tipo',
@@ -576,6 +608,20 @@ export const ReservationOrderByRelevanceFieldEnum = {
 } as const
 
 export type ReservationOrderByRelevanceFieldEnum = (typeof ReservationOrderByRelevanceFieldEnum)[keyof typeof ReservationOrderByRelevanceFieldEnum]
+
+
+export const CalificacionServicioOrderByRelevanceFieldEnum = {
+  comentario: 'comentario'
+} as const
+
+export type CalificacionServicioOrderByRelevanceFieldEnum = (typeof CalificacionServicioOrderByRelevanceFieldEnum)[keyof typeof CalificacionServicioOrderByRelevanceFieldEnum]
+
+
+export const TokenCalificacionOrderByRelevanceFieldEnum = {
+  tokenHash: 'tokenHash'
+} as const
+
+export type TokenCalificacionOrderByRelevanceFieldEnum = (typeof TokenCalificacionOrderByRelevanceFieldEnum)[keyof typeof TokenCalificacionOrderByRelevanceFieldEnum]
 
 
 export const WhatsAppPlantillaOrderByRelevanceFieldEnum = {

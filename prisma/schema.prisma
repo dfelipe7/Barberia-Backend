@@ -91,6 +91,9 @@ model Negocio {
   recompensas          Recompensa[]
   // HE-09: pagos de comisiones a barberos.
   pagosComision        PagoComision[]
+  // Calificación del servicio (post-servicio).
+  calificaciones       CalificacionServicio[]
+  tokensCalificacion   TokenCalificacion[]
 
   @@map("negocios")
 }
@@ -283,6 +286,8 @@ model Barbero {
   reservations Reservation[]
   // HE-09: pagos de comisiones liquidadas a este barbero.
   pagosComision PagoComision[]
+  // Calificaciones recibidas por este barbero.
+  calificaciones CalificacionServicio[]
 
   @@unique([negocioId, usuarioId])
   /// Destino de las claves foráneas compuestas.
@@ -320,6 +325,8 @@ model Cliente {
   tarjetasFidelizacion TarjetaFidelizacion[]
   insignias            Insignia[]
   recompensas          Recompensa[]
+  // Calificaciones registradas por este cliente.
+  calificaciones       CalificacionServicio[]
 
   /// La misma identidad de Google puede tener una ficha en cada negocio.
   @@unique([negocioId, googleId])
@@ -354,6 +361,8 @@ model Servicio {
   barberos        BarberoServicio[] // <--- Conexión con la tabla intermedia
   reservations    Reservation[]
   descuentos      Descuento[]
+  // Calificaciones asociadas a este servicio.
+  calificaciones  CalificacionServicio[]
 
   negocio Negocio @relation(fields: [negocioId], references: [id], onDelete: Restrict)
 
@@ -671,6 +680,10 @@ model Reservation {
   insignias      Insignia[]
   /// HE-09: pago de la comisión de esta reserva (como máximo uno).
   pagoComision   PagoComision?
+  /// Calificación del servicio de esta reserva (como máximo una).
+  calificacion   CalificacionServicio?
+  /// Invitación a calificar (como máximo una por reserva).
+  tokenCalificacion TokenCalificacion?
 
   // Unicidad de franja ocupada: `slotActivo` es NULL para estados no ocupantes,
   // y NULL no colisiona en MySQL/MariaDB, de modo que varias reservas canceladas
@@ -712,6 +725,94 @@ model PagoComision {
   @@unique([negocioId, reservaId])
   @@index([negocioId, barberoId, pagadoEn])
   @@map("pagos_comisiones")
+}
+
+// ---------------------------------------------------------------------------
+// Calificación del servicio (post-servicio)
+// ---------------------------------------------------------------------------
+
+/// Valoración registrada por el cliente cuando su reserva ya está COMPLETED.
+///
+/// RELACIONES SIN REDUNDANCIA
+/// El cliente, el barbero y el servicio se referencian con claves foráneas
+/// COMPUESTAS `(negocioId, id)`, igual que `Reservation`: la base de datos
+/// impide que una valoración combine entidades de negocios distintos. No se
+/// copian nombres ni precios: se leen de sus tablas en el momento de la
+/// consulta. `negocioId` se conserva para el aislamiento multitenant.
+///
+/// UNICIDAD
+/// `@@unique([negocioId, reservaId])` es la barrera a nivel de base de datos
+/// que garantiza una sola valoración por reserva incluso ante peticiones
+/// concurrentes. La capa de aplicación traduce `P2002` a 409.
+///
+/// INMUTABILIDAD
+/// No existe endpoint de modificación ni borrado: una vez creada, la
+/// valoración no cambia. La fecha `creadoEn` la genera siempre el servidor.
+model CalificacionServicio {
+  id         Int      @id @default(autoincrement())
+  negocioId  Int
+  reservaId  Int
+  clienteId  Int
+  barberoId  Int
+  servicioId Int
+  /// Entero de 1 a 5 estrellas. La migración añade además un CHECK.
+  estrellas  Int      @db.TinyInt
+  /// Comentario opcional, máximo 500 caracteres.
+  comentario String?  @db.VarChar(500)
+  creadoEn   DateTime @default(now())
+
+  negocio  Negocio     @relation(fields: [negocioId], references: [id], onDelete: Restrict)
+  reserva  Reservation @relation(fields: [negocioId, reservaId], references: [negocioId, id], onDelete: Restrict)
+  cliente  Cliente     @relation(fields: [negocioId, clienteId], references: [negocioId, id], onDelete: Restrict)
+  barbero  Barbero     @relation(fields: [negocioId, barberoId], references: [negocioId, id], onDelete: Restrict)
+  servicio Servicio    @relation(fields: [negocioId, servicioId], references: [negocioId, id], onDelete: Restrict)
+
+  /// Una sola valoración por reserva (y por negocio).
+  @@unique([negocioId, reservaId])
+  /// Promedios y listados por profesional.
+  @@index([negocioId, barberoId, creadoEn])
+  /// Promedios y listados por servicio.
+  @@index([negocioId, servicioId, creadoEn])
+  /// Distribución de estrellas.
+  @@index([negocioId, estrellas])
+  /// Filtros por rango de fechas de registro.
+  @@index([negocioId, creadoEn])
+  @@map("calificaciones_servicio")
+}
+
+/// Invitación a calificar una reserva completada.
+///
+/// SEGURIDAD
+/// El token en claro NUNCA se persiste: solo su hash SHA-256 (comparación por
+/// hash, sin descifrar nada). Es único e impredecible (32 bytes aleatorios) y
+/// tiene expiración configurable. `usadoEn` lo invalida tras registrar la
+/// valoración.
+///
+/// PREVENCIÓN DE DUPLICADOS
+/// `@@unique([negocioId, reservaId])` asegura una sola invitación por reserva.
+/// `enviadaEn` registra el envío exitoso: un reintento de `completarReserva`
+/// no vuelve a enviar el correo si ya se envió. Si el envío falló, queda NULL
+/// y el siguiente intento rota el token y reenvía.
+model TokenCalificacion {
+  id             Int       @id @default(autoincrement())
+  negocioId      Int
+  reservaId      Int
+  /// Hash SHA-256 hexadecimal del token entregado al cliente.
+  tokenHash      String    @unique @db.VarChar(64)
+  expiraEn       DateTime
+  /// Momento en que se usó para registrar la valoración (NULL = disponible).
+  usadoEn        DateTime?
+  /// Momento del último envío exitoso de la invitación (NULL = no enviada).
+  enviadaEn      DateTime?
+  creadoEn       DateTime  @default(now())
+  actualizadoEn  DateTime  @updatedAt
+
+  negocio Negocio     @relation(fields: [negocioId], references: [id], onDelete: Restrict)
+  reserva Reservation @relation(fields: [negocioId, reservaId], references: [negocioId, id], onDelete: Restrict)
+
+  @@unique([negocioId, reservaId])
+  @@index([negocioId, expiraEn])
+  @@map("tokens_calificacion")
 }
 
 // ---------------------------------------------------------------------------

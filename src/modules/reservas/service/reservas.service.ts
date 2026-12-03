@@ -72,6 +72,7 @@ import { ServiciosRepository } from '../../servicios/repository/servicios.reposi
 import { BarberosRepository } from '../../usuarios/repository/barberos.repository';
 import { ConfiguracionService } from '../../configuracion/service/configuracion.service';
 import { FidelizacionService } from '../../fidelizacion/service/fidelizacion.service';
+import { InvitacionCalificacionService } from '../../calificaciones/service/invitacion-calificacion.service';
 import {
   CLAVES_CONFIGURACION,
   LIMITES_CITAS_DIARIAS,
@@ -171,6 +172,9 @@ export class ReservasService {
     @Optional() private readonly whatsappService?: WhatsAppService,
     @Optional() private readonly descuentoEvaluador?: DescuentoEvaluadorService,
     @Optional() private readonly fidelizacionService?: FidelizacionService,
+    // Calificación del servicio: se dispara al completar, best-effort.
+    @Optional()
+    private readonly invitacionCalificacionService?: InvitacionCalificacionService,
   ) {}
 
   /**
@@ -1109,6 +1113,7 @@ export class ReservasService {
       // Auto-reparación: si una acreditación anterior falló, el reintento la
       // completa sin sumar una segunda insignia (índice único por reserva).
       await this.acreditarFidelizacion(reserva);
+      await this.invitarACalificar(reserva.id);
 
       return {
         mensaje: MENSAJE_RESERVA_COMPLETADA,
@@ -1137,12 +1142,35 @@ export class ReservasService {
     }
 
     await this.acreditarFidelizacion(reserva);
+    await this.invitarACalificar(reserva.id);
 
     return {
       mensaje: MENSAJE_RESERVA_COMPLETADA,
       id: reserva.id,
       estado: ReservationStatus.COMPLETED,
     };
+  }
+
+  /**
+   * Dispara la invitación a calificar (correo con token de un solo uso).
+   *
+   * Best-effort: completar la reserva ya se confirmó y un fallo de correo no
+   * puede revertirlo. La invitación no se duplica si ya se envió.
+   */
+  private async invitarACalificar(reservaId: number): Promise<void> {
+    if (!this.invitacionCalificacionService) {
+      return;
+    }
+
+    try {
+      await this.invitacionCalificacionService.invitarSiCorresponde(reservaId);
+    } catch (error) {
+      this.logger.error(
+        `CALIFICACIONES: no se pudo invitar a calificar la reserva ${reservaId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
   }
 
   /**

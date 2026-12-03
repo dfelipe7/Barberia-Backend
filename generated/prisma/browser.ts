@@ -233,6 +233,44 @@ export type Reservation = Prisma.ReservationModel
  */
 export type PagoComision = Prisma.PagoComisionModel
 /**
+ * Model CalificacionServicio
+ * Valoración registrada por el cliente cuando su reserva ya está COMPLETED.
+ * 
+ * RELACIONES SIN REDUNDANCIA
+ * El cliente, el barbero y el servicio se referencian con claves foráneas
+ * COMPUESTAS `(negocioId, id)`, igual que `Reservation`: la base de datos
+ * impide que una valoración combine entidades de negocios distintos. No se
+ * copian nombres ni precios: se leen de sus tablas en el momento de la
+ * consulta. `negocioId` se conserva para el aislamiento multitenant.
+ * 
+ * UNICIDAD
+ * `@@unique([negocioId, reservaId])` es la barrera a nivel de base de datos
+ * que garantiza una sola valoración por reserva incluso ante peticiones
+ * concurrentes. La capa de aplicación traduce `P2002` a 409.
+ * 
+ * INMUTABILIDAD
+ * No existe endpoint de modificación ni borrado: una vez creada, la
+ * valoración no cambia. La fecha `creadoEn` la genera siempre el servidor.
+ */
+export type CalificacionServicio = Prisma.CalificacionServicioModel
+/**
+ * Model TokenCalificacion
+ * Invitación a calificar una reserva completada.
+ * 
+ * SEGURIDAD
+ * El token en claro NUNCA se persiste: solo su hash SHA-256 (comparación por
+ * hash, sin descifrar nada). Es único e impredecible (32 bytes aleatorios) y
+ * tiene expiración configurable. `usadoEn` lo invalida tras registrar la
+ * valoración.
+ * 
+ * PREVENCIÓN DE DUPLICADOS
+ * `@@unique([negocioId, reservaId])` asegura una sola invitación por reserva.
+ * `enviadaEn` registra el envío exitoso: un reintento de `completarReserva`
+ * no vuelve a enviar el correo si ya se envió. Si el envío falló, queda NULL
+ * y el siguiente intento rota el token y reenvía.
+ */
+export type TokenCalificacion = Prisma.TokenCalificacionModel
+/**
  * Model WhatsAppPlantilla
  * Plantilla de mensaje de WhatsApp.
  * 
