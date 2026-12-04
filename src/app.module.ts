@@ -50,7 +50,7 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
-        limit: 100,
+        limit: Number(process.env.THROTTLE_LIMIT) || 100,
       },
     ]),
     // Módulo de envíos de correos electrónicos
