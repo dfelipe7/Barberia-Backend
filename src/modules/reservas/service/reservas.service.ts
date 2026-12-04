@@ -1114,7 +1114,7 @@ export class ReservasService {
       // completa sin sumar una segunda insignia (índice único por reserva).
       const recompensasDesbloqueadas =
         await this.acreditarFidelizacion(reserva);
-      await this.invitarACalificar(reserva.id);
+      void this.invitarACalificar(reserva.id);
 
       return {
         mensaje: MENSAJE_RESERVA_COMPLETADA,
@@ -1136,16 +1136,9 @@ export class ReservasService {
       barbero ? Number(barbero.porcentajeComision) : undefined,
     );
 
-    const enlaceCalificacion = await this.invitarACalificar(reserva.id);
-
-    if (transiciono) {
-      this.logger.log(
-        `AUDIT: reserva completada id=${reserva.id} barberoId=${reserva.barberoId} roles=${roles?.join(',') ?? 'desconocido'}`,
-      );
-      this.dispararCompletadoWhatsApp(reserva, enlaceCalificacion);
-    }
-
     const recompensasDesbloqueadas = await this.acreditarFidelizacion(reserva);
+
+    void this.notificarCompletadoEnSegundoPlano(reserva, transiciono, roles);
 
     return {
       mensaje: MENSAJE_RESERVA_COMPLETADA,
@@ -1153,6 +1146,27 @@ export class ReservasService {
       estado: ReservationStatus.COMPLETED,
       recompensasDesbloqueadas,
     };
+  }
+
+  private async notificarCompletadoEnSegundoPlano(
+    reserva: ReservaCompletarRegistro,
+    transiciono: boolean,
+    roles: string[] | undefined,
+  ): Promise<void> {
+    try {
+      const enlaceCalificacion = await this.invitarACalificar(reserva.id);
+
+      if (transiciono) {
+        this.logger.log(
+          `AUDIT: reserva completada id=${reserva.id} barberoId=${reserva.barberoId} roles=${roles?.join(',') ?? 'desconocido'}`,
+        );
+        this.dispararCompletadoWhatsApp(reserva, enlaceCalificacion);
+      }
+    } catch (error) {
+      this.logger.error(
+        `RESERVAS: error en notificación post-completado ${reserva.id}: ${(error as Error).message}`,
+      );
+    }
   }
 
   /**

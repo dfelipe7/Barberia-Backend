@@ -2019,6 +2019,7 @@ describe('ReservasService', () => {
       ).whatsappService = whatsapp;
 
       await service.completarReserva(usuarioSuperadmin, ['SUPERADMIN'], 42);
+      await new Promise((resolve) => setImmediate(resolve));
 
       expect(whatsapp.enviarCompletadoReserva).toHaveBeenCalledWith(
         expect.objectContaining({
