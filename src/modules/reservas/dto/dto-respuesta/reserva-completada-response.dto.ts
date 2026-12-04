@@ -1,5 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ReservationStatus } from '../../../../../generated/prisma/enums';
+import { RecompensaTarjetaDto } from '../../../fidelizacion/dto/tarjeta-fidelizacion-response.dto';
 
 /**
  * Respuesta a la finalización de una reserva (SCRUM-277).
@@ -20,4 +21,11 @@ export class ReservaCompletadaResponseDto {
     description: 'Estado completado de la reserva',
   })
   estado: ReservationStatus;
+
+  @ApiPropertyOptional({
+    type: [RecompensaTarjetaDto],
+    description:
+      'Recompensas de fidelización desbloqueadas al completar esta reserva',
+  })
+  recompensasDesbloqueadas?: RecompensaTarjetaDto[];
 }

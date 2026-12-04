@@ -967,7 +967,7 @@ model TarjetaFidelizacion {
   negocio            Negocio     @relation(fields: [negocioId], references: [id], onDelete: Restrict)
   cliente            Cliente     @relation(fields: [negocioId, clienteId], references: [negocioId, id], onDelete: Restrict)
   insigniasOtorgadas Insignia[]
-  recompensa         Recompensa?
+  recompensas        Recompensa[]
 
   @@unique([negocioId, clienteId, ciclo])
   /// Destino de claves foráneas compuestas.
@@ -1015,6 +1015,7 @@ model Recompensa {
   tarjetaId   Int
   clienteId   Int
   ciclo       Int
+  posicion    Int              @default(10)
   descripcion String           @db.VarChar(255)
   estado      EstadoRecompensa @default(DISPONIBLE)
   emitidaEn   DateTime         @default(now())
@@ -1024,8 +1025,9 @@ model Recompensa {
   tarjeta TarjetaFidelizacion @relation(fields: [negocioId, tarjetaId], references: [negocioId, id], onDelete: Restrict)
   cliente Cliente             @relation(fields: [negocioId, clienteId], references: [negocioId, id], onDelete: Restrict)
 
-  /// Una recompensa por tarjeta completada.
-  @@unique([negocioId, tarjetaId])
+  /// Una recompensa por hito/posición dentro de una tarjeta.
+  @@unique([negocioId, tarjetaId, posicion])
+  @@index([negocioId, tarjetaId])
   @@index([negocioId, clienteId, estado])
   @@map("recompensas")
 }

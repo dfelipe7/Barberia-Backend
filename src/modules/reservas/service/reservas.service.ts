@@ -1112,13 +1112,15 @@ export class ReservasService {
     if (reserva.status === ReservationStatus.COMPLETED) {
       // Auto-reparación: si una acreditación anterior falló, el reintento la
       // completa sin sumar una segunda insignia (índice único por reserva).
-      await this.acreditarFidelizacion(reserva);
+      const recompensasDesbloqueadas =
+        await this.acreditarFidelizacion(reserva);
       await this.invitarACalificar(reserva.id);
 
       return {
         mensaje: MENSAJE_RESERVA_COMPLETADA,
         id: reserva.id,
         estado: ReservationStatus.COMPLETED,
+        recompensasDesbloqueadas,
       };
     }
 
@@ -1134,20 +1136,22 @@ export class ReservasService {
       barbero ? Number(barbero.porcentajeComision) : undefined,
     );
 
+    const enlaceCalificacion = await this.invitarACalificar(reserva.id);
+
     if (transiciono) {
       this.logger.log(
         `AUDIT: reserva completada id=${reserva.id} barberoId=${reserva.barberoId} roles=${roles?.join(',') ?? 'desconocido'}`,
       );
-      this.dispararCompletadoWhatsApp(reserva);
+      this.dispararCompletadoWhatsApp(reserva, enlaceCalificacion);
     }
 
-    await this.acreditarFidelizacion(reserva);
-    await this.invitarACalificar(reserva.id);
+    const recompensasDesbloqueadas = await this.acreditarFidelizacion(reserva);
 
     return {
       mensaje: MENSAJE_RESERVA_COMPLETADA,
       id: reserva.id,
       estado: ReservationStatus.COMPLETED,
+      recompensasDesbloqueadas,
     };
   }
 
@@ -1157,19 +1161,29 @@ export class ReservasService {
    * Best-effort: completar la reserva ya se confirmó y un fallo de correo no
    * puede revertirlo. La invitación no se duplica si ya se envió.
    */
-  private async invitarACalificar(reservaId: number): Promise<void> {
+  private async invitarACalificar(reservaId: number): Promise<string | null> {
     if (!this.invitacionCalificacionService) {
-      return;
+      return null;
     }
 
     try {
+      if (
+        typeof this.invitacionCalificacionService.invitarParaCompletado ===
+        'function'
+      ) {
+        return await this.invitacionCalificacionService.invitarParaCompletado(
+          reservaId,
+        );
+      }
       await this.invitacionCalificacionService.invitarSiCorresponde(reservaId);
+      return null;
     } catch (error) {
       this.logger.error(
         `CALIFICACIONES: no se pudo invitar a calificar la reserva ${reservaId}: ${
           error instanceof Error ? error.message : String(error)
         }`,
       );
+      return null;
     }
   }
 
@@ -1184,28 +1198,29 @@ export class ReservasService {
    * está completada y un fallo aquí no debe deshacerla. El reintento de
    * `completarReserva` la repara (es idempotente).
    */
-  private async acreditarFidelizacion(
-    reserva: ReservaCompletarRegistro,
-  ): Promise<void> {
+  private async acreditarFidelizacion(reserva: ReservaCompletarRegistro) {
     if (!this.fidelizacionService) {
-      return;
+      return [];
     }
 
     const { googleId, usuarioId } = reserva.cliente;
 
     if (!googleId && !usuarioId) {
-      return;
+      return [];
     }
 
     try {
-      await this.fidelizacionService.acreditarReservaCompletada(
-        reserva.id,
-        reserva.clienteId,
-      );
+      const resultado =
+        await this.fidelizacionService.acreditarReservaCompletada(
+          reserva.id,
+          reserva.clienteId,
+        );
+      return resultado?.recompensasDesbloqueadas ?? [];
     } catch (error) {
       this.logger.error(
         `FIDELIZACION: no se pudo acreditar la reserva ${reserva.id}: ${(error as Error).message}`,
       );
+      return [];
     }
   }
 
@@ -1358,6 +1373,18 @@ export class ReservasService {
    * configuración del NEGOCIO activo vía `ConfiguracionService`; si faltan o
    * son inválidos, el servicio de configuración aplica el valor por defecto.
    */
+  private formatearAntelacionCancelacion(minutos: number): string {
+    const total = Math.max(1, Math.round(minutos));
+    if (total >= 60) {
+      const horas = Math.floor(total / 60);
+      const restoMin = total % 60;
+      const textoHoras = `${horas} ${horas === 1 ? 'hora' : 'horas'}`;
+      if (restoMin === 0) return textoHoras;
+      return `${textoHoras} y ${restoMin} ${restoMin === 1 ? 'minuto' : 'minutos'}`;
+    }
+    return `${total} ${total === 1 ? 'minuto' : 'minutos'}`;
+  }
+
   private async obtenerMinutosCancelacion(): Promise<number> {
     return this.configuracionService.obtenerNumero(
       CLAVES_CONFIGURACION.RESERVA_CANCELACION_ANTELACION_MINUTOS,
@@ -1419,7 +1446,10 @@ export class ReservasService {
   /**
    * Notifica al cliente, en segundo plano, que su cita fue completada.
    */
-  private dispararCompletadoWhatsApp(reserva: ReservaCompletarRegistro): void {
+  private dispararCompletadoWhatsApp(
+    reserva: ReservaCompletarRegistro,
+    enlaceCalificacion?: string | null,
+  ): void {
     if (!this.whatsappService || !reserva.cliente.telefono) {
       return;
     }
@@ -1441,6 +1471,7 @@ export class ReservasService {
           reserva.precioReservado !== null
             ? Number(reserva.precioReservado)
             : null,
+        ...(enlaceCalificacion ? { enlaceCalificacion } : {}),
       })
       .catch((err: unknown) =>
         this.logger.warn(
@@ -1488,6 +1519,9 @@ export class ReservasService {
         telefono: r.cliente.telefono,
         email: r.cliente.email,
         esRegistrado,
+        ...(r.cliente.recompensas?.length
+          ? { recompensasDisponibles: r.cliente.recompensas }
+          : {}),
       },
       servicio: {
         id: r.servicio.id,
@@ -1723,8 +1757,9 @@ export class ReservasService {
     if (modalidad !== 'admin') {
       const antelacion = await this.obtenerMinutosCancelacion();
       if (this.minutosHastaInicioEnBogota(reserva) < antelacion) {
+        const textoAntelacion = this.formatearAntelacionCancelacion(antelacion);
         throw new ConflictException(
-          `No es posible cancelar la reserva: faltan menos de ${antelacion} minutos para la cita. Contacta directamente a la barbería.`,
+          `No es posible cancelar la reserva: faltan menos de ${textoAntelacion} para la cita. Contacta directamente a la barbería.`,
         );
       }
     }
@@ -2026,7 +2061,8 @@ export class ReservasService {
     const cliente = await this.clientesRepository.obtenerPorId(clienteId);
     if (!cliente) return;
 
-    const barbero = await this.barberosRepository.obtenerBarberoPorId?.(barberoId);
+    const barbero =
+      await this.barberosRepository.obtenerBarberoPorId?.(barberoId);
     if (!barbero) return;
 
     const mismoUsuarioId =
@@ -2039,7 +2075,7 @@ export class ReservasService {
       Boolean(cliente.email) &&
       Boolean(barbero.usuario?.email) &&
       cliente.email!.trim().toLowerCase() ===
-        barbero.usuario!.email.trim().toLowerCase();
+        barbero.usuario.email.trim().toLowerCase();
 
     if (mismoUsuarioId || mismoGoogleId || mismoEmail) {
       throw new BadRequestException(
@@ -2807,6 +2843,13 @@ export class ReservasService {
     reserva: ReservaAgendaRegistro,
     fecha: string,
   ): CitaAgendaBarberoDto {
+    const recompensasDisponibles = (
+      reserva.cliente as {
+        recompensas?: NonNullable<
+          CitaAgendaBarberoDto['cliente']['recompensasDisponibles']
+        >;
+      }
+    ).recompensas;
     return {
       id: reserva.id,
       fecha,
@@ -2818,6 +2861,7 @@ export class ReservasService {
         nombre: reserva.cliente.nombre,
         apellido: reserva.cliente.apellido ?? null,
         telefono: reserva.cliente.telefono ?? null,
+        ...(recompensasDisponibles?.length ? { recompensasDisponibles } : {}),
       },
       servicio: {
         id: reserva.servicio.id,

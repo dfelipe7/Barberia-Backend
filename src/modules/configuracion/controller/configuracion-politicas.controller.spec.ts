@@ -53,6 +53,15 @@ describe('ConfiguracionPoliticasController', () => {
     );
   });
 
+  it('debe obtener las políticas públicas con solo la antelación de cancelación', async () => {
+    const resultado = await controller.obtenerPoliticasPublicas();
+
+    expect(resultado).toEqual({
+      reservaCancelacionAntelacionMinutos: 120,
+    });
+    expect(configuracionService.obtenerNumero).toHaveBeenCalledTimes(1);
+  });
+
   it('debe obtener las políticas operativas actuales de la sede activa', async () => {
     const resultado = await controller.obtenerPoliticas();
 

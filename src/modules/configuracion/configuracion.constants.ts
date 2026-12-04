@@ -27,6 +27,8 @@ export const CLAVES_CONFIGURACION = {
   FIDELIZACION_INSIGNIAS_POR_TARJETA: 'fidelizacion_insignias_por_tarjeta',
   /** Texto del beneficio emitido al completar una tarjeta (HE-11). */
   FIDELIZACION_RECOMPENSA_DESCRIPCION: 'fidelizacion_recompensa_descripcion',
+  /** Hitos (premios por posición de sello) en formato JSON para fidelización (HE-11). */
+  FIDELIZACION_HITOS: 'fidelizacion_hitos',
 } as const;
 
 export type ClaveConfiguracion =

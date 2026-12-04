@@ -1,10 +1,32 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   EstadoRecompensa,
   EstadoTarjetaFidelizacion,
 } from '../../../../generated/prisma/enums';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { NegocioAislamientoService } from '../../negocios/negocio-aislamiento.service';
+
+export interface HitoFidelizacionConfig {
+  posicion: number;
+  descripcion: string;
+}
+
+export interface ResultadoAcreditacion {
+  acreditada: boolean;
+  recompensasDesbloqueadas: RecompensaRegistro[];
+}
+
+export interface ClienteResumenFidelizacion {
+  id: number;
+  nombre: string;
+  apellido: string | null;
+  telefono: string | null;
+  email: string | null;
+}
 
 /** Tarjeta de fidelización tal como la consumen el servicio y la respuesta. */
 export interface TarjetaRegistro {
@@ -18,6 +40,7 @@ export interface TarjetaRegistro {
 export interface RecompensaRegistro {
   id: number;
   ciclo: number;
+  posicion: number;
   descripcion: string;
   estado: EstadoRecompensa;
   emitidaEn: Date;
@@ -115,6 +138,7 @@ export class FidelizacionRepository {
       select: {
         id: true,
         ciclo: true,
+        posicion: true,
         descripcion: true,
         estado: true,
         emitidaEn: true,
@@ -123,19 +147,148 @@ export class FidelizacionRepository {
     });
   }
 
+  /** Busca un cliente del negocio por correo o teléfono (prioriza cuentas vinculadas). */
+  async buscarClientePorTermino(
+    termino: string,
+  ): Promise<ClienteResumenFidelizacion | null> {
+    const limpio = termino.trim();
+    if (!limpio) {
+      return null;
+    }
+
+    if (limpio.includes('@')) {
+      const correo = limpio.toLowerCase();
+      const candidatos = await this.prisma.cliente.findMany({
+        where: this.aislamiento.filtroLectura({
+          OR: [{ email: correo }, { email: { contains: correo } }],
+        }),
+        orderBy: [{ googleId: 'desc' }, { usuarioId: 'desc' }, { id: 'desc' }],
+        take: 10,
+        select: {
+          id: true,
+          nombre: true,
+          apellido: true,
+          telefono: true,
+          email: true,
+        },
+      });
+
+      const exacto = candidatos.find(
+        (c) => (c.email ?? '').toLowerCase().trim() === correo,
+      );
+      const elegido = exacto ?? candidatos[0];
+      return elegido
+        ? {
+            id: elegido.id,
+            nombre: elegido.nombre,
+            apellido: elegido.apellido,
+            telefono: elegido.telefono,
+            email: elegido.email,
+          }
+        : null;
+    }
+
+    const digitos = limpio.replace(/\D/g, '');
+    if (!digitos) {
+      return null;
+    }
+
+    const sufijo = digitos.length > 7 ? digitos.slice(-7) : digitos;
+
+    const candidatos = await this.prisma.cliente.findMany({
+      where: this.aislamiento.filtroLectura({
+        OR: [
+          { telefono: limpio },
+          { telefono: { contains: digitos } },
+          { telefono: { contains: sufijo } },
+        ],
+      }),
+      orderBy: [{ googleId: 'desc' }, { usuarioId: 'desc' }, { id: 'desc' }],
+      take: 10,
+      select: {
+        id: true,
+        nombre: true,
+        apellido: true,
+        telefono: true,
+        email: true,
+      },
+    });
+
+    const coincidenciaExacta = candidatos.find(
+      (c) => (c.telefono ?? '').replace(/\D/g, '') === digitos,
+    );
+    const elegido = coincidenciaExacta ?? candidatos[0];
+    if (!elegido) {
+      return null;
+    }
+
+    return {
+      id: elegido.id,
+      nombre: elegido.nombre,
+      apellido: elegido.apellido,
+      telefono: elegido.telefono,
+      email: elegido.email,
+    };
+  }
+
+  /** Marca una recompensa DISPONIBLE del negocio activo como CANJEADA. */
+  async canjearRecompensa(recompensaId: number): Promise<RecompensaRegistro> {
+    const existente = await this.prisma.recompensa.findFirst({
+      where: this.aislamiento.filtroLectura({ id: recompensaId }),
+      select: {
+        id: true,
+        ciclo: true,
+        posicion: true,
+        descripcion: true,
+        estado: true,
+        emitidaEn: true,
+        canjeadaEn: true,
+      },
+    });
+
+    if (!existente) {
+      throw new NotFoundException('Recompensa no encontrada en este negocio');
+    }
+
+    if (existente.estado === EstadoRecompensa.CANJEADA) {
+      throw new ConflictException('Esta recompensa ya fue canjeada');
+    }
+
+    const ahora = new Date();
+    const resultado = await this.prisma.recompensa.updateMany({
+      where: this.aislamiento.filtroLectura({
+        id: recompensaId,
+        estado: EstadoRecompensa.DISPONIBLE,
+      }),
+      data: {
+        estado: EstadoRecompensa.CANJEADA,
+        canjeadaEn: ahora,
+      },
+    });
+
+    if (resultado.count === 0) {
+      throw new ConflictException('La recompensa ya no está disponible');
+    }
+
+    return {
+      ...existente,
+      estado: EstadoRecompensa.CANJEADA,
+      canjeadaEn: ahora,
+    };
+  }
+
   /**
-   * Acredita una insignia por la reserva indicada.
-   *
-   * @returns `true` si se otorgó ahora; `false` si esa reserva ya estaba
-   * acreditada (reintento idempotente).
+   * Acredita una insignia por la reserva indicada y emite las recompensas de los
+   * hitos alcanzados.
    */
   async acreditar(
     clienteId: number,
     reservaId: number,
     meta: number,
-    descripcionRecompensa: string,
-  ): Promise<boolean> {
+    hitos: HitoFidelizacionConfig[],
+  ): Promise<ResultadoAcreditacion> {
     const negocioId = this.aislamiento.negocioIdRequerido();
+    const recompensasDesbloqueadas: RecompensaRegistro[] = [];
 
     try {
       await this.prisma.$transaction(async (tx): Promise<void> => {
@@ -169,9 +322,34 @@ export class FidelizacionRepository {
           data: { insignias: { increment: 1 } },
         });
 
+        const posicionActual = Math.min(actualizada.insignias, meta);
+        const hito = hitos.find((item) => item.posicion === posicionActual);
+
+        if (hito) {
+          const creada = await tx.recompensa.create({
+            data: {
+              negocioId,
+              tarjetaId: tarjeta.id,
+              clienteId,
+              ciclo: tarjeta.ciclo,
+              posicion: hito.posicion,
+              descripcion: hito.descripcion,
+            },
+            select: {
+              id: true,
+              ciclo: true,
+              posicion: true,
+              descripcion: true,
+              estado: true,
+              emitidaEn: true,
+              canjeadaEn: true,
+            },
+          });
+          recompensasDesbloqueadas.push(creada);
+        }
+
         if (actualizada.insignias >= meta) {
-          // Tarjeta completa: se cierra el ciclo, se emite la recompensa y se
-          // abre el siguiente en 0.
+          // Tarjeta completa: se cierra el ciclo y se abre el siguiente en 0.
           await tx.tarjetaFidelizacion.update({
             where: { id: tarjeta.id },
             data: {
@@ -181,29 +359,46 @@ export class FidelizacionRepository {
             },
           });
 
-          await tx.recompensa.create({
-            data: {
-              negocioId,
-              tarjetaId: tarjeta.id,
-              clienteId,
-              ciclo: tarjeta.ciclo,
-              descripcion: descripcionRecompensa,
-            },
-          });
-
           await tx.tarjetaFidelizacion.create({
             data: { negocioId, clienteId, ciclo: tarjeta.ciclo + 1 },
           });
         }
       });
 
-      return true;
+      return { acreditada: true, recompensasDesbloqueadas };
     } catch (error) {
       // La insignia de esta reserva ya existe: el reintento no suma otra.
       if (esConflictoUnico(error)) {
-        return false;
+        return { acreditada: false, recompensasDesbloqueadas: [] };
       }
       throw error;
     }
+  }
+
+  async obtenerReservaParaVincular(reservaId: number): Promise<{
+    id: number;
+    clienteId: number;
+    status: string;
+    gestionTokenHash: string | null;
+  } | null> {
+    return this.prisma.reservation.findFirst({
+      where: this.aislamiento.filtroLectura({ id: reservaId }),
+      select: {
+        id: true,
+        clienteId: true,
+        status: true,
+        gestionTokenHash: true,
+      },
+    });
+  }
+
+  async vincularReservaACliente(
+    reservaId: number,
+    nuevoClienteId: number,
+  ): Promise<void> {
+    await this.prisma.reservation.updateMany({
+      where: this.aislamiento.filtroLectura({ id: reservaId }),
+      data: { clienteId: nuevoClienteId },
+    });
   }
 }

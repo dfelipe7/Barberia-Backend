@@ -47,7 +47,7 @@ export class InvitacionCalificacionService {
    */
   async invitarSiCorresponde(reservaId: number): Promise<void> {
     try {
-      await this.procesar(reservaId);
+      await this.procesar(reservaId, false);
     } catch (error) {
       this.logger.error(
         `CALIFICACIONES: no se pudo enviar la invitación de la reserva ${reservaId}: ${
@@ -57,12 +57,66 @@ export class InvitacionCalificacionService {
     }
   }
 
-  private async procesar(reservaId: number): Promise<void> {
-    if (!this.mailerService) {
+  /**
+   * Genera el enlace único de calificación para incluirlo en el mensaje
+   * consolidado de WhatsApp y envía el correo si el cliente tiene email.
+   * Nunca lanza.
+   */
+  async invitarParaCompletado(reservaId: number): Promise<string | null> {
+    try {
+      return await this.procesar(reservaId, true);
+    } catch (error) {
+      this.logger.error(
+        `CALIFICACIONES: no se pudo enviar la invitación de la reserva ${reservaId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return null;
+    }
+  }
+
+  private resolverCanalesEnvio(
+    reserva: ReservaCalificable,
+    reservaId: number,
+    permitirSoloTelefono: boolean,
+  ): {
+    destinatario: string | null;
+    puedeEnviarCorreo: boolean;
+  } | null {
+    const destinatario = reserva.cliente.email?.trim() || null;
+    const tieneTelefono = Boolean(reserva.cliente.telefono?.trim());
+
+    if (!destinatario && !(permitirSoloTelefono && tieneTelefono)) {
+      this.logger.warn(
+        `CALIFICACIONES: la reserva ${reservaId} no tiene correo de cliente; no se envía invitación`,
+      );
+      return null;
+    }
+
+    const puedeEnviarCorreo = Boolean(destinatario && this.mailerService);
+    const puedeEnviarWhatsapp = permitirSoloTelefono && tieneTelefono;
+
+    if (!puedeEnviarCorreo && !puedeEnviarWhatsapp) {
+      if (!this.mailerService) {
+        this.logger.warn(
+          'CALIFICACIONES: MailerService no disponible; se omite la invitación',
+        );
+      }
+      return null;
+    }
+
+    return { destinatario, puedeEnviarCorreo };
+  }
+
+  private async procesar(
+    reservaId: number,
+    permitirSoloTelefono: boolean,
+  ): Promise<string | null> {
+    if (!permitirSoloTelefono && !this.mailerService) {
       this.logger.warn(
         'CALIFICACIONES: MailerService no disponible; se omite la invitación',
       );
-      return;
+      return null;
     }
 
     const reserva =
@@ -74,19 +128,20 @@ export class InvitacionCalificacionService {
       this.logger.warn(
         `CALIFICACIONES: la reserva ${reservaId} no existe en este negocio`,
       );
-      return;
+      return null;
     }
 
     if (reserva.status !== ReservationStatus.COMPLETED) {
-      return;
+      return null;
     }
 
-    const destinatario = reserva.cliente.email?.trim();
-    if (!destinatario) {
-      this.logger.warn(
-        `CALIFICACIONES: la reserva ${reservaId} no tiene correo de cliente; no se envía invitación`,
-      );
-      return;
+    const canales = this.resolverCanalesEnvio(
+      reserva,
+      reservaId,
+      permitirSoloTelefono,
+    );
+    if (!canales) {
+      return null;
     }
 
     const existente =
@@ -94,7 +149,7 @@ export class InvitacionCalificacionService {
 
     // Envío ya confirmado: repetir `completarReserva` no duplica el correo.
     if (existente?.enviadaEn) {
-      return;
+      return null;
     }
 
     const token = this.tokenService.generarToken();
@@ -113,13 +168,17 @@ export class InvitacionCalificacionService {
           expiraEn,
         });
 
-    await this.enviarCorreo(destinatario, reserva, token);
+    if (canales.puedeEnviarCorreo && canales.destinatario) {
+      await this.enviarCorreo(canales.destinatario, reserva, token);
+    }
 
-    // Solo se marca cuando el envío terminó bien.
+    // Solo se marca cuando el envío terminó bien (correo enviado o listo para WhatsApp).
     await this.calificacionesRepository.marcarInvitacionEnviada(
       registro.id,
       new Date(),
     );
+
+    return this.construirEnlace(token, reserva.negocio.slug);
   }
 
   /** URL que consume el frontend. No contiene datos personales. */

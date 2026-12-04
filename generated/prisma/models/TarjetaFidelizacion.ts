@@ -277,7 +277,7 @@ export type TarjetaFidelizacionWhereInput = {
   negocio?: Prisma.XOR<Prisma.NegocioScalarRelationFilter, Prisma.NegocioWhereInput>
   cliente?: Prisma.XOR<Prisma.ClienteScalarRelationFilter, Prisma.ClienteWhereInput>
   insigniasOtorgadas?: Prisma.InsigniaListRelationFilter
-  recompensa?: Prisma.XOR<Prisma.RecompensaNullableScalarRelationFilter, Prisma.RecompensaWhereInput> | null
+  recompensas?: Prisma.RecompensaListRelationFilter
 }
 
 export type TarjetaFidelizacionOrderByWithRelationInput = {
@@ -293,7 +293,7 @@ export type TarjetaFidelizacionOrderByWithRelationInput = {
   negocio?: Prisma.NegocioOrderByWithRelationInput
   cliente?: Prisma.ClienteOrderByWithRelationInput
   insigniasOtorgadas?: Prisma.InsigniaOrderByRelationAggregateInput
-  recompensa?: Prisma.RecompensaOrderByWithRelationInput
+  recompensas?: Prisma.RecompensaOrderByRelationAggregateInput
 }
 
 export type TarjetaFidelizacionWhereUniqueInput = Prisma.AtLeast<{
@@ -314,7 +314,7 @@ export type TarjetaFidelizacionWhereUniqueInput = Prisma.AtLeast<{
   negocio?: Prisma.XOR<Prisma.NegocioScalarRelationFilter, Prisma.NegocioWhereInput>
   cliente?: Prisma.XOR<Prisma.ClienteScalarRelationFilter, Prisma.ClienteWhereInput>
   insigniasOtorgadas?: Prisma.InsigniaListRelationFilter
-  recompensa?: Prisma.XOR<Prisma.RecompensaNullableScalarRelationFilter, Prisma.RecompensaWhereInput> | null
+  recompensas?: Prisma.RecompensaListRelationFilter
 }, "id" | "negocioId_clienteId_ciclo" | "negocioId_id">
 
 export type TarjetaFidelizacionOrderByWithAggregationInput = {
@@ -359,7 +359,7 @@ export type TarjetaFidelizacionCreateInput = {
   negocio: Prisma.NegocioCreateNestedOneWithoutTarjetasFidelizacionInput
   cliente: Prisma.ClienteCreateNestedOneWithoutTarjetasFidelizacionInput
   insigniasOtorgadas?: Prisma.InsigniaCreateNestedManyWithoutTarjetaInput
-  recompensa?: Prisma.RecompensaCreateNestedOneWithoutTarjetaInput
+  recompensas?: Prisma.RecompensaCreateNestedManyWithoutTarjetaInput
 }
 
 export type TarjetaFidelizacionUncheckedCreateInput = {
@@ -373,7 +373,7 @@ export type TarjetaFidelizacionUncheckedCreateInput = {
   actualizadaEn?: Date | string
   completadaEn?: Date | string | null
   insigniasOtorgadas?: Prisma.InsigniaUncheckedCreateNestedManyWithoutTarjetaInput
-  recompensa?: Prisma.RecompensaUncheckedCreateNestedOneWithoutTarjetaInput
+  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutTarjetaInput
 }
 
 export type TarjetaFidelizacionUpdateInput = {
@@ -386,7 +386,7 @@ export type TarjetaFidelizacionUpdateInput = {
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutTarjetasFidelizacionNestedInput
   cliente?: Prisma.ClienteUpdateOneRequiredWithoutTarjetasFidelizacionNestedInput
   insigniasOtorgadas?: Prisma.InsigniaUpdateManyWithoutTarjetaNestedInput
-  recompensa?: Prisma.RecompensaUpdateOneWithoutTarjetaNestedInput
+  recompensas?: Prisma.RecompensaUpdateManyWithoutTarjetaNestedInput
 }
 
 export type TarjetaFidelizacionUncheckedUpdateInput = {
@@ -400,7 +400,7 @@ export type TarjetaFidelizacionUncheckedUpdateInput = {
   actualizadaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insigniasOtorgadas?: Prisma.InsigniaUncheckedUpdateManyWithoutTarjetaNestedInput
-  recompensa?: Prisma.RecompensaUncheckedUpdateOneWithoutTarjetaNestedInput
+  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutTarjetaNestedInput
 }
 
 export type TarjetaFidelizacionCreateManyInput = {
@@ -616,18 +616,18 @@ export type TarjetaFidelizacionUpdateOneRequiredWithoutInsigniasOtorgadasNestedI
   update?: Prisma.XOR<Prisma.XOR<Prisma.TarjetaFidelizacionUpdateToOneWithWhereWithoutInsigniasOtorgadasInput, Prisma.TarjetaFidelizacionUpdateWithoutInsigniasOtorgadasInput>, Prisma.TarjetaFidelizacionUncheckedUpdateWithoutInsigniasOtorgadasInput>
 }
 
-export type TarjetaFidelizacionCreateNestedOneWithoutRecompensaInput = {
-  create?: Prisma.XOR<Prisma.TarjetaFidelizacionCreateWithoutRecompensaInput, Prisma.TarjetaFidelizacionUncheckedCreateWithoutRecompensaInput>
-  connectOrCreate?: Prisma.TarjetaFidelizacionCreateOrConnectWithoutRecompensaInput
+export type TarjetaFidelizacionCreateNestedOneWithoutRecompensasInput = {
+  create?: Prisma.XOR<Prisma.TarjetaFidelizacionCreateWithoutRecompensasInput, Prisma.TarjetaFidelizacionUncheckedCreateWithoutRecompensasInput>
+  connectOrCreate?: Prisma.TarjetaFidelizacionCreateOrConnectWithoutRecompensasInput
   connect?: Prisma.TarjetaFidelizacionWhereUniqueInput
 }
 
-export type TarjetaFidelizacionUpdateOneRequiredWithoutRecompensaNestedInput = {
-  create?: Prisma.XOR<Prisma.TarjetaFidelizacionCreateWithoutRecompensaInput, Prisma.TarjetaFidelizacionUncheckedCreateWithoutRecompensaInput>
-  connectOrCreate?: Prisma.TarjetaFidelizacionCreateOrConnectWithoutRecompensaInput
-  upsert?: Prisma.TarjetaFidelizacionUpsertWithoutRecompensaInput
+export type TarjetaFidelizacionUpdateOneRequiredWithoutRecompensasNestedInput = {
+  create?: Prisma.XOR<Prisma.TarjetaFidelizacionCreateWithoutRecompensasInput, Prisma.TarjetaFidelizacionUncheckedCreateWithoutRecompensasInput>
+  connectOrCreate?: Prisma.TarjetaFidelizacionCreateOrConnectWithoutRecompensasInput
+  upsert?: Prisma.TarjetaFidelizacionUpsertWithoutRecompensasInput
   connect?: Prisma.TarjetaFidelizacionWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.TarjetaFidelizacionUpdateToOneWithWhereWithoutRecompensaInput, Prisma.TarjetaFidelizacionUpdateWithoutRecompensaInput>, Prisma.TarjetaFidelizacionUncheckedUpdateWithoutRecompensaInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TarjetaFidelizacionUpdateToOneWithWhereWithoutRecompensasInput, Prisma.TarjetaFidelizacionUpdateWithoutRecompensasInput>, Prisma.TarjetaFidelizacionUncheckedUpdateWithoutRecompensasInput>
 }
 
 export type TarjetaFidelizacionCreateWithoutNegocioInput = {
@@ -639,7 +639,7 @@ export type TarjetaFidelizacionCreateWithoutNegocioInput = {
   completadaEn?: Date | string | null
   cliente: Prisma.ClienteCreateNestedOneWithoutTarjetasFidelizacionInput
   insigniasOtorgadas?: Prisma.InsigniaCreateNestedManyWithoutTarjetaInput
-  recompensa?: Prisma.RecompensaCreateNestedOneWithoutTarjetaInput
+  recompensas?: Prisma.RecompensaCreateNestedManyWithoutTarjetaInput
 }
 
 export type TarjetaFidelizacionUncheckedCreateWithoutNegocioInput = {
@@ -652,7 +652,7 @@ export type TarjetaFidelizacionUncheckedCreateWithoutNegocioInput = {
   actualizadaEn?: Date | string
   completadaEn?: Date | string | null
   insigniasOtorgadas?: Prisma.InsigniaUncheckedCreateNestedManyWithoutTarjetaInput
-  recompensa?: Prisma.RecompensaUncheckedCreateNestedOneWithoutTarjetaInput
+  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutTarjetaInput
 }
 
 export type TarjetaFidelizacionCreateOrConnectWithoutNegocioInput = {
@@ -705,7 +705,7 @@ export type TarjetaFidelizacionCreateWithoutClienteInput = {
   completadaEn?: Date | string | null
   negocio: Prisma.NegocioCreateNestedOneWithoutTarjetasFidelizacionInput
   insigniasOtorgadas?: Prisma.InsigniaCreateNestedManyWithoutTarjetaInput
-  recompensa?: Prisma.RecompensaCreateNestedOneWithoutTarjetaInput
+  recompensas?: Prisma.RecompensaCreateNestedManyWithoutTarjetaInput
 }
 
 export type TarjetaFidelizacionUncheckedCreateWithoutClienteInput = {
@@ -717,7 +717,7 @@ export type TarjetaFidelizacionUncheckedCreateWithoutClienteInput = {
   actualizadaEn?: Date | string
   completadaEn?: Date | string | null
   insigniasOtorgadas?: Prisma.InsigniaUncheckedCreateNestedManyWithoutTarjetaInput
-  recompensa?: Prisma.RecompensaUncheckedCreateNestedOneWithoutTarjetaInput
+  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutTarjetaInput
 }
 
 export type TarjetaFidelizacionCreateOrConnectWithoutClienteInput = {
@@ -755,7 +755,7 @@ export type TarjetaFidelizacionCreateWithoutInsigniasOtorgadasInput = {
   completadaEn?: Date | string | null
   negocio: Prisma.NegocioCreateNestedOneWithoutTarjetasFidelizacionInput
   cliente: Prisma.ClienteCreateNestedOneWithoutTarjetasFidelizacionInput
-  recompensa?: Prisma.RecompensaCreateNestedOneWithoutTarjetaInput
+  recompensas?: Prisma.RecompensaCreateNestedManyWithoutTarjetaInput
 }
 
 export type TarjetaFidelizacionUncheckedCreateWithoutInsigniasOtorgadasInput = {
@@ -768,7 +768,7 @@ export type TarjetaFidelizacionUncheckedCreateWithoutInsigniasOtorgadasInput = {
   creadaEn?: Date | string
   actualizadaEn?: Date | string
   completadaEn?: Date | string | null
-  recompensa?: Prisma.RecompensaUncheckedCreateNestedOneWithoutTarjetaInput
+  recompensas?: Prisma.RecompensaUncheckedCreateNestedManyWithoutTarjetaInput
 }
 
 export type TarjetaFidelizacionCreateOrConnectWithoutInsigniasOtorgadasInput = {
@@ -796,7 +796,7 @@ export type TarjetaFidelizacionUpdateWithoutInsigniasOtorgadasInput = {
   completadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutTarjetasFidelizacionNestedInput
   cliente?: Prisma.ClienteUpdateOneRequiredWithoutTarjetasFidelizacionNestedInput
-  recompensa?: Prisma.RecompensaUpdateOneWithoutTarjetaNestedInput
+  recompensas?: Prisma.RecompensaUpdateManyWithoutTarjetaNestedInput
 }
 
 export type TarjetaFidelizacionUncheckedUpdateWithoutInsigniasOtorgadasInput = {
@@ -809,10 +809,10 @@ export type TarjetaFidelizacionUncheckedUpdateWithoutInsigniasOtorgadasInput = {
   creadaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actualizadaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  recompensa?: Prisma.RecompensaUncheckedUpdateOneWithoutTarjetaNestedInput
+  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutTarjetaNestedInput
 }
 
-export type TarjetaFidelizacionCreateWithoutRecompensaInput = {
+export type TarjetaFidelizacionCreateWithoutRecompensasInput = {
   ciclo?: number
   insignias?: number
   estado?: $Enums.EstadoTarjetaFidelizacion
@@ -824,7 +824,7 @@ export type TarjetaFidelizacionCreateWithoutRecompensaInput = {
   insigniasOtorgadas?: Prisma.InsigniaCreateNestedManyWithoutTarjetaInput
 }
 
-export type TarjetaFidelizacionUncheckedCreateWithoutRecompensaInput = {
+export type TarjetaFidelizacionUncheckedCreateWithoutRecompensasInput = {
   id?: number
   negocioId: number
   clienteId: number
@@ -837,23 +837,23 @@ export type TarjetaFidelizacionUncheckedCreateWithoutRecompensaInput = {
   insigniasOtorgadas?: Prisma.InsigniaUncheckedCreateNestedManyWithoutTarjetaInput
 }
 
-export type TarjetaFidelizacionCreateOrConnectWithoutRecompensaInput = {
+export type TarjetaFidelizacionCreateOrConnectWithoutRecompensasInput = {
   where: Prisma.TarjetaFidelizacionWhereUniqueInput
-  create: Prisma.XOR<Prisma.TarjetaFidelizacionCreateWithoutRecompensaInput, Prisma.TarjetaFidelizacionUncheckedCreateWithoutRecompensaInput>
+  create: Prisma.XOR<Prisma.TarjetaFidelizacionCreateWithoutRecompensasInput, Prisma.TarjetaFidelizacionUncheckedCreateWithoutRecompensasInput>
 }
 
-export type TarjetaFidelizacionUpsertWithoutRecompensaInput = {
-  update: Prisma.XOR<Prisma.TarjetaFidelizacionUpdateWithoutRecompensaInput, Prisma.TarjetaFidelizacionUncheckedUpdateWithoutRecompensaInput>
-  create: Prisma.XOR<Prisma.TarjetaFidelizacionCreateWithoutRecompensaInput, Prisma.TarjetaFidelizacionUncheckedCreateWithoutRecompensaInput>
+export type TarjetaFidelizacionUpsertWithoutRecompensasInput = {
+  update: Prisma.XOR<Prisma.TarjetaFidelizacionUpdateWithoutRecompensasInput, Prisma.TarjetaFidelizacionUncheckedUpdateWithoutRecompensasInput>
+  create: Prisma.XOR<Prisma.TarjetaFidelizacionCreateWithoutRecompensasInput, Prisma.TarjetaFidelizacionUncheckedCreateWithoutRecompensasInput>
   where?: Prisma.TarjetaFidelizacionWhereInput
 }
 
-export type TarjetaFidelizacionUpdateToOneWithWhereWithoutRecompensaInput = {
+export type TarjetaFidelizacionUpdateToOneWithWhereWithoutRecompensasInput = {
   where?: Prisma.TarjetaFidelizacionWhereInput
-  data: Prisma.XOR<Prisma.TarjetaFidelizacionUpdateWithoutRecompensaInput, Prisma.TarjetaFidelizacionUncheckedUpdateWithoutRecompensaInput>
+  data: Prisma.XOR<Prisma.TarjetaFidelizacionUpdateWithoutRecompensasInput, Prisma.TarjetaFidelizacionUncheckedUpdateWithoutRecompensasInput>
 }
 
-export type TarjetaFidelizacionUpdateWithoutRecompensaInput = {
+export type TarjetaFidelizacionUpdateWithoutRecompensasInput = {
   ciclo?: Prisma.IntFieldUpdateOperationsInput | number
   insignias?: Prisma.IntFieldUpdateOperationsInput | number
   estado?: Prisma.EnumEstadoTarjetaFidelizacionFieldUpdateOperationsInput | $Enums.EstadoTarjetaFidelizacion
@@ -865,7 +865,7 @@ export type TarjetaFidelizacionUpdateWithoutRecompensaInput = {
   insigniasOtorgadas?: Prisma.InsigniaUpdateManyWithoutTarjetaNestedInput
 }
 
-export type TarjetaFidelizacionUncheckedUpdateWithoutRecompensaInput = {
+export type TarjetaFidelizacionUncheckedUpdateWithoutRecompensasInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   negocioId?: Prisma.IntFieldUpdateOperationsInput | number
   clienteId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -898,7 +898,7 @@ export type TarjetaFidelizacionUpdateWithoutNegocioInput = {
   completadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cliente?: Prisma.ClienteUpdateOneRequiredWithoutTarjetasFidelizacionNestedInput
   insigniasOtorgadas?: Prisma.InsigniaUpdateManyWithoutTarjetaNestedInput
-  recompensa?: Prisma.RecompensaUpdateOneWithoutTarjetaNestedInput
+  recompensas?: Prisma.RecompensaUpdateManyWithoutTarjetaNestedInput
 }
 
 export type TarjetaFidelizacionUncheckedUpdateWithoutNegocioInput = {
@@ -911,7 +911,7 @@ export type TarjetaFidelizacionUncheckedUpdateWithoutNegocioInput = {
   actualizadaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insigniasOtorgadas?: Prisma.InsigniaUncheckedUpdateManyWithoutTarjetaNestedInput
-  recompensa?: Prisma.RecompensaUncheckedUpdateOneWithoutTarjetaNestedInput
+  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutTarjetaNestedInput
 }
 
 export type TarjetaFidelizacionUncheckedUpdateManyWithoutNegocioInput = {
@@ -944,7 +944,7 @@ export type TarjetaFidelizacionUpdateWithoutClienteInput = {
   completadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutTarjetasFidelizacionNestedInput
   insigniasOtorgadas?: Prisma.InsigniaUpdateManyWithoutTarjetaNestedInput
-  recompensa?: Prisma.RecompensaUpdateOneWithoutTarjetaNestedInput
+  recompensas?: Prisma.RecompensaUpdateManyWithoutTarjetaNestedInput
 }
 
 export type TarjetaFidelizacionUncheckedUpdateWithoutClienteInput = {
@@ -956,7 +956,7 @@ export type TarjetaFidelizacionUncheckedUpdateWithoutClienteInput = {
   actualizadaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insigniasOtorgadas?: Prisma.InsigniaUncheckedUpdateManyWithoutTarjetaNestedInput
-  recompensa?: Prisma.RecompensaUncheckedUpdateOneWithoutTarjetaNestedInput
+  recompensas?: Prisma.RecompensaUncheckedUpdateManyWithoutTarjetaNestedInput
 }
 
 export type TarjetaFidelizacionUncheckedUpdateManyWithoutClienteInput = {
@@ -976,10 +976,12 @@ export type TarjetaFidelizacionUncheckedUpdateManyWithoutClienteInput = {
 
 export type TarjetaFidelizacionCountOutputType = {
   insigniasOtorgadas: number
+  recompensas: number
 }
 
 export type TarjetaFidelizacionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   insigniasOtorgadas?: boolean | TarjetaFidelizacionCountOutputTypeCountInsigniasOtorgadasArgs
+  recompensas?: boolean | TarjetaFidelizacionCountOutputTypeCountRecompensasArgs
 }
 
 /**
@@ -999,6 +1001,13 @@ export type TarjetaFidelizacionCountOutputTypeCountInsigniasOtorgadasArgs<ExtArg
   where?: Prisma.InsigniaWhereInput
 }
 
+/**
+ * TarjetaFidelizacionCountOutputType without action
+ */
+export type TarjetaFidelizacionCountOutputTypeCountRecompensasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RecompensaWhereInput
+}
+
 
 export type TarjetaFidelizacionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1013,7 +1022,7 @@ export type TarjetaFidelizacionSelect<ExtArgs extends runtime.Types.Extensions.I
   negocio?: boolean | Prisma.NegocioDefaultArgs<ExtArgs>
   cliente?: boolean | Prisma.ClienteDefaultArgs<ExtArgs>
   insigniasOtorgadas?: boolean | Prisma.TarjetaFidelizacion$insigniasOtorgadasArgs<ExtArgs>
-  recompensa?: boolean | Prisma.TarjetaFidelizacion$recompensaArgs<ExtArgs>
+  recompensas?: boolean | Prisma.TarjetaFidelizacion$recompensasArgs<ExtArgs>
   _count?: boolean | Prisma.TarjetaFidelizacionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tarjetaFidelizacion"]>
 
@@ -1036,7 +1045,7 @@ export type TarjetaFidelizacionInclude<ExtArgs extends runtime.Types.Extensions.
   negocio?: boolean | Prisma.NegocioDefaultArgs<ExtArgs>
   cliente?: boolean | Prisma.ClienteDefaultArgs<ExtArgs>
   insigniasOtorgadas?: boolean | Prisma.TarjetaFidelizacion$insigniasOtorgadasArgs<ExtArgs>
-  recompensa?: boolean | Prisma.TarjetaFidelizacion$recompensaArgs<ExtArgs>
+  recompensas?: boolean | Prisma.TarjetaFidelizacion$recompensasArgs<ExtArgs>
   _count?: boolean | Prisma.TarjetaFidelizacionCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1046,7 +1055,7 @@ export type $TarjetaFidelizacionPayload<ExtArgs extends runtime.Types.Extensions
     negocio: Prisma.$NegocioPayload<ExtArgs>
     cliente: Prisma.$ClientePayload<ExtArgs>
     insigniasOtorgadas: Prisma.$InsigniaPayload<ExtArgs>[]
-    recompensa: Prisma.$RecompensaPayload<ExtArgs> | null
+    recompensas: Prisma.$RecompensaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1401,7 +1410,7 @@ export interface Prisma__TarjetaFidelizacionClient<T, Null = never, ExtArgs exte
   negocio<T extends Prisma.NegocioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NegocioDefaultArgs<ExtArgs>>): Prisma.Prisma__NegocioClient<runtime.Types.Result.GetResult<Prisma.$NegocioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   cliente<T extends Prisma.ClienteDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClienteDefaultArgs<ExtArgs>>): Prisma.Prisma__ClienteClient<runtime.Types.Result.GetResult<Prisma.$ClientePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   insigniasOtorgadas<T extends Prisma.TarjetaFidelizacion$insigniasOtorgadasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TarjetaFidelizacion$insigniasOtorgadasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InsigniaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  recompensa<T extends Prisma.TarjetaFidelizacion$recompensaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TarjetaFidelizacion$recompensaArgs<ExtArgs>>): Prisma.Prisma__RecompensaClient<runtime.Types.Result.GetResult<Prisma.$RecompensaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  recompensas<T extends Prisma.TarjetaFidelizacion$recompensasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TarjetaFidelizacion$recompensasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecompensaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1812,9 +1821,9 @@ export type TarjetaFidelizacion$insigniasOtorgadasArgs<ExtArgs extends runtime.T
 }
 
 /**
- * TarjetaFidelizacion.recompensa
+ * TarjetaFidelizacion.recompensas
  */
-export type TarjetaFidelizacion$recompensaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type TarjetaFidelizacion$recompensasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Recompensa
    */
@@ -1828,6 +1837,11 @@ export type TarjetaFidelizacion$recompensaArgs<ExtArgs extends runtime.Types.Ext
    */
   include?: Prisma.RecompensaInclude<ExtArgs> | null
   where?: Prisma.RecompensaWhereInput
+  orderBy?: Prisma.RecompensaOrderByWithRelationInput | Prisma.RecompensaOrderByWithRelationInput[]
+  cursor?: Prisma.RecompensaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RecompensaScalarFieldEnum | Prisma.RecompensaScalarFieldEnum[]
 }
 
 /**

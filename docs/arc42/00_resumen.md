@@ -2,7 +2,7 @@
 
 **Sistema:** Barbería VIP SaaS — Plataforma Multitenant de Gestión y Agendamiento  
 **Versión:** 2.0.0  
-**Fecha:** Noviembre 2026  
+**Fecha:** Diciembre 2026  
 **Estándar de Documentación:** Arc42 (Revisión 7.0 ES) & IEEE 1063  
 
 ---
@@ -15,7 +15,7 @@ Barbería VIP SaaS es una solución integral multi-negocio (*multitenant*) orien
    * Arquitectura modular con resolución dinámica de contexto de negocio vía encabezado `X-Negocio-Slug` o subdominio.
    * Aislamiento lógico de datos mediante discriminador indexado por columna (`negocioId`).
    * Motor de reservas atómico con control de concurrencia y prevención de *double-booking*.
-   * Fidelización por insignias acreditadas al completar reservas y reportes financieros con comisión congelada por reserva (`porcentajeComisionReserva`) y registro de pago de comisiones.
+   * Fidelización por insignias e hitos posicionales acreditadas al completar reservas (con canje transaccional y vinculación de reservas de invitado), calificaciones de servicio con token de un solo uso (WhatsApp + correo) y reportes financieros con comisión congelada por reserva (`porcentajeComisionReserva`) y registro de pago de comisiones.
    * Pool de sesiones de WhatsApp independiente por sede mediante WebSockets (`@whiskeysockets/baileys`).
    * Aislamiento de almacenamiento físico para archivos multimedia por sede (`uploads/negocios/{negocioId}/`).
 

@@ -44,7 +44,12 @@ export interface ReservaCalificable {
   status: ReservationStatus;
   date: Date;
   startTime: string;
-  cliente: { nombre: string; apellido: string | null; email: string | null };
+  cliente: {
+    nombre: string;
+    apellido: string | null;
+    email: string | null;
+    telefono?: string | null;
+  };
   servicio: { nombre: string };
   barbero: { usuario: { nombre: string; apellido: string | null } };
   negocio: { nombre: string; slug: string };
@@ -112,7 +117,9 @@ const SELECCION_RESERVA_CALIFICABLE = {
   status: true,
   date: true,
   startTime: true,
-  cliente: { select: { nombre: true, apellido: true, email: true } },
+  cliente: {
+    select: { nombre: true, apellido: true, email: true, telefono: true },
+  },
   servicio: { select: { nombre: true } },
   barbero: {
     select: { usuario: { select: { nombre: true, apellido: true } } },
