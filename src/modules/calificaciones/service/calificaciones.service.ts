@@ -203,7 +203,7 @@ export class CalificacionesService {
       registro.reservaId,
     );
 
-    if (!reserva || reserva.status !== ReservationStatus.COMPLETED) {
+    if (reserva?.status !== ReservationStatus.COMPLETED) {
       throw new BadRequestException(MENSAJE_RESERVA_NO_COMPLETADA);
     }
 

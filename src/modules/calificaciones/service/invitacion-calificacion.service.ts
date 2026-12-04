@@ -13,11 +13,19 @@ export const URL_CALIFICACION_POR_DEFECTO = 'http://localhost:5173/calificar';
 /** Escapa texto para incluirlo en el HTML del correo. */
 export function escaparHtml(valor: string): string {
   return valor
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function quitarBarrasFinales(url: string): string {
+  let fin = url.length;
+  while (fin > 0 && url.codePointAt(fin - 1) === 47) {
+    fin -= 1;
+  }
+  return url.slice(0, fin);
 }
 
 /**
@@ -183,10 +191,10 @@ export class InvitacionCalificacionService {
 
   /** URL que consume el frontend. No contiene datos personales. */
   construirEnlace(token: string, negocioSlug: string): string {
-    const base = (
+    const base = quitarBarrasFinales(
       process.env.CALIFICACIONES_URL_BASE?.trim() ||
-      `${process.env.FRONTEND_URL?.trim() || 'http://localhost:5173'}/calificar`
-    ).replace(/\/+$/, '');
+        `${process.env.FRONTEND_URL?.trim() || 'http://localhost:5173'}/calificar`,
+    );
 
     return `${base}?token=${encodeURIComponent(token)}&negocio=${encodeURIComponent(negocioSlug)}`;
   }
