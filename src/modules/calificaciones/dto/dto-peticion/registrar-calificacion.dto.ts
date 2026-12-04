@@ -39,13 +39,11 @@ export class RegistrarCalificacionDto {
     description: 'Comentario opcional sobre el servicio recibido',
   })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string'
-      ? value.trim() === ''
-        ? undefined
-        : value.trim()
-      : value,
-  )
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const limpio = value.trim();
+    return limpio === '' ? undefined : limpio;
+  })
   @IsString({ message: 'El comentario debe ser un texto' })
   @MaxLength(LONGITUD_MAXIMA_COMENTARIO, {
     message: 'El comentario no puede superar los 500 caracteres',
