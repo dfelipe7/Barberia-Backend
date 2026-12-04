@@ -152,7 +152,7 @@ export class FidelizacionService {
 
     const descripcionMeta =
       hitosNormalizados.find((h) => h.posicion === dto.meta)?.descripcion ??
-      hitosNormalizados[hitosNormalizados.length - 1]?.descripcion ??
+      hitosNormalizados.at(-1)?.descripcion ??
       RECOMPENSA_FIDELIZACION_POR_DEFECTO;
 
     await Promise.all([
@@ -182,7 +182,7 @@ export class FidelizacionService {
   ): Promise<ClienteRecompensasResponseDto> {
     const limpio = termino.trim();
     if (limpio.includes('@')) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpio)) {
+      if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(limpio)) {
         throw new BadRequestException('Ingresa un correo electrónico válido');
       }
     } else {

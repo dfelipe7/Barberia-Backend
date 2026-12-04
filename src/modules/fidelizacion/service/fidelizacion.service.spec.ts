@@ -1,3 +1,4 @@
+import * as crypto from 'node:crypto';
 import {
   BadRequestException,
   ForbiddenException,
@@ -7,6 +8,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   EstadoRecompensa,
   EstadoTarjetaFidelizacion,
+  ReservationStatus,
 } from '../../../../generated/prisma/enums';
 import {
   CLAVES_CONFIGURACION,
@@ -29,6 +31,8 @@ describe('FidelizacionService', () => {
     buscarClientePorTermino: jest.fn(),
     canjearRecompensa: jest.fn(),
     acreditar: jest.fn(),
+    obtenerReservaParaVincular: jest.fn(),
+    vincularReservaACliente: jest.fn(),
   };
 
   const configuracionService = {
@@ -309,6 +313,96 @@ describe('FidelizacionService', () => {
 
       expect(res.estado).toBe(EstadoRecompensa.CANJEADA);
       expect(repository.canjearRecompensa).toHaveBeenCalledWith(12);
+    });
+  });
+
+  describe('vincularReservaInvitado', () => {
+    const tokenPlano = 'tok-invitado-123';
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(tokenPlano)
+      .digest('hex');
+
+    it('lanza NotFoundException si la reserva no existe o el token no coincide', async () => {
+      repository.obtenerReservaParaVincular.mockResolvedValue(null);
+
+      await expect(
+        service.vincularReservaInvitado(7, 99, tokenPlano),
+      ).rejects.toBeInstanceOf(NotFoundException);
+
+      repository.obtenerReservaParaVincular.mockResolvedValue({
+        id: 99,
+        clienteId: 5,
+        status: ReservationStatus.COMPLETED,
+        gestionTokenHash: tokenHash,
+      });
+
+      await expect(
+        service.vincularReservaInvitado(7, 99, 'otro-token'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('vincula al cliente autenticado y acredita si la reserva está COMPLETED', async () => {
+      repository.obtenerReservaParaVincular.mockResolvedValue({
+        id: 99,
+        clienteId: 5,
+        status: ReservationStatus.COMPLETED,
+        gestionTokenHash: tokenHash,
+      });
+      repository.vincularReservaACliente.mockResolvedValue(undefined);
+      repository.acreditar.mockResolvedValue({
+        acreditada: true,
+        recompensasDesbloqueadas: [],
+      });
+
+      const progreso = await service.vincularReservaInvitado(
+        7,
+        99,
+        ` ${tokenPlano} `,
+      );
+
+      expect(repository.vincularReservaACliente).toHaveBeenCalledWith(99, 7);
+      expect(repository.acreditar).toHaveBeenCalled();
+      expect(progreso.tarjetaActual.insignias).toBe(3);
+    });
+
+    it('no re-vincula ni acredita si ya pertenece al cliente y no está COMPLETED', async () => {
+      repository.obtenerReservaParaVincular.mockResolvedValue({
+        id: 99,
+        clienteId: 7,
+        status: ReservationStatus.CONFIRMED,
+        gestionTokenHash: tokenHash,
+      });
+
+      await service.vincularReservaInvitado(7, 99, tokenPlano);
+
+      expect(repository.vincularReservaACliente).not.toHaveBeenCalled();
+      expect(repository.acreditar).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('guardarConfiguracion validaciones extra', () => {
+    it('rechaza hitos con descripción vacía', async () => {
+      await expect(
+        service.guardarConfiguracion({
+          meta: 5,
+          hitos: [{ posicion: 3, descripcion: '   ' }],
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('usa la descripción por defecto si el JSON de hitos está corrupto', async () => {
+      configuracionService.obtenerNumero.mockResolvedValue(10);
+      configuracionService.obtenerTexto
+        .mockResolvedValueOnce('{json-invalido')
+        .mockResolvedValueOnce('Corte gratis');
+
+      const cfg = await service.obtenerConfiguracion();
+
+      expect(cfg).toEqual({
+        meta: 10,
+        hitos: [{ posicion: 10, descripcion: 'Corte gratis' }],
+      });
     });
   });
 });

@@ -2845,7 +2845,9 @@ export class ReservasService {
   ): CitaAgendaBarberoDto {
     const recompensasDisponibles = (
       reserva.cliente as {
-        recompensas?: CitaAgendaBarberoDto['cliente']['recompensasDisponibles'];
+        recompensas?: NonNullable<
+          CitaAgendaBarberoDto['cliente']['recompensasDisponibles']
+        >;
       }
     ).recompensas;
     return {

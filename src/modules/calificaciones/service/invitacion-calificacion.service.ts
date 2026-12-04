@@ -75,6 +75,39 @@ export class InvitacionCalificacionService {
     }
   }
 
+  private resolverCanalesEnvio(
+    reserva: ReservaCalificable,
+    reservaId: number,
+    permitirSoloTelefono: boolean,
+  ): {
+    destinatario: string | null;
+    puedeEnviarCorreo: boolean;
+  } | null {
+    const destinatario = reserva.cliente.email?.trim() || null;
+    const tieneTelefono = Boolean(reserva.cliente.telefono?.trim());
+
+    if (!destinatario && !(permitirSoloTelefono && tieneTelefono)) {
+      this.logger.warn(
+        `CALIFICACIONES: la reserva ${reservaId} no tiene correo de cliente; no se envía invitación`,
+      );
+      return null;
+    }
+
+    const puedeEnviarCorreo = Boolean(destinatario && this.mailerService);
+    const puedeEnviarWhatsapp = permitirSoloTelefono && tieneTelefono;
+
+    if (!puedeEnviarCorreo && !puedeEnviarWhatsapp) {
+      if (!this.mailerService) {
+        this.logger.warn(
+          'CALIFICACIONES: MailerService no disponible; se omite la invitación',
+        );
+      }
+      return null;
+    }
+
+    return { destinatario, puedeEnviarCorreo };
+  }
+
   private async procesar(
     reservaId: number,
     permitirSoloTelefono: boolean,
@@ -102,25 +135,12 @@ export class InvitacionCalificacionService {
       return null;
     }
 
-    const destinatario = reserva.cliente.email?.trim() || null;
-    const tieneTelefono = Boolean(reserva.cliente.telefono?.trim());
-
-    if (!destinatario && !(permitirSoloTelefono && tieneTelefono)) {
-      this.logger.warn(
-        `CALIFICACIONES: la reserva ${reservaId} no tiene correo de cliente; no se envía invitación`,
-      );
-      return null;
-    }
-
-    const puedeEnviarCorreo = Boolean(destinatario && this.mailerService);
-    const puedeEnviarWhatsapp = permitirSoloTelefono && tieneTelefono;
-
-    if (!puedeEnviarCorreo && !puedeEnviarWhatsapp) {
-      if (!this.mailerService) {
-        this.logger.warn(
-          'CALIFICACIONES: MailerService no disponible; se omite la invitación',
-        );
-      }
+    const canales = this.resolverCanalesEnvio(
+      reserva,
+      reservaId,
+      permitirSoloTelefono,
+    );
+    if (!canales) {
       return null;
     }
 
@@ -148,8 +168,8 @@ export class InvitacionCalificacionService {
           expiraEn,
         });
 
-    if (puedeEnviarCorreo && destinatario) {
-      await this.enviarCorreo(destinatario, reserva, token);
+    if (canales.puedeEnviarCorreo && canales.destinatario) {
+      await this.enviarCorreo(canales.destinatario, reserva, token);
     }
 
     // Solo se marca cuando el envío terminó bien (correo enviado o listo para WhatsApp).
