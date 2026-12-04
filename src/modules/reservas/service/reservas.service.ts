@@ -1432,6 +1432,10 @@ export class ReservasService {
   private validarHoraDeInicioParaCompletar(
     reserva: ReservaCompletarRegistro,
   ): void {
+    if (process.env.PERMITIR_COMPLETAR_ANTICIPADO === 'true') {
+      return;
+    }
+
     const ahora = new Date();
     const claveAhora = `${this.fechaBogotaService.obtenerFechaBogota(ahora)}T${this.fechaBogotaService.obtenerHoraBogota(ahora)}`;
     const claveInicio = `${this.aFechaCalendario(reserva.date)}T${reserva.startTime}`;

@@ -2788,6 +2788,16 @@
             }
           },
           {
+            "name": "incluirEnCurso",
+            "required": false,
+            "in": "query",
+            "description": "Si es true (uso administrativo), incluye también la franja actualmente en curso mientras no haya finalizado.",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
             "name": "X-Negocio-Slug",
             "in": "header",
             "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
@@ -2847,6 +2857,16 @@
             "schema": {
               "example": "2026-10-20",
               "type": "string"
+            }
+          },
+          {
+            "name": "incluirEnCurso",
+            "required": false,
+            "in": "query",
+            "description": "Si es true (uso administrativo), incluye también la franja actualmente en curso mientras no haya finalizado.",
+            "schema": {
+              "example": false,
+              "type": "boolean"
             }
           }
         ],
@@ -5286,6 +5306,29 @@
         ]
       }
     },
+    "/configuracion/politicas/publicas": {
+      "get": {
+        "description": "Devuelve la antelación mínima en minutos requerida para que un cliente pueda cancelar su reserva en línea.",
+        "operationId": "ConfiguracionPoliticasController_obtenerPoliticasPublicas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Políticas públicas de reserva de la barbería",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoliticasPublicasReservaResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obtiene las políticas públicas de reserva de la barbería",
+        "tags": [
+          "configuracion"
+        ]
+      }
+    },
     "/configuracion/politicas": {
       "get": {
         "description": "Devuelve las políticas efectivas de la barbería activa: antelación mínima para cancelar, tolerancia para No-Show y límite máximo de citas diarias por cliente.",
@@ -5444,6 +5487,1016 @@
         "summary": "Activar o desactivar una barbería en la plataforma",
         "tags": [
           "Plataforma - Directorio de Negocios"
+        ]
+      }
+    },
+    "/fidelizacion/tarjetas/{clienteId}": {
+      "get": {
+        "description": "Devuelve la meta de insignias, el progreso del ciclo actual (\"n de 10\"), los ciclos completados y las recompensas emitidas. Solo permite consultar la tarjeta del cliente autenticado.",
+        "operationId": "FidelizacionController_obtenerTarjeta",
+        "parameters": [
+          {
+            "name": "clienteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 7,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarjetaFidelizacionResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El cliente intenta consultar la tarjeta de otra persona"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar el progreso de mi tarjeta de fidelización",
+        "tags": [
+          "Fidelización"
+        ]
+      }
+    },
+    "/fidelizacion/configuracion": {
+      "get": {
+        "operationId": "FidelizacionController_obtenerConfiguracion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracionFidelizacionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar la configuración de sellos y premios de la tarjeta",
+        "tags": [
+          "Fidelización"
+        ]
+      },
+      "put": {
+        "operationId": "FidelizacionController_guardarConfiguracion",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigurarFidelizacionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracionFidelizacionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Configurar meta de sellos y premios por posición de la tarjeta",
+        "tags": [
+          "Fidelización"
+        ]
+      }
+    },
+    "/fidelizacion/recompensas": {
+      "get": {
+        "operationId": "FidelizacionController_buscarRecompensas",
+        "parameters": [
+          {
+            "name": "termino",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "cliente@correo.com",
+              "type": "string"
+            }
+          },
+          {
+            "name": "telefono",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "3001234567",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClienteRecompensasResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente no encontrado en esta barbería"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Buscar recompensas y progreso de fidelización por teléfono o correo",
+        "tags": [
+          "Fidelización"
+        ]
+      }
+    },
+    "/fidelizacion/reservas-invitado/vincular": {
+      "post": {
+        "operationId": "FidelizacionController_vincularReservaInvitado",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VincularReservaInvitadoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarjetaFidelizacionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Vincular una reserva de invitado a la cuenta del cliente autenticado",
+        "tags": [
+          "Fidelización"
+        ]
+      }
+    },
+    "/fidelizacion/recompensas/{recompensaId}/canjear": {
+      "patch": {
+        "operationId": "FidelizacionController_canjearRecompensa",
+        "parameters": [
+          {
+            "name": "recompensaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 12,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecompensaTarjetaDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Marcar una recompensa disponible como canjeada",
+        "tags": [
+          "Fidelización"
+        ]
+      }
+    },
+    "/reportes/ingresos": {
+      "get": {
+        "description": "Suma el precio reservado de las reservas COMPLETADAS de la barbería activa. Sin filtros devuelve el total histórico; desde/hasta filtran por la fecha de la cita y barberoId desglosa el resultado.",
+        "operationId": "ReportesController_obtenerIngresos",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "description": "Fecha inicial de la cita (YYYY-MM-DD, inclusive)",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "description": "Fecha final de la cita (YYYY-MM-DD, inclusive)",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "barberoId",
+            "required": false,
+            "in": "query",
+            "description": "Identificador del barbero. Solo administradores pueden filtrar por otro barbero.",
+            "schema": {
+              "example": 3,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngresosResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar ingresos totales, por rango y por barbero",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/reportes/servicios": {
+      "get": {
+        "description": "Administradores ven todos los servicios de la barbería; un barbero solo puede ver los suyos, resueltos desde el token (nunca desde el parámetro barberoId).",
+        "operationId": "ReportesController_obtenerServicios",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "description": "Fecha inicial de la cita (YYYY-MM-DD, inclusive)",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "description": "Fecha final de la cita (YYYY-MM-DD, inclusive)",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "barberoId",
+            "required": false,
+            "in": "query",
+            "description": "Identificador del barbero. Solo administradores pueden filtrar por otro barbero.",
+            "schema": {
+              "example": 3,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limite",
+            "required": false,
+            "in": "query",
+            "description": "Máximo de filas devueltas (1–200, por defecto 50)",
+            "schema": {
+              "default": 50,
+              "example": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiciosResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente o barbero ajeno"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar servicios realizados (reservas completadas)",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/reportes/comisiones": {
+      "get": {
+        "description": "Calcula la comisión de cada reserva con el porcentaje congelado al completar (o el vigente en reservas históricas), la caja neta (ingresos menos comisiones) y el detalle de comisiones aún no pagadas.",
+        "operationId": "ReportesController_obtenerComisiones",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "description": "Fecha inicial de la cita (YYYY-MM-DD, inclusive)",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "description": "Fecha final de la cita (YYYY-MM-DD, inclusive)",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "barberoId",
+            "required": false,
+            "in": "query",
+            "description": "Identificador del barbero. Solo administradores pueden filtrar por otro barbero.",
+            "schema": {
+              "example": 3,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComisionesResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar liquidación, caja neta y comisiones pendientes",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/reportes/comisiones/pagar": {
+      "post": {
+        "description": "Marca como pagada la comisión de una reserva COMPLETADA. El índice único (negocioId, reservaId) impide cobrarla dos veces.",
+        "operationId": "ReportesController_pagarComision",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagarComisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagoComisionResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente"
+          },
+          "404": {
+            "description": "La reserva no existe en este negocio"
+          },
+          "409": {
+            "description": "La reserva no está completada o la comisión ya fue pagada"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar el pago de la comisión de una reserva",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/calificaciones/invitacion": {
+      "get": {
+        "description": "Comprueba que el token existe, no venció, no se usó y que la reserva está COMPLETED. Devuelve solo los datos mínimos de la reserva.",
+        "operationId": "InvitacionCalificacionController_validar",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "required": false,
+            "in": "query",
+            "description": "Token de la invitación (alternativa a X-Rating-Token)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidacionInvitacionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Token inválido, vencido o reserva no calificable"
+          },
+          "409": {
+            "description": "El enlace ya se usó o la reserva ya fue calificada"
+          }
+        },
+        "summary": "Validar un enlace de calificación",
+        "tags": [
+          "Calificaciones"
+        ]
+      },
+      "post": {
+        "description": "Registra una valoración de 1 a 5 estrellas (comentario opcional) y consume el token en la misma transacción. Una reserva solo puede calificarse una vez.",
+        "operationId": "InvitacionCalificacionController_registrar",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "required": false,
+            "in": "query",
+            "description": "Token de la invitación (alternativa a X-Rating-Token)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Rating-Token",
+            "in": "header",
+            "description": "Token de la invitación (alternativa al query token)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarCalificacionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalificacionRegistradaResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Token inválido o datos de la valoración incorrectos"
+          },
+          "409": {
+            "description": "El enlace ya se usó o la reserva ya fue calificada"
+          }
+        },
+        "summary": "Registrar la calificación de una reserva completada",
+        "tags": [
+          "Calificaciones"
+        ]
+      }
+    },
+    "/calificaciones/estadisticas": {
+      "get": {
+        "description": "Promedio, total, distribución de estrellas y participación sobre las reservas COMPLETED del negocio activo.",
+        "operationId": "CalificacionesAdminController_estadisticasGenerales",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "description": "Fecha inicial: registro de la valoración y fecha de la cita completada",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "description": "Fecha final: registro de la valoración y fecha de la cita completada",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadisticasGeneralesResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Estadísticas generales de calificaciones",
+        "tags": [
+          "Calificaciones"
+        ]
+      }
+    },
+    "/calificaciones/estadisticas/barberos": {
+      "get": {
+        "description": "Promedio, total y distribución por barbero. Ordenado por promedio descendente.",
+        "operationId": "CalificacionesAdminController_estadisticasBarberos",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "description": "Fecha inicial: registro de la valoración y fecha de la cita completada",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "description": "Fecha final: registro de la valoración y fecha de la cita completada",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadisticasBarberosResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Estadísticas de calificaciones por profesional",
+        "tags": [
+          "Calificaciones"
+        ]
+      }
+    },
+    "/calificaciones/estadisticas/servicios": {
+      "get": {
+        "description": "Promedio, total y distribución por servicio. Ordenado por promedio descendente.",
+        "operationId": "CalificacionesAdminController_estadisticasServicios",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "description": "Fecha inicial: registro de la valoración y fecha de la cita completada",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "description": "Fecha final: registro de la valoración y fecha de la cita completada",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadisticasServiciosResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Estadísticas de calificaciones por servicio",
+        "tags": [
+          "Calificaciones"
+        ]
+      }
+    },
+    "/calificaciones": {
+      "get": {
+        "description": "Listado paginado con filtros por barbero, servicio, reserva, estrellas y rango de fecha de registro.",
+        "operationId": "CalificacionesAdminController_listar",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "barberoId",
+            "required": false,
+            "in": "query",
+            "description": "Identificador del profesional (barbero)",
+            "schema": {
+              "example": 3,
+              "type": "number"
+            }
+          },
+          {
+            "name": "servicioId",
+            "required": false,
+            "in": "query",
+            "description": "Identificador del servicio prestado",
+            "schema": {
+              "example": 2,
+              "type": "number"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": false,
+            "in": "query",
+            "description": "Identificador de la reserva calificada",
+            "schema": {
+              "example": 42,
+              "type": "number"
+            }
+          },
+          {
+            "name": "estrellas",
+            "required": false,
+            "in": "query",
+            "description": "Filtra por número de estrellas",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "example": 5,
+              "type": "number"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "description": "Fecha inicial de REGISTRO de la valoración (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "description": "Fecha final de REGISTRO de la valoración (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "required": false,
+            "in": "query",
+            "description": "Página solicitada (empieza en 1)",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "porPagina",
+            "required": false,
+            "in": "query",
+            "description": "Resultados por página (1–100)",
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "ordenarPor",
+            "required": false,
+            "in": "query",
+            "description": "Campo de ordenamiento",
+            "schema": {
+              "default": "creadoEn",
+              "type": "string",
+              "enum": [
+                "creadoEn",
+                "estrellas"
+              ]
+            }
+          },
+          {
+            "name": "orden",
+            "required": false,
+            "in": "query",
+            "description": "Sentido del ordenamiento",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListadoCalificacionesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Filtros o paginación inválidos"
+          },
+          "403": {
+            "description": "Rol insuficiente"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar calificaciones",
+        "tags": [
+          "Calificaciones"
+        ]
+      }
+    },
+    "/calificaciones/{id}": {
+      "get": {
+        "operationId": "CalificacionesAdminController_obtenerPorId",
+        "parameters": [
+          {
+            "name": "X-Negocio-Slug",
+            "in": "header",
+            "description": "Slug público de la barbería (alternativa al subdominio). Ejemplo: kyrios-studio. Si el subdominio no está configurado, esta cabecera es OBLIGATORIA en las rutas de negocio.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalificacionAdminResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol insuficiente"
+          },
+          "404": {
+            "description": "La calificación no existe"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar una calificación por identificador",
+        "tags": [
+          "Calificaciones"
         ]
       }
     }
@@ -7631,6 +8684,54 @@
           "apellido"
         ]
       },
+      "RecompensaTarjetaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "ciclo": {
+            "type": "number",
+            "example": 1
+          },
+          "posicion": {
+            "type": "number",
+            "example": 10
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Corte gratis"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "DISPONIBLE",
+              "CANJEADA"
+            ],
+            "example": "DISPONIBLE"
+          },
+          "emitidaEn": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-11-20T20:00:00.000Z"
+          },
+          "canjeadaEn": {
+            "type": "object",
+            "example": null,
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "ciclo",
+          "posicion",
+          "descripcion",
+          "estado",
+          "emitidaEn",
+          "canjeadaEn"
+        ]
+      },
       "ClienteReservaAdminDto": {
         "type": "object",
         "properties": {
@@ -7663,6 +8764,13 @@
             "type": "boolean",
             "example": true,
             "description": "Indica si el cliente posee cuenta registrada o si es un cliente ocasional"
+          },
+          "recompensasDisponibles": {
+            "description": "Recompensas de fidelización disponibles para redimir",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecompensaTarjetaDto"
+            }
           }
         },
         "required": [
@@ -7927,6 +9035,13 @@
               "NO_SHOW"
             ],
             "description": "Estado completado de la reserva"
+          },
+          "recompensasDesbloqueadas": {
+            "description": "Recompensas de fidelización desbloqueadas al completar esta reserva",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecompensaTarjetaDto"
+            }
           }
         },
         "required": [
@@ -7986,6 +9101,13 @@
             "example": "3001234567",
             "nullable": true,
             "description": "Teléfono de contacto del cliente si está disponible"
+          },
+          "recompensasDisponibles": {
+            "description": "Recompensas de fidelización disponibles para redimir",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecompensaTarjetaDto"
+            }
           }
         },
         "required": [
@@ -8701,6 +9823,18 @@
           }
         }
       },
+      "PoliticasPublicasReservaResponseDto": {
+        "type": "object",
+        "properties": {
+          "reservaCancelacionAntelacionMinutos": {
+            "type": "number",
+            "example": 120
+          }
+        },
+        "required": [
+          "reservaCancelacionAntelacionMinutos"
+        ]
+      },
       "PoliticasReservaResponseDto": {
         "type": "object",
         "properties": {
@@ -8854,6 +9988,1072 @@
         },
         "required": [
           "estado"
+        ]
+      },
+      "HitoFidelizacionDto": {
+        "type": "object",
+        "properties": {
+          "posicion": {
+            "type": "number",
+            "example": 3,
+            "description": "Posición del sello (1..meta)"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Bebida gratis"
+          }
+        },
+        "required": [
+          "posicion",
+          "descripcion"
+        ]
+      },
+      "TarjetaActualDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1,
+            "description": "Identificador de la tarjeta"
+          },
+          "ciclo": {
+            "type": "number",
+            "example": 1,
+            "description": "Número de ciclo (1 = primera tarjeta)"
+          },
+          "insignias": {
+            "type": "number",
+            "example": 4,
+            "description": "Insignias acumuladas en el ciclo"
+          },
+          "faltan": {
+            "type": "number",
+            "example": 6,
+            "description": "Insignias que faltan para completarla"
+          }
+        },
+        "required": [
+          "id",
+          "ciclo",
+          "insignias",
+          "faltan"
+        ]
+      },
+      "TarjetaCompletadaDto": {
+        "type": "object",
+        "properties": {
+          "ciclo": {
+            "type": "number",
+            "example": 1
+          },
+          "insignias": {
+            "type": "number",
+            "example": 10
+          },
+          "completadaEn": {
+            "type": "object",
+            "example": "2026-11-20T20:00:00.000Z",
+            "nullable": true,
+            "description": "Instante en que se completó la tarjeta"
+          }
+        },
+        "required": [
+          "ciclo",
+          "insignias",
+          "completadaEn"
+        ]
+      },
+      "TarjetaFidelizacionResponseDto": {
+        "type": "object",
+        "properties": {
+          "clienteId": {
+            "type": "number",
+            "example": 7
+          },
+          "negocioId": {
+            "type": "number",
+            "example": 1
+          },
+          "meta": {
+            "type": "number",
+            "example": 10,
+            "description": "Insignias necesarias por tarjeta"
+          },
+          "hitos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HitoFidelizacionDto"
+            }
+          },
+          "tarjetaActual": {
+            "$ref": "#/components/schemas/TarjetaActualDto"
+          },
+          "tarjetasCompletadas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TarjetaCompletadaDto"
+            }
+          },
+          "recompensas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecompensaTarjetaDto"
+            }
+          }
+        },
+        "required": [
+          "clienteId",
+          "negocioId",
+          "meta",
+          "hitos",
+          "tarjetaActual",
+          "tarjetasCompletadas",
+          "recompensas"
+        ]
+      },
+      "ConfiguracionFidelizacionResponseDto": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "number",
+            "example": 10
+          },
+          "hitos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HitoFidelizacionDto"
+            }
+          }
+        },
+        "required": [
+          "meta",
+          "hitos"
+        ]
+      },
+      "HitoFidelizacionInputDto": {
+        "type": "object",
+        "properties": {
+          "posicion": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 100
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Bebida gratis",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "posicion",
+          "descripcion"
+        ]
+      },
+      "ConfigurarFidelizacionDto": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "number",
+            "example": 10,
+            "minimum": 1,
+            "maximum": 100
+          },
+          "hitos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HitoFidelizacionInputDto"
+            }
+          }
+        },
+        "required": [
+          "meta",
+          "hitos"
+        ]
+      },
+      "ClienteResumenFidelizacionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 7
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Juan"
+          },
+          "apellido": {
+            "type": "object",
+            "example": "Pérez",
+            "nullable": true
+          },
+          "telefono": {
+            "type": "object",
+            "example": "3001234567",
+            "nullable": true
+          },
+          "email": {
+            "type": "object",
+            "example": "cliente@correo.com",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "apellido",
+          "telefono",
+          "email"
+        ]
+      },
+      "ClienteRecompensasResponseDto": {
+        "type": "object",
+        "properties": {
+          "cliente": {
+            "$ref": "#/components/schemas/ClienteResumenFidelizacionDto"
+          },
+          "meta": {
+            "type": "number",
+            "example": 10
+          },
+          "tarjetaActual": {
+            "$ref": "#/components/schemas/TarjetaActualDto"
+          },
+          "tarjetasCompletadas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TarjetaCompletadaDto"
+            }
+          },
+          "recompensas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecompensaTarjetaDto"
+            }
+          }
+        },
+        "required": [
+          "cliente",
+          "meta",
+          "tarjetaActual",
+          "tarjetasCompletadas",
+          "recompensas"
+        ]
+      },
+      "VincularReservaInvitadoDto": {
+        "type": "object",
+        "properties": {
+          "reservaId": {
+            "type": "number",
+            "example": 89,
+            "minimum": 1
+          },
+          "tokenGestion": {
+            "type": "string",
+            "example": "c7c514666028fa220ea22f..."
+          }
+        },
+        "required": [
+          "reservaId",
+          "tokenGestion"
+        ]
+      },
+      "IngresoBarberoDto": {
+        "type": "object",
+        "properties": {
+          "barberoId": {
+            "type": "number",
+            "example": 3
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Carlos Gómez"
+          },
+          "ingresos": {
+            "type": "number",
+            "example": 500000,
+            "description": "Ingresos del barbero (COP)"
+          },
+          "reservas": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "barberoId",
+          "nombre",
+          "ingresos",
+          "reservas"
+        ]
+      },
+      "IngresosResponseDto": {
+        "type": "object",
+        "properties": {
+          "moneda": {
+            "type": "string",
+            "example": "COP"
+          },
+          "desde": {
+            "type": "object",
+            "example": "2026-11-01",
+            "nullable": true
+          },
+          "hasta": {
+            "type": "object",
+            "example": "2026-11-30",
+            "nullable": true
+          },
+          "totalIngresos": {
+            "type": "number",
+            "example": 500000
+          },
+          "totalReservas": {
+            "type": "number",
+            "example": 10
+          },
+          "porBarbero": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngresoBarberoDto"
+            }
+          }
+        },
+        "required": [
+          "moneda",
+          "desde",
+          "hasta",
+          "totalIngresos",
+          "totalReservas",
+          "porBarbero"
+        ]
+      },
+      "ServicioCompletadoDto": {
+        "type": "object",
+        "properties": {
+          "reservaId": {
+            "type": "number",
+            "example": 42
+          },
+          "fecha": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-11-20T00:00:00.000Z"
+          },
+          "horaInicio": {
+            "type": "string",
+            "example": "14:00"
+          },
+          "servicio": {
+            "type": "string",
+            "example": "Corte de cabello"
+          },
+          "barberoId": {
+            "type": "number",
+            "example": 3
+          },
+          "barbero": {
+            "type": "string",
+            "example": "Carlos Gómez"
+          },
+          "precio": {
+            "type": "number",
+            "example": 50000
+          },
+          "estadoComision": {
+            "type": "string",
+            "enum": [
+              "PAGADA",
+              "PENDIENTE"
+            ],
+            "example": "PENDIENTE"
+          }
+        },
+        "required": [
+          "reservaId",
+          "fecha",
+          "horaInicio",
+          "servicio",
+          "barberoId",
+          "barbero",
+          "precio",
+          "estadoComision"
+        ]
+      },
+      "ServiciosResponseDto": {
+        "type": "object",
+        "properties": {
+          "moneda": {
+            "type": "string",
+            "example": "COP"
+          },
+          "limite": {
+            "type": "number",
+            "example": 50
+          },
+          "total": {
+            "type": "number",
+            "example": 12
+          },
+          "servicios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServicioCompletadoDto"
+            }
+          }
+        },
+        "required": [
+          "moneda",
+          "limite",
+          "total",
+          "servicios"
+        ]
+      },
+      "ComisionBarberoDto": {
+        "type": "object",
+        "properties": {
+          "barberoId": {
+            "type": "number",
+            "example": 3
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Carlos Gómez"
+          },
+          "porcentaje": {
+            "type": "number",
+            "example": 40,
+            "description": "Porcentaje aplicado a las reservas"
+          },
+          "ingresos": {
+            "type": "number",
+            "example": 500000
+          },
+          "comision": {
+            "type": "number",
+            "example": 200000
+          },
+          "pagado": {
+            "type": "number",
+            "example": 120000
+          },
+          "pendiente": {
+            "type": "number",
+            "example": 80000
+          },
+          "reservas": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "barberoId",
+          "nombre",
+          "porcentaje",
+          "ingresos",
+          "comision",
+          "pagado",
+          "pendiente",
+          "reservas"
+        ]
+      },
+      "ComisionPendienteDto": {
+        "type": "object",
+        "properties": {
+          "reservaId": {
+            "type": "number",
+            "example": 42
+          },
+          "fecha": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-11-20T00:00:00.000Z"
+          },
+          "barberoId": {
+            "type": "number",
+            "example": 3
+          },
+          "barbero": {
+            "type": "string",
+            "example": "Carlos Gómez"
+          },
+          "monto": {
+            "type": "number",
+            "example": 20000
+          }
+        },
+        "required": [
+          "reservaId",
+          "fecha",
+          "barberoId",
+          "barbero",
+          "monto"
+        ]
+      },
+      "ComisionesResponseDto": {
+        "type": "object",
+        "properties": {
+          "moneda": {
+            "type": "string",
+            "example": "COP"
+          },
+          "desde": {
+            "type": "object",
+            "example": "2026-11-01",
+            "nullable": true
+          },
+          "hasta": {
+            "type": "object",
+            "example": "2026-11-30",
+            "nullable": true
+          },
+          "totalIngresos": {
+            "type": "number",
+            "example": 500000
+          },
+          "totalComisiones": {
+            "type": "number",
+            "example": 200000
+          },
+          "cajaNeta": {
+            "type": "number",
+            "example": 300000,
+            "description": "Ingresos menos comisiones devengadas"
+          },
+          "totalPagado": {
+            "type": "number",
+            "example": 120000
+          },
+          "totalPendiente": {
+            "type": "number",
+            "example": 80000
+          },
+          "porBarbero": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComisionBarberoDto"
+            }
+          },
+          "pendientes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComisionPendienteDto"
+            }
+          }
+        },
+        "required": [
+          "moneda",
+          "desde",
+          "hasta",
+          "totalIngresos",
+          "totalComisiones",
+          "cajaNeta",
+          "totalPagado",
+          "totalPendiente",
+          "porBarbero",
+          "pendientes"
+        ]
+      },
+      "PagarComisionDto": {
+        "type": "object",
+        "properties": {
+          "reservaId": {
+            "type": "number",
+            "example": 42,
+            "description": "Identificador de la reserva completada"
+          }
+        },
+        "required": [
+          "reservaId"
+        ]
+      },
+      "PagoComisionResponseDto": {
+        "type": "object",
+        "properties": {
+          "reservaId": {
+            "type": "number",
+            "example": 42
+          },
+          "barberoId": {
+            "type": "number",
+            "example": 3
+          },
+          "monto": {
+            "type": "number",
+            "example": 20000
+          },
+          "pagadoEn": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-11-29T20:00:00.000Z"
+          }
+        },
+        "required": [
+          "reservaId",
+          "barberoId",
+          "monto",
+          "pagadoEn"
+        ]
+      },
+      "ReservaCalificableResumenDto": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "example": "2026-11-20"
+          },
+          "horaInicio": {
+            "type": "string",
+            "example": "15:30"
+          },
+          "servicio": {
+            "type": "string",
+            "example": "Corte clásico"
+          },
+          "barbero": {
+            "type": "string",
+            "example": "Carlos Pérez"
+          },
+          "negocio": {
+            "type": "string",
+            "example": "Barbería Elite VIP"
+          }
+        },
+        "required": [
+          "fecha",
+          "horaInicio",
+          "servicio",
+          "barbero",
+          "negocio"
+        ]
+      },
+      "ValidacionInvitacionResponseDto": {
+        "type": "object",
+        "properties": {
+          "valido": {
+            "type": "boolean",
+            "example": true
+          },
+          "reserva": {
+            "$ref": "#/components/schemas/ReservaCalificableResumenDto"
+          },
+          "expiraEn": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2027-01-02T15:04:05.000Z"
+          },
+          "estrellasMaximas": {
+            "type": "number",
+            "example": 5
+          }
+        },
+        "required": [
+          "valido",
+          "reserva",
+          "expiraEn",
+          "estrellasMaximas"
+        ]
+      },
+      "RegistrarCalificacionDto": {
+        "type": "object",
+        "properties": {
+          "estrellas": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Calificación del servicio en estrellas (entero de 1 a 5)"
+          },
+          "comentario": {
+            "type": "string",
+            "example": "Excelente atención y puntualidad.",
+            "maxLength": 500,
+            "description": "Comentario opcional sobre el servicio recibido"
+          }
+        },
+        "required": [
+          "estrellas"
+        ]
+      },
+      "CalificacionRegistradaResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 7
+          },
+          "reservaId": {
+            "type": "number",
+            "example": 42
+          },
+          "estrellas": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comentario": {
+            "type": "object",
+            "example": "Excelente atención.",
+            "nullable": true
+          },
+          "creadoEn": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-03T15:04:05.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "reservaId",
+          "estrellas",
+          "creadoEn"
+        ]
+      },
+      "DistribucionEstrellasDto": {
+        "type": "object",
+        "properties": {
+          "estrellas1": {
+            "type": "number",
+            "example": 3
+          },
+          "estrellas2": {
+            "type": "number",
+            "example": 1
+          },
+          "estrellas3": {
+            "type": "number",
+            "example": 4
+          },
+          "estrellas4": {
+            "type": "number",
+            "example": 10
+          },
+          "estrellas5": {
+            "type": "number",
+            "example": 32
+          }
+        },
+        "required": [
+          "estrellas1",
+          "estrellas2",
+          "estrellas3",
+          "estrellas4",
+          "estrellas5"
+        ]
+      },
+      "EstadisticasGeneralesResponseDto": {
+        "type": "object",
+        "properties": {
+          "promedio": {
+            "type": "object",
+            "example": 4.62,
+            "nullable": true,
+            "description": "Promedio de estrellas; null si no hay valoraciones"
+          },
+          "totalValoraciones": {
+            "type": "number",
+            "example": 50
+          },
+          "distribucion": {
+            "$ref": "#/components/schemas/DistribucionEstrellasDto"
+          },
+          "reservasCompletadas": {
+            "type": "number",
+            "example": 120
+          },
+          "reservasCalificadas": {
+            "type": "number",
+            "example": 50
+          },
+          "reservasPendientes": {
+            "type": "number",
+            "example": 70
+          },
+          "participacionClientes": {
+            "type": "number",
+            "example": 41.67,
+            "description": "Porcentaje de reservas completadas que fueron calificadas"
+          }
+        },
+        "required": [
+          "totalValoraciones",
+          "distribucion",
+          "reservasCompletadas",
+          "reservasCalificadas",
+          "reservasPendientes",
+          "participacionClientes"
+        ]
+      },
+      "EstadisticaBarberoResponseDto": {
+        "type": "object",
+        "properties": {
+          "barberoId": {
+            "type": "number",
+            "example": 3
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Carlos"
+          },
+          "apellido": {
+            "type": "object",
+            "example": "Pérez",
+            "nullable": true
+          },
+          "promedio": {
+            "type": "object",
+            "example": 4.75,
+            "nullable": true
+          },
+          "totalValoraciones": {
+            "type": "number",
+            "example": 12
+          },
+          "distribucion": {
+            "$ref": "#/components/schemas/DistribucionEstrellasDto"
+          }
+        },
+        "required": [
+          "barberoId",
+          "nombre",
+          "apellido",
+          "totalValoraciones",
+          "distribucion"
+        ]
+      },
+      "EstadisticasBarberosResponseDto": {
+        "type": "object",
+        "properties": {
+          "datos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstadisticaBarberoResponseDto"
+            }
+          }
+        },
+        "required": [
+          "datos"
+        ]
+      },
+      "EstadisticaServicioResponseDto": {
+        "type": "object",
+        "properties": {
+          "servicioId": {
+            "type": "number",
+            "example": 2
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Corte clásico"
+          },
+          "promedio": {
+            "type": "object",
+            "example": 4.5,
+            "nullable": true
+          },
+          "totalValoraciones": {
+            "type": "number",
+            "example": 20
+          },
+          "distribucion": {
+            "$ref": "#/components/schemas/DistribucionEstrellasDto"
+          }
+        },
+        "required": [
+          "servicioId",
+          "nombre",
+          "totalValoraciones",
+          "distribucion"
+        ]
+      },
+      "EstadisticasServiciosResponseDto": {
+        "type": "object",
+        "properties": {
+          "datos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstadisticaServicioResponseDto"
+            }
+          }
+        },
+        "required": [
+          "datos"
+        ]
+      },
+      "ClienteCalificacionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 12
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Ana"
+          },
+          "apellido": {
+            "type": "object",
+            "example": "Gómez",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "apellido"
+        ]
+      },
+      "BarberoCalificacionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 3
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Carlos"
+          },
+          "apellido": {
+            "type": "object",
+            "example": "Pérez",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "apellido"
+        ]
+      },
+      "ServicioCalificacionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 2
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Corte clásico"
+          }
+        },
+        "required": [
+          "id",
+          "nombre"
+        ]
+      },
+      "ReservaCalificadaDto": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "example": "2026-11-20"
+          },
+          "horaInicio": {
+            "type": "string",
+            "example": "15:30"
+          }
+        },
+        "required": [
+          "fecha",
+          "horaInicio"
+        ]
+      },
+      "CalificacionAdminResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 7
+          },
+          "reservaId": {
+            "type": "number",
+            "example": 42
+          },
+          "estrellas": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comentario": {
+            "type": "object",
+            "example": "Excelente atención.",
+            "nullable": true
+          },
+          "creadoEn": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-03T15:04:05.000Z"
+          },
+          "cliente": {
+            "$ref": "#/components/schemas/ClienteCalificacionDto"
+          },
+          "barbero": {
+            "$ref": "#/components/schemas/BarberoCalificacionDto"
+          },
+          "servicio": {
+            "$ref": "#/components/schemas/ServicioCalificacionDto"
+          },
+          "reserva": {
+            "$ref": "#/components/schemas/ReservaCalificadaDto"
+          }
+        },
+        "required": [
+          "id",
+          "reservaId",
+          "estrellas",
+          "creadoEn",
+          "cliente",
+          "barbero",
+          "servicio",
+          "reserva"
+        ]
+      },
+      "PaginacionResponseDto": {
+        "type": "object",
+        "properties": {
+          "pagina": {
+            "type": "number",
+            "example": 1
+          },
+          "porPagina": {
+            "type": "number",
+            "example": 20
+          },
+          "total": {
+            "type": "number",
+            "example": 137
+          },
+          "totalPaginas": {
+            "type": "number",
+            "example": 7
+          }
+        },
+        "required": [
+          "pagina",
+          "porPagina",
+          "total",
+          "totalPaginas"
+        ]
+      },
+      "ListadoCalificacionesResponseDto": {
+        "type": "object",
+        "properties": {
+          "datos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalificacionAdminResponseDto"
+            }
+          },
+          "paginacion": {
+            "$ref": "#/components/schemas/PaginacionResponseDto"
+          }
+        },
+        "required": [
+          "datos",
+          "paginacion"
         ]
       }
     }

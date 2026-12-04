@@ -1889,6 +1889,34 @@ describe('ReservasService', () => {
       ).not.toHaveBeenCalled();
     });
 
+    it('permite completar reserva futura cuando PERMITIR_COMPLETAR_ANTICIPADO es true', async () => {
+      const prev = process.env.PERMITIR_COMPLETAR_ANTICIPADO;
+      process.env.PERMITIR_COMPLETAR_ANTICIPADO = 'true';
+      try {
+        reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
+          reservaCompletarBase({
+            date: new Date('2099-12-31T00:00:00.000Z'),
+            startTime: '23:00',
+          }),
+        );
+        reservasRepository.completar.mockResolvedValue(true);
+
+        const respuesta = await service.completarReserva(
+          usuarioSuperadmin,
+          ['SUPERADMIN'],
+          42,
+        );
+
+        expect(respuesta.estado).toBe(ReservationStatus.COMPLETED);
+      } finally {
+        if (prev === undefined) {
+          delete process.env.PERMITIR_COMPLETAR_ANTICIPADO;
+        } else {
+          process.env.PERMITIR_COMPLETAR_ANTICIPADO = prev;
+        }
+      }
+    });
+
     it('reintenta la acreditación en la rama idempotente (auto-reparación)', async () => {
       reservasRepository.obtenerReservaParaCompletar.mockResolvedValue(
         reservaCompletarBase({

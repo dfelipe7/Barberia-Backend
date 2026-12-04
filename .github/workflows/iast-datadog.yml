@@ -75,14 +75,20 @@ jobs:
           SWAGGER_HABILITADO: 'true'
           DATABASE_URL: 'mysql://root:root@127.0.0.1:3306/barberia_dev'
           JWT_SECRET: 'test_jwt_secret_iast_ci_key_32chars_long'
+          THROTTLE_LIMIT: '10000'
           DD_IAST_ENABLED: 'true'
           DD_APPSEC_ENABLED: 'true'
           DD_SERVICE: 'barberia-backend'
           DD_ENV: 'ci'
           DD_SITE: 'datadoghq.com'
 
+      - name: Ejercitar endpoints HTTP bajo Datadog IAST/AppSec
+        run: |
+          node scripts/testing/owasp-dast/dast-audit-remote.mjs --url=http://127.0.0.1:3000
+          sleep 15
+
       - name: Ejecutar batería de pruebas interactivas (Simulación de tráfico)
-        run: npm run test:multitenant
+        run: npm run test:multitenant -- --json --outputFile=iast-jest-results.json
         env:
           DATABASE_URL: 'mysql://root:root@127.0.0.1:3306/barberia_dev'
           JWT_SECRET: 'test_jwt_secret_iast_ci_key_32chars_long'
@@ -90,4 +96,16 @@ jobs:
           DD_APPSEC_ENABLED: 'true'
           DD_SERVICE: 'barberia-backend'
           DD_ENV: 'ci'
+
+      - name: Generar reporte HTML interactivo de seguridad en runtime
+        if: always()
+        run: node scripts/testing/iast/generar-reporte-iast.mjs iast-jest-results.json iast-report.html
+
+      - name: Subir Reporte IAST (HTML) como Artefacto
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-iast-interactivo
+          path: iast-report.html
+          retention-days: 14
 
