@@ -49,32 +49,37 @@ async function bootstrap() {
 
   // OWASP A05: Cabeceras de Seguridad
   // Helmet configura automáticamente cabeceras HTTP que previenen XSS, Clickjacking, y ocultan información del servidor.
-  const cspEstricta = !swaggerHabilitado();
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
       crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
-      ...(cspEstricta
-        ? {
-            contentSecurityPolicy: {
-              directives: {
-                defaultSrc: ["'self'"],
-                baseUri: ["'self'"],
-                fontSrc: ["'self'"],
-                formAction: ["'self'"],
-                frameAncestors: ["'self'"],
-                imgSrc: ["'self'", 'data:'],
-                objectSrc: ["'none'"],
-                scriptSrc: ["'self'"],
-                scriptSrcAttr: ["'none'"],
-                styleSrc: ["'self'"],
-                upgradeInsecureRequests: [],
-              },
-            },
-          }
-        : {}),
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          baseUri: ["'self'"],
+          fontSrc: ["'self'"],
+          formAction: ["'self'"],
+          frameAncestors: ["'self'"],
+          imgSrc: ["'self'", 'data:'],
+          objectSrc: ["'none'"],
+          scriptSrc: ["'self'"],
+          scriptSrcAttr: ["'none'"],
+          styleSrc: ["'self'"],
+          upgradeInsecureRequests: [],
+        },
+      },
     }),
   );
+
+  if (swaggerHabilitado()) {
+    app.use(
+      '/api/docs',
+      helmet({
+        crossOriginResourcePolicy: { policy: 'cross-origin' },
+        crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+      }),
+    );
+  }
 
   app.use(
     (
