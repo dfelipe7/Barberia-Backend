@@ -1679,7 +1679,7 @@ describe('ReservasService', () => {
       );
 
       await expect(service.cancelarReserva(identidad, 42)).rejects.toThrow(
-        'faltan menos de 120 minutos',
+        'faltan menos de 2 horas',
       );
 
       expect(reservasRepository.cancelar).not.toHaveBeenCalled();

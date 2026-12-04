@@ -157,7 +157,7 @@ sequenceDiagram
 ```
 
 > [!NOTE]
-> La recompensa es descriptiva (DEBT-009, ACEPTADA): no existe endpoint de canje transaccional.
+> Las recompensas soportan hitos posicionales (`posicion` en tarjeta) y canje transaccional (`PATCH /fidelizacion/recompensas/:recompensaId/canjear`).
 
 ---
 
@@ -190,4 +190,33 @@ sequenceDiagram
         RepS->>DB: INSERT pagos_comision
         RepS-->>Admin: HTTP 201 {estado: PAGADA}
     end
+```
+
+---
+
+## 6.6 Escenario 6: Cierre de Cita, Calificación Consolidada (WhatsApp + Correo) y Vinculación de Invitado
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Staff as Barbero / Admin
+    participant RS as ReservasService
+    participant ICS as InvitacionCalificacionService
+    participant Mail as MailerService
+    participant WS as WhatsAppService
+    actor C as Cliente
+
+    Staff->>RS: PATCH /reservas/:id/estado (COMPLETED)
+    RS->>ICS: invitarParaCompletado(reservaId)
+    ICS->>ICS: Genera token único (SHA-256) y construye enlace /calificar
+    alt Cliente tiene email
+        ICS-)Mail: Envía invitación HTML por correo
+    end
+    ICS-->>RS: Retorna enlaceCalificacion
+    RS-)WS: dispararCompletadoWhatsApp(reserva, enlaceCalificacion)
+    WS-)C: Envía 1 solo mensaje WhatsApp con cierre + enlace /calificar
+
+    Note over C,RS: Si reservó como invitado y luego crea cuenta
+    C->>RS: POST /fidelizacion/reservas-invitado/vincular {reservaId, tokenGestion}
+    RS->>C: Valida gestionTokenHash (timingSafeEqual), reasigna clienteId y acredita insignia si COMPLETED
 ```

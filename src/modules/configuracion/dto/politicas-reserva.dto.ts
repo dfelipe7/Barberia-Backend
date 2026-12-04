@@ -59,3 +59,11 @@ export class PoliticasReservaResponseDto {
   @ApiProperty({ example: 3 })
   reservaMaxCitasDiariasCliente: number;
 }
+
+/**
+ * Políticas de reserva visibles públicamente para el cliente.
+ */
+export class PoliticasPublicasReservaResponseDto {
+  @ApiProperty({ example: 120 })
+  reservaCancelacionAntelacionMinutos: number;
+}

@@ -101,6 +101,19 @@ describe('WhatsAppTemplateEngine', () => {
       expect(resultado).toContain('¡Hola Carlos Gomez!');
       expect(resultado).toContain('¡Gracias por tu visita!');
     });
+
+    it('incluye el enlace de calificación cuando se proporciona', () => {
+      const resultado = WhatsAppTemplateEngine.construirCompletada(
+        {
+          ...datosMock,
+          enlaceCalificacion: 'https://barberia.com/calificar?token=xyz',
+        },
+        comercialMock,
+      );
+
+      expect(resultado).toContain('Califica tu atención aquí:');
+      expect(resultado).toContain('https://barberia.com/calificar?token=xyz');
+    });
   });
 
   describe('construirReprogramacion', () => {

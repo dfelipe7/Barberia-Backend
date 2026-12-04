@@ -482,21 +482,22 @@ Insignia otorgada por una reserva en estado `COMPLETED` (HE-11-HU-02). Aislamien
 ---
 
 ### 3.21 `recompensas` (Modelo: `Recompensa`)
-Recompensa emitida al completar una tarjeta (HE-11-HU-04). Actualmente es descriptiva y no se canjea (ver `DEBT-009`). Aislamiento multitenant por `negocioId`.
+Recompensa emitida al alcanzar un hito o completar una tarjeta (HE-11). Soporta premios posicionales por sello (`posicion`) y canje transaccional (`PATCH /fidelizacion/recompensas/:recompensaId/canjear`). Aislamiento multitenant por `negocioId`.
 
 | Columna | Tipo SQL | Nulo | Clave | Valor por Defecto | Descripción |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id` | `INT` | No | **PK** | `AUTO_INCREMENT` | Identificador único de la recompensa. |
 | `negocioId` | `INT` | No | **FK** | — | Negocio que la emite (`ON DELETE RESTRICT`). |
-| `tarjetaId` | `INT` | No | **FK / UK** | — | Tarjeta completada que la genera, vía `(negocioId, id)`. |
+| `tarjetaId` | `INT` | No | **FK / UK** | — | Tarjeta que la genera, vía `(negocioId, id)`. |
 | `clienteId` | `INT` | No | **FK** | — | Cliente beneficiario, vía `(negocioId, id)`. |
-| `ciclo` | `INT` | No | — | — | Ciclo completado que la origina. |
-| `descripcion` | `VARCHAR(255)` | No | — | — | Texto del beneficio (`fidelizacion_recompensa_descripcion`). |
-| `estado` | `ENUM` | No | — | `DISPONIBLE` | `DISPONIBLE` o `CANJEADA` (canje pendiente, DEBT-009). |
+| `ciclo` | `INT` | No | — | — | Ciclo de tarjeta que la origina. |
+| `posicion` | `INT` | No | **UK** | `10` | Posición de sello (1..meta) que desbloqueó la recompensa. |
+| `descripcion` | `VARCHAR(255)` | No | — | — | Texto del beneficio (`fidelizacion_hitos` o `fidelizacion_recompensa_descripcion`). |
+| `estado` | `ENUM` | No | — | `DISPONIBLE` | `DISPONIBLE` o `CANJEADA`. |
 | `emitidaEn` | `DATETIME(3)` | No | — | `CURRENT_TIMESTAMP` | Fecha de emisión. |
-| `canjeadaEn` | `DATETIME(3)` | Sí | — | `NULL` | Fecha de canje (aún no se usa). |
+| `canjeadaEn` | `DATETIME(3)` | Sí | — | `NULL` | Fecha de canje por el staff. |
 
-* **Restricción UNIQUE 1:** `(negocioId, tarjetaId)` (una recompensa por tarjeta completada).
+* **Restricción UNIQUE 1:** `(negocioId, tarjetaId, posicion)` (una recompensa por hito posicional dentro de cada tarjeta).
 * **Índice 1:** `(negocioId, clienteId, estado)` (recompensas disponibles del cliente).
 
 ---

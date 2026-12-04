@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ReservationStatus } from '../../../../../generated/prisma/enums';
+import { RecompensaTarjetaDto } from '../../../fidelizacion/dto/tarjeta-fidelizacion-response.dto';
 
 /**
  * Datos del cliente en la agenda del barbero.
@@ -23,6 +24,12 @@ export class ClienteAgendaDto {
     description: 'Teléfono de contacto del cliente si está disponible',
   })
   telefono?: string | null;
+
+  @ApiPropertyOptional({
+    type: [RecompensaTarjetaDto],
+    description: 'Recompensas de fidelización disponibles para redimir',
+  })
+  recompensasDisponibles?: RecompensaTarjetaDto[];
 }
 
 /**

@@ -108,9 +108,14 @@ describe('FidelizacionRepository', () => {
         tarjeta({ insignias: 5 }),
       );
 
-      const otorgada = await repository.acreditar(7, 42, 10, 'Corte gratis');
+      const resultado = await repository.acreditar(7, 42, 10, [
+        { posicion: 10, descripcion: 'Corte gratis' },
+      ]);
 
-      expect(otorgada).toBe(true);
+      expect(resultado).toEqual({
+        acreditada: true,
+        recompensasDesbloqueadas: [],
+      });
       expect(tx.insignia.create).toHaveBeenCalledWith({
         data: { negocioId: 1, clienteId: 7, reservaId: 42, tarjetaId: 5 },
       });
@@ -131,9 +136,25 @@ describe('FidelizacionRepository', () => {
           }),
         );
 
-      const otorgada = await repository.acreditar(7, 42, 10, 'Corte gratis');
+      const recompensaCreada = {
+        id: 9,
+        ciclo: 1,
+        posicion: 10,
+        descripcion: 'Corte gratis',
+        estado: 'DISPONIBLE',
+        emitidaEn: new Date('2026-12-03T15:00:00.000Z'),
+        canjeadaEn: null,
+      };
+      tx.recompensa.create.mockResolvedValue(recompensaCreada);
 
-      expect(otorgada).toBe(true);
+      const resultado = await repository.acreditar(7, 42, 10, [
+        { posicion: 10, descripcion: 'Corte gratis' },
+      ]);
+
+      expect(resultado).toEqual({
+        acreditada: true,
+        recompensasDesbloqueadas: [recompensaCreada],
+      });
       expect(tx.tarjetaFidelizacion.update).toHaveBeenNthCalledWith(2, {
         where: { id: 5 },
         data: {
@@ -148,7 +169,17 @@ describe('FidelizacionRepository', () => {
           tarjetaId: 5,
           clienteId: 7,
           ciclo: 1,
+          posicion: 10,
           descripcion: 'Corte gratis',
+        },
+        select: {
+          id: true,
+          ciclo: true,
+          posicion: true,
+          descripcion: true,
+          estado: true,
+          emitidaEn: true,
+          canjeadaEn: true,
         },
       });
       expect(tx.tarjetaFidelizacion.create).toHaveBeenCalledWith({
@@ -160,11 +191,46 @@ describe('FidelizacionRepository', () => {
       tx.tarjetaFidelizacion.findFirst.mockResolvedValue(tarjeta());
       tx.insignia.create.mockRejectedValue({ code: 'P2002' });
 
-      const otorgada = await repository.acreditar(7, 42, 10, 'Corte gratis');
+      const resultado = await repository.acreditar(7, 42, 10, [
+        { posicion: 10, descripcion: 'Corte gratis' },
+      ]);
 
-      expect(otorgada).toBe(false);
+      expect(resultado).toEqual({
+        acreditada: false,
+        recompensasDesbloqueadas: [],
+      });
       expect(tx.tarjetaFidelizacion.update).not.toHaveBeenCalled();
       expect(tx.recompensa.create).not.toHaveBeenCalled();
+    });
+
+    it('emite recompensa en hito intermedio sin cerrar la tarjeta antes de la meta', async () => {
+      tx.tarjetaFidelizacion.findFirst.mockResolvedValue(
+        tarjeta({ insignias: 2 }),
+      );
+      tx.tarjetaFidelizacion.update.mockResolvedValue(
+        tarjeta({ insignias: 3 }),
+      );
+      const recompensaHito = {
+        id: 15,
+        ciclo: 1,
+        posicion: 3,
+        descripcion: 'Bebida gratis',
+        estado: 'DISPONIBLE',
+        emitidaEn: new Date('2026-12-03T15:00:00.000Z'),
+        canjeadaEn: null,
+      };
+      tx.recompensa.create.mockResolvedValue(recompensaHito);
+
+      const resultado = await repository.acreditar(7, 42, 10, [
+        { posicion: 3, descripcion: 'Bebida gratis' },
+        { posicion: 10, descripcion: 'Corte gratis' },
+      ]);
+
+      expect(resultado).toEqual({
+        acreditada: true,
+        recompensasDesbloqueadas: [recompensaHito],
+      });
+      expect(tx.tarjetaFidelizacion.create).not.toHaveBeenCalled();
     });
   });
 });

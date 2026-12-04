@@ -38,13 +38,25 @@ export class TarjetaCompletadaDto {
   completadaEn: Date | null;
 }
 
-/** Recompensa emitida al completar una tarjeta. */
+/** Hito de premio configurado para una posición específica de la tarjeta. */
+export class HitoFidelizacionDto {
+  @ApiProperty({ example: 3, description: 'Posición del sello (1..meta)' })
+  posicion: number;
+
+  @ApiProperty({ example: 'Bebida gratis' })
+  descripcion: string;
+}
+
+/** Recompensa emitida al alcanzar un hito o completar una tarjeta. */
 export class RecompensaTarjetaDto {
   @ApiProperty({ example: 1 })
   id: number;
 
   @ApiProperty({ example: 1 })
   ciclo: number;
+
+  @ApiProperty({ example: 10 })
+  posicion: number;
 
   @ApiProperty({ example: 'Corte gratis' })
   descripcion: string;
@@ -69,6 +81,9 @@ export class TarjetaFidelizacionResponseDto {
 
   @ApiProperty({ example: 10, description: 'Insignias necesarias por tarjeta' })
   meta: number;
+
+  @ApiProperty({ type: [HitoFidelizacionDto] })
+  hitos: HitoFidelizacionDto[];
 
   @ApiProperty({ type: TarjetaActualDto })
   tarjetaActual: TarjetaActualDto;

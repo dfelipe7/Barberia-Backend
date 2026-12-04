@@ -87,7 +87,9 @@ describe('WhatsAppSessionManager', () => {
     jest.restoreAllMocks();
     try {
       fs.rmSync(tempBaseDir, { recursive: true, force: true });
-    } catch {}
+    } catch {
+      // Limpieza best-effort de carpeta temporal de pruebas
+    }
   });
 
   describe('obtenerDirectorioSesion', () => {
@@ -283,7 +285,7 @@ describe('WhatsAppSessionManager', () => {
     });
 
     it('retorna true si al menos una sesión en el mapa está conectada', () => {
-      const s1 = manager.obtenerOCrearSesion(1);
+      manager.obtenerOCrearSesion(1);
       const s2 = manager.obtenerOCrearSesion(2);
       s2.isConnected = true;
 
@@ -378,7 +380,9 @@ describe('WhatsAppSessionManager', () => {
     });
 
     it('continúa inicializando el socket sin version si fetchLatestBaileysVersion falla', async () => {
-      mockFetchLatestBaileysVersion.mockRejectedValueOnce(new Error('network error'));
+      mockFetchLatestBaileysVersion.mockRejectedValueOnce(
+        new Error('network error'),
+      );
       const sesion = manager.obtenerOCrearSesion(71);
       sesion.enReposo = false;
       await manager.iniciarSocket(71);

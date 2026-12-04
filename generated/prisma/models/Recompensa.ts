@@ -37,6 +37,7 @@ export type RecompensaAvgAggregateOutputType = {
   tarjetaId: number | null
   clienteId: number | null
   ciclo: number | null
+  posicion: number | null
 }
 
 export type RecompensaSumAggregateOutputType = {
@@ -45,6 +46,7 @@ export type RecompensaSumAggregateOutputType = {
   tarjetaId: number | null
   clienteId: number | null
   ciclo: number | null
+  posicion: number | null
 }
 
 export type RecompensaMinAggregateOutputType = {
@@ -53,6 +55,7 @@ export type RecompensaMinAggregateOutputType = {
   tarjetaId: number | null
   clienteId: number | null
   ciclo: number | null
+  posicion: number | null
   descripcion: string | null
   estado: $Enums.EstadoRecompensa | null
   emitidaEn: Date | null
@@ -65,6 +68,7 @@ export type RecompensaMaxAggregateOutputType = {
   tarjetaId: number | null
   clienteId: number | null
   ciclo: number | null
+  posicion: number | null
   descripcion: string | null
   estado: $Enums.EstadoRecompensa | null
   emitidaEn: Date | null
@@ -77,6 +81,7 @@ export type RecompensaCountAggregateOutputType = {
   tarjetaId: number
   clienteId: number
   ciclo: number
+  posicion: number
   descripcion: number
   estado: number
   emitidaEn: number
@@ -91,6 +96,7 @@ export type RecompensaAvgAggregateInputType = {
   tarjetaId?: true
   clienteId?: true
   ciclo?: true
+  posicion?: true
 }
 
 export type RecompensaSumAggregateInputType = {
@@ -99,6 +105,7 @@ export type RecompensaSumAggregateInputType = {
   tarjetaId?: true
   clienteId?: true
   ciclo?: true
+  posicion?: true
 }
 
 export type RecompensaMinAggregateInputType = {
@@ -107,6 +114,7 @@ export type RecompensaMinAggregateInputType = {
   tarjetaId?: true
   clienteId?: true
   ciclo?: true
+  posicion?: true
   descripcion?: true
   estado?: true
   emitidaEn?: true
@@ -119,6 +127,7 @@ export type RecompensaMaxAggregateInputType = {
   tarjetaId?: true
   clienteId?: true
   ciclo?: true
+  posicion?: true
   descripcion?: true
   estado?: true
   emitidaEn?: true
@@ -131,6 +140,7 @@ export type RecompensaCountAggregateInputType = {
   tarjetaId?: true
   clienteId?: true
   ciclo?: true
+  posicion?: true
   descripcion?: true
   estado?: true
   emitidaEn?: true
@@ -230,6 +240,7 @@ export type RecompensaGroupByOutputType = {
   tarjetaId: number
   clienteId: number
   ciclo: number
+  posicion: number
   descripcion: string
   estado: $Enums.EstadoRecompensa
   emitidaEn: Date
@@ -265,6 +276,7 @@ export type RecompensaWhereInput = {
   tarjetaId?: Prisma.IntFilter<"Recompensa"> | number
   clienteId?: Prisma.IntFilter<"Recompensa"> | number
   ciclo?: Prisma.IntFilter<"Recompensa"> | number
+  posicion?: Prisma.IntFilter<"Recompensa"> | number
   descripcion?: Prisma.StringFilter<"Recompensa"> | string
   estado?: Prisma.EnumEstadoRecompensaFilter<"Recompensa"> | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFilter<"Recompensa"> | Date | string
@@ -280,6 +292,7 @@ export type RecompensaOrderByWithRelationInput = {
   tarjetaId?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   ciclo?: Prisma.SortOrder
+  posicion?: Prisma.SortOrder
   descripcion?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   emitidaEn?: Prisma.SortOrder
@@ -292,7 +305,7 @@ export type RecompensaOrderByWithRelationInput = {
 
 export type RecompensaWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  negocioId_tarjetaId?: Prisma.RecompensaNegocioIdTarjetaIdCompoundUniqueInput
+  negocioId_tarjetaId_posicion?: Prisma.RecompensaNegocioIdTarjetaIdPosicionCompoundUniqueInput
   AND?: Prisma.RecompensaWhereInput | Prisma.RecompensaWhereInput[]
   OR?: Prisma.RecompensaWhereInput[]
   NOT?: Prisma.RecompensaWhereInput | Prisma.RecompensaWhereInput[]
@@ -300,6 +313,7 @@ export type RecompensaWhereUniqueInput = Prisma.AtLeast<{
   tarjetaId?: Prisma.IntFilter<"Recompensa"> | number
   clienteId?: Prisma.IntFilter<"Recompensa"> | number
   ciclo?: Prisma.IntFilter<"Recompensa"> | number
+  posicion?: Prisma.IntFilter<"Recompensa"> | number
   descripcion?: Prisma.StringFilter<"Recompensa"> | string
   estado?: Prisma.EnumEstadoRecompensaFilter<"Recompensa"> | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFilter<"Recompensa"> | Date | string
@@ -307,7 +321,7 @@ export type RecompensaWhereUniqueInput = Prisma.AtLeast<{
   negocio?: Prisma.XOR<Prisma.NegocioScalarRelationFilter, Prisma.NegocioWhereInput>
   tarjeta?: Prisma.XOR<Prisma.TarjetaFidelizacionScalarRelationFilter, Prisma.TarjetaFidelizacionWhereInput>
   cliente?: Prisma.XOR<Prisma.ClienteScalarRelationFilter, Prisma.ClienteWhereInput>
-}, "id" | "negocioId_tarjetaId">
+}, "id" | "negocioId_tarjetaId_posicion">
 
 export type RecompensaOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -315,6 +329,7 @@ export type RecompensaOrderByWithAggregationInput = {
   tarjetaId?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   ciclo?: Prisma.SortOrder
+  posicion?: Prisma.SortOrder
   descripcion?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   emitidaEn?: Prisma.SortOrder
@@ -335,6 +350,7 @@ export type RecompensaScalarWhereWithAggregatesInput = {
   tarjetaId?: Prisma.IntWithAggregatesFilter<"Recompensa"> | number
   clienteId?: Prisma.IntWithAggregatesFilter<"Recompensa"> | number
   ciclo?: Prisma.IntWithAggregatesFilter<"Recompensa"> | number
+  posicion?: Prisma.IntWithAggregatesFilter<"Recompensa"> | number
   descripcion?: Prisma.StringWithAggregatesFilter<"Recompensa"> | string
   estado?: Prisma.EnumEstadoRecompensaWithAggregatesFilter<"Recompensa"> | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeWithAggregatesFilter<"Recompensa"> | Date | string
@@ -343,12 +359,13 @@ export type RecompensaScalarWhereWithAggregatesInput = {
 
 export type RecompensaCreateInput = {
   ciclo: number
+  posicion?: number
   descripcion: string
   estado?: $Enums.EstadoRecompensa
   emitidaEn?: Date | string
   canjeadaEn?: Date | string | null
   negocio: Prisma.NegocioCreateNestedOneWithoutRecompensasInput
-  tarjeta: Prisma.TarjetaFidelizacionCreateNestedOneWithoutRecompensaInput
+  tarjeta: Prisma.TarjetaFidelizacionCreateNestedOneWithoutRecompensasInput
   cliente: Prisma.ClienteCreateNestedOneWithoutRecompensasInput
 }
 
@@ -358,6 +375,7 @@ export type RecompensaUncheckedCreateInput = {
   tarjetaId: number
   clienteId: number
   ciclo: number
+  posicion?: number
   descripcion: string
   estado?: $Enums.EstadoRecompensa
   emitidaEn?: Date | string
@@ -366,12 +384,13 @@ export type RecompensaUncheckedCreateInput = {
 
 export type RecompensaUpdateInput = {
   ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
   descripcion?: Prisma.StringFieldUpdateOperationsInput | string
   estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   negocio?: Prisma.NegocioUpdateOneRequiredWithoutRecompensasNestedInput
-  tarjeta?: Prisma.TarjetaFidelizacionUpdateOneRequiredWithoutRecompensaNestedInput
+  tarjeta?: Prisma.TarjetaFidelizacionUpdateOneRequiredWithoutRecompensasNestedInput
   cliente?: Prisma.ClienteUpdateOneRequiredWithoutRecompensasNestedInput
 }
 
@@ -381,6 +400,7 @@ export type RecompensaUncheckedUpdateInput = {
   tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
   clienteId?: Prisma.IntFieldUpdateOperationsInput | number
   ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
   descripcion?: Prisma.StringFieldUpdateOperationsInput | string
   estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -393,6 +413,7 @@ export type RecompensaCreateManyInput = {
   tarjetaId: number
   clienteId: number
   ciclo: number
+  posicion?: number
   descripcion: string
   estado?: $Enums.EstadoRecompensa
   emitidaEn?: Date | string
@@ -401,6 +422,7 @@ export type RecompensaCreateManyInput = {
 
 export type RecompensaUpdateManyMutationInput = {
   ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
   descripcion?: Prisma.StringFieldUpdateOperationsInput | string
   estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -413,6 +435,7 @@ export type RecompensaUncheckedUpdateManyInput = {
   tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
   clienteId?: Prisma.IntFieldUpdateOperationsInput | number
   ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
   descripcion?: Prisma.StringFieldUpdateOperationsInput | string
   estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -429,20 +452,16 @@ export type RecompensaOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type RecompensaNullableScalarRelationFilter = {
-  is?: Prisma.RecompensaWhereInput | null
-  isNot?: Prisma.RecompensaWhereInput | null
-}
-
 export type RecompensaOrderByRelevanceInput = {
   fields: Prisma.RecompensaOrderByRelevanceFieldEnum | Prisma.RecompensaOrderByRelevanceFieldEnum[]
   sort: Prisma.SortOrder
   search: string
 }
 
-export type RecompensaNegocioIdTarjetaIdCompoundUniqueInput = {
+export type RecompensaNegocioIdTarjetaIdPosicionCompoundUniqueInput = {
   negocioId: number
   tarjetaId: number
+  posicion: number
 }
 
 export type RecompensaCountOrderByAggregateInput = {
@@ -451,6 +470,7 @@ export type RecompensaCountOrderByAggregateInput = {
   tarjetaId?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   ciclo?: Prisma.SortOrder
+  posicion?: Prisma.SortOrder
   descripcion?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   emitidaEn?: Prisma.SortOrder
@@ -463,6 +483,7 @@ export type RecompensaAvgOrderByAggregateInput = {
   tarjetaId?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   ciclo?: Prisma.SortOrder
+  posicion?: Prisma.SortOrder
 }
 
 export type RecompensaMaxOrderByAggregateInput = {
@@ -471,6 +492,7 @@ export type RecompensaMaxOrderByAggregateInput = {
   tarjetaId?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   ciclo?: Prisma.SortOrder
+  posicion?: Prisma.SortOrder
   descripcion?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   emitidaEn?: Prisma.SortOrder
@@ -483,6 +505,7 @@ export type RecompensaMinOrderByAggregateInput = {
   tarjetaId?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   ciclo?: Prisma.SortOrder
+  posicion?: Prisma.SortOrder
   descripcion?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   emitidaEn?: Prisma.SortOrder
@@ -495,6 +518,7 @@ export type RecompensaSumOrderByAggregateInput = {
   tarjetaId?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   ciclo?: Prisma.SortOrder
+  posicion?: Prisma.SortOrder
 }
 
 export type RecompensaCreateNestedManyWithoutNegocioInput = {
@@ -581,36 +605,46 @@ export type RecompensaUncheckedUpdateManyWithoutClienteNestedInput = {
   deleteMany?: Prisma.RecompensaScalarWhereInput | Prisma.RecompensaScalarWhereInput[]
 }
 
-export type RecompensaCreateNestedOneWithoutTarjetaInput = {
-  create?: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput>
-  connectOrCreate?: Prisma.RecompensaCreateOrConnectWithoutTarjetaInput
-  connect?: Prisma.RecompensaWhereUniqueInput
+export type RecompensaCreateNestedManyWithoutTarjetaInput = {
+  create?: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput> | Prisma.RecompensaCreateWithoutTarjetaInput[] | Prisma.RecompensaUncheckedCreateWithoutTarjetaInput[]
+  connectOrCreate?: Prisma.RecompensaCreateOrConnectWithoutTarjetaInput | Prisma.RecompensaCreateOrConnectWithoutTarjetaInput[]
+  createMany?: Prisma.RecompensaCreateManyTarjetaInputEnvelope
+  connect?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
 }
 
-export type RecompensaUncheckedCreateNestedOneWithoutTarjetaInput = {
-  create?: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput>
-  connectOrCreate?: Prisma.RecompensaCreateOrConnectWithoutTarjetaInput
-  connect?: Prisma.RecompensaWhereUniqueInput
+export type RecompensaUncheckedCreateNestedManyWithoutTarjetaInput = {
+  create?: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput> | Prisma.RecompensaCreateWithoutTarjetaInput[] | Prisma.RecompensaUncheckedCreateWithoutTarjetaInput[]
+  connectOrCreate?: Prisma.RecompensaCreateOrConnectWithoutTarjetaInput | Prisma.RecompensaCreateOrConnectWithoutTarjetaInput[]
+  createMany?: Prisma.RecompensaCreateManyTarjetaInputEnvelope
+  connect?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
 }
 
-export type RecompensaUpdateOneWithoutTarjetaNestedInput = {
-  create?: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput>
-  connectOrCreate?: Prisma.RecompensaCreateOrConnectWithoutTarjetaInput
-  upsert?: Prisma.RecompensaUpsertWithoutTarjetaInput
-  disconnect?: Prisma.RecompensaWhereInput | boolean
-  delete?: Prisma.RecompensaWhereInput | boolean
-  connect?: Prisma.RecompensaWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.RecompensaUpdateToOneWithWhereWithoutTarjetaInput, Prisma.RecompensaUpdateWithoutTarjetaInput>, Prisma.RecompensaUncheckedUpdateWithoutTarjetaInput>
+export type RecompensaUpdateManyWithoutTarjetaNestedInput = {
+  create?: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput> | Prisma.RecompensaCreateWithoutTarjetaInput[] | Prisma.RecompensaUncheckedCreateWithoutTarjetaInput[]
+  connectOrCreate?: Prisma.RecompensaCreateOrConnectWithoutTarjetaInput | Prisma.RecompensaCreateOrConnectWithoutTarjetaInput[]
+  upsert?: Prisma.RecompensaUpsertWithWhereUniqueWithoutTarjetaInput | Prisma.RecompensaUpsertWithWhereUniqueWithoutTarjetaInput[]
+  createMany?: Prisma.RecompensaCreateManyTarjetaInputEnvelope
+  set?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
+  disconnect?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
+  delete?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
+  connect?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
+  update?: Prisma.RecompensaUpdateWithWhereUniqueWithoutTarjetaInput | Prisma.RecompensaUpdateWithWhereUniqueWithoutTarjetaInput[]
+  updateMany?: Prisma.RecompensaUpdateManyWithWhereWithoutTarjetaInput | Prisma.RecompensaUpdateManyWithWhereWithoutTarjetaInput[]
+  deleteMany?: Prisma.RecompensaScalarWhereInput | Prisma.RecompensaScalarWhereInput[]
 }
 
-export type RecompensaUncheckedUpdateOneWithoutTarjetaNestedInput = {
-  create?: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput>
-  connectOrCreate?: Prisma.RecompensaCreateOrConnectWithoutTarjetaInput
-  upsert?: Prisma.RecompensaUpsertWithoutTarjetaInput
-  disconnect?: Prisma.RecompensaWhereInput | boolean
-  delete?: Prisma.RecompensaWhereInput | boolean
-  connect?: Prisma.RecompensaWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.RecompensaUpdateToOneWithWhereWithoutTarjetaInput, Prisma.RecompensaUpdateWithoutTarjetaInput>, Prisma.RecompensaUncheckedUpdateWithoutTarjetaInput>
+export type RecompensaUncheckedUpdateManyWithoutTarjetaNestedInput = {
+  create?: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput> | Prisma.RecompensaCreateWithoutTarjetaInput[] | Prisma.RecompensaUncheckedCreateWithoutTarjetaInput[]
+  connectOrCreate?: Prisma.RecompensaCreateOrConnectWithoutTarjetaInput | Prisma.RecompensaCreateOrConnectWithoutTarjetaInput[]
+  upsert?: Prisma.RecompensaUpsertWithWhereUniqueWithoutTarjetaInput | Prisma.RecompensaUpsertWithWhereUniqueWithoutTarjetaInput[]
+  createMany?: Prisma.RecompensaCreateManyTarjetaInputEnvelope
+  set?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
+  disconnect?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
+  delete?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
+  connect?: Prisma.RecompensaWhereUniqueInput | Prisma.RecompensaWhereUniqueInput[]
+  update?: Prisma.RecompensaUpdateWithWhereUniqueWithoutTarjetaInput | Prisma.RecompensaUpdateWithWhereUniqueWithoutTarjetaInput[]
+  updateMany?: Prisma.RecompensaUpdateManyWithWhereWithoutTarjetaInput | Prisma.RecompensaUpdateManyWithWhereWithoutTarjetaInput[]
+  deleteMany?: Prisma.RecompensaScalarWhereInput | Prisma.RecompensaScalarWhereInput[]
 }
 
 export type EnumEstadoRecompensaFieldUpdateOperationsInput = {
@@ -619,11 +653,12 @@ export type EnumEstadoRecompensaFieldUpdateOperationsInput = {
 
 export type RecompensaCreateWithoutNegocioInput = {
   ciclo: number
+  posicion?: number
   descripcion: string
   estado?: $Enums.EstadoRecompensa
   emitidaEn?: Date | string
   canjeadaEn?: Date | string | null
-  tarjeta: Prisma.TarjetaFidelizacionCreateNestedOneWithoutRecompensaInput
+  tarjeta: Prisma.TarjetaFidelizacionCreateNestedOneWithoutRecompensasInput
   cliente: Prisma.ClienteCreateNestedOneWithoutRecompensasInput
 }
 
@@ -632,6 +667,7 @@ export type RecompensaUncheckedCreateWithoutNegocioInput = {
   tarjetaId: number
   clienteId: number
   ciclo: number
+  posicion?: number
   descripcion: string
   estado?: $Enums.EstadoRecompensa
   emitidaEn?: Date | string
@@ -673,6 +709,7 @@ export type RecompensaScalarWhereInput = {
   tarjetaId?: Prisma.IntFilter<"Recompensa"> | number
   clienteId?: Prisma.IntFilter<"Recompensa"> | number
   ciclo?: Prisma.IntFilter<"Recompensa"> | number
+  posicion?: Prisma.IntFilter<"Recompensa"> | number
   descripcion?: Prisma.StringFilter<"Recompensa"> | string
   estado?: Prisma.EnumEstadoRecompensaFilter<"Recompensa"> | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFilter<"Recompensa"> | Date | string
@@ -681,18 +718,20 @@ export type RecompensaScalarWhereInput = {
 
 export type RecompensaCreateWithoutClienteInput = {
   ciclo: number
+  posicion?: number
   descripcion: string
   estado?: $Enums.EstadoRecompensa
   emitidaEn?: Date | string
   canjeadaEn?: Date | string | null
   negocio: Prisma.NegocioCreateNestedOneWithoutRecompensasInput
-  tarjeta: Prisma.TarjetaFidelizacionCreateNestedOneWithoutRecompensaInput
+  tarjeta: Prisma.TarjetaFidelizacionCreateNestedOneWithoutRecompensasInput
 }
 
 export type RecompensaUncheckedCreateWithoutClienteInput = {
   id?: number
   tarjetaId: number
   ciclo: number
+  posicion?: number
   descripcion: string
   estado?: $Enums.EstadoRecompensa
   emitidaEn?: Date | string
@@ -727,6 +766,7 @@ export type RecompensaUpdateManyWithWhereWithoutClienteInput = {
 
 export type RecompensaCreateWithoutTarjetaInput = {
   ciclo: number
+  posicion?: number
   descripcion: string
   estado?: $Enums.EstadoRecompensa
   emitidaEn?: Date | string
@@ -739,6 +779,7 @@ export type RecompensaUncheckedCreateWithoutTarjetaInput = {
   id?: number
   clienteId: number
   ciclo: number
+  posicion?: number
   descripcion: string
   estado?: $Enums.EstadoRecompensa
   emitidaEn?: Date | string
@@ -750,19 +791,132 @@ export type RecompensaCreateOrConnectWithoutTarjetaInput = {
   create: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput>
 }
 
-export type RecompensaUpsertWithoutTarjetaInput = {
-  update: Prisma.XOR<Prisma.RecompensaUpdateWithoutTarjetaInput, Prisma.RecompensaUncheckedUpdateWithoutTarjetaInput>
-  create: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput>
-  where?: Prisma.RecompensaWhereInput
+export type RecompensaCreateManyTarjetaInputEnvelope = {
+  data: Prisma.RecompensaCreateManyTarjetaInput | Prisma.RecompensaCreateManyTarjetaInput[]
+  skipDuplicates?: boolean
 }
 
-export type RecompensaUpdateToOneWithWhereWithoutTarjetaInput = {
-  where?: Prisma.RecompensaWhereInput
+export type RecompensaUpsertWithWhereUniqueWithoutTarjetaInput = {
+  where: Prisma.RecompensaWhereUniqueInput
+  update: Prisma.XOR<Prisma.RecompensaUpdateWithoutTarjetaInput, Prisma.RecompensaUncheckedUpdateWithoutTarjetaInput>
+  create: Prisma.XOR<Prisma.RecompensaCreateWithoutTarjetaInput, Prisma.RecompensaUncheckedCreateWithoutTarjetaInput>
+}
+
+export type RecompensaUpdateWithWhereUniqueWithoutTarjetaInput = {
+  where: Prisma.RecompensaWhereUniqueInput
   data: Prisma.XOR<Prisma.RecompensaUpdateWithoutTarjetaInput, Prisma.RecompensaUncheckedUpdateWithoutTarjetaInput>
+}
+
+export type RecompensaUpdateManyWithWhereWithoutTarjetaInput = {
+  where: Prisma.RecompensaScalarWhereInput
+  data: Prisma.XOR<Prisma.RecompensaUpdateManyMutationInput, Prisma.RecompensaUncheckedUpdateManyWithoutTarjetaInput>
+}
+
+export type RecompensaCreateManyNegocioInput = {
+  id?: number
+  tarjetaId: number
+  clienteId: number
+  ciclo: number
+  posicion?: number
+  descripcion: string
+  estado?: $Enums.EstadoRecompensa
+  emitidaEn?: Date | string
+  canjeadaEn?: Date | string | null
+}
+
+export type RecompensaUpdateWithoutNegocioInput = {
+  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
+  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tarjeta?: Prisma.TarjetaFidelizacionUpdateOneRequiredWithoutRecompensasNestedInput
+  cliente?: Prisma.ClienteUpdateOneRequiredWithoutRecompensasNestedInput
+}
+
+export type RecompensaUncheckedUpdateWithoutNegocioInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
+  clienteId?: Prisma.IntFieldUpdateOperationsInput | number
+  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
+  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type RecompensaUncheckedUpdateManyWithoutNegocioInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
+  clienteId?: Prisma.IntFieldUpdateOperationsInput | number
+  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
+  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type RecompensaCreateManyClienteInput = {
+  id?: number
+  tarjetaId: number
+  ciclo: number
+  posicion?: number
+  descripcion: string
+  estado?: $Enums.EstadoRecompensa
+  emitidaEn?: Date | string
+  canjeadaEn?: Date | string | null
+}
+
+export type RecompensaUpdateWithoutClienteInput = {
+  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
+  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  negocio?: Prisma.NegocioUpdateOneRequiredWithoutRecompensasNestedInput
+  tarjeta?: Prisma.TarjetaFidelizacionUpdateOneRequiredWithoutRecompensasNestedInput
+}
+
+export type RecompensaUncheckedUpdateWithoutClienteInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
+  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
+  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type RecompensaUncheckedUpdateManyWithoutClienteInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
+  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
+  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type RecompensaCreateManyTarjetaInput = {
+  id?: number
+  clienteId: number
+  ciclo: number
+  posicion?: number
+  descripcion: string
+  estado?: $Enums.EstadoRecompensa
+  emitidaEn?: Date | string
+  canjeadaEn?: Date | string | null
 }
 
 export type RecompensaUpdateWithoutTarjetaInput = {
   ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
   descripcion?: Prisma.StringFieldUpdateOperationsInput | string
   estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -775,89 +929,18 @@ export type RecompensaUncheckedUpdateWithoutTarjetaInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   clienteId?: Prisma.IntFieldUpdateOperationsInput | number
   ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
   descripcion?: Prisma.StringFieldUpdateOperationsInput | string
   estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
-export type RecompensaCreateManyNegocioInput = {
-  id?: number
-  tarjetaId: number
-  clienteId: number
-  ciclo: number
-  descripcion: string
-  estado?: $Enums.EstadoRecompensa
-  emitidaEn?: Date | string
-  canjeadaEn?: Date | string | null
-}
-
-export type RecompensaUpdateWithoutNegocioInput = {
-  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
-  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
-  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
-  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  tarjeta?: Prisma.TarjetaFidelizacionUpdateOneRequiredWithoutRecompensaNestedInput
-  cliente?: Prisma.ClienteUpdateOneRequiredWithoutRecompensasNestedInput
-}
-
-export type RecompensaUncheckedUpdateWithoutNegocioInput = {
+export type RecompensaUncheckedUpdateManyWithoutTarjetaInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
   clienteId?: Prisma.IntFieldUpdateOperationsInput | number
   ciclo?: Prisma.IntFieldUpdateOperationsInput | number
-  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
-  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
-  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
-export type RecompensaUncheckedUpdateManyWithoutNegocioInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
-  clienteId?: Prisma.IntFieldUpdateOperationsInput | number
-  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
-  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
-  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
-  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
-export type RecompensaCreateManyClienteInput = {
-  id?: number
-  tarjetaId: number
-  ciclo: number
-  descripcion: string
-  estado?: $Enums.EstadoRecompensa
-  emitidaEn?: Date | string
-  canjeadaEn?: Date | string | null
-}
-
-export type RecompensaUpdateWithoutClienteInput = {
-  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
-  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
-  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
-  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  negocio?: Prisma.NegocioUpdateOneRequiredWithoutRecompensasNestedInput
-  tarjeta?: Prisma.TarjetaFidelizacionUpdateOneRequiredWithoutRecompensaNestedInput
-}
-
-export type RecompensaUncheckedUpdateWithoutClienteInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
-  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
-  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
-  estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
-  emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  canjeadaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-}
-
-export type RecompensaUncheckedUpdateManyWithoutClienteInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  tarjetaId?: Prisma.IntFieldUpdateOperationsInput | number
-  ciclo?: Prisma.IntFieldUpdateOperationsInput | number
+  posicion?: Prisma.IntFieldUpdateOperationsInput | number
   descripcion?: Prisma.StringFieldUpdateOperationsInput | string
   estado?: Prisma.EnumEstadoRecompensaFieldUpdateOperationsInput | $Enums.EstadoRecompensa
   emitidaEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -872,6 +955,7 @@ export type RecompensaSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   tarjetaId?: boolean
   clienteId?: boolean
   ciclo?: boolean
+  posicion?: boolean
   descripcion?: boolean
   estado?: boolean
   emitidaEn?: boolean
@@ -889,13 +973,14 @@ export type RecompensaSelectScalar = {
   tarjetaId?: boolean
   clienteId?: boolean
   ciclo?: boolean
+  posicion?: boolean
   descripcion?: boolean
   estado?: boolean
   emitidaEn?: boolean
   canjeadaEn?: boolean
 }
 
-export type RecompensaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "negocioId" | "tarjetaId" | "clienteId" | "ciclo" | "descripcion" | "estado" | "emitidaEn" | "canjeadaEn", ExtArgs["result"]["recompensa"]>
+export type RecompensaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "negocioId" | "tarjetaId" | "clienteId" | "ciclo" | "posicion" | "descripcion" | "estado" | "emitidaEn" | "canjeadaEn", ExtArgs["result"]["recompensa"]>
 export type RecompensaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   negocio?: boolean | Prisma.NegocioDefaultArgs<ExtArgs>
   tarjeta?: boolean | Prisma.TarjetaFidelizacionDefaultArgs<ExtArgs>
@@ -915,6 +1000,7 @@ export type $RecompensaPayload<ExtArgs extends runtime.Types.Extensions.Internal
     tarjetaId: number
     clienteId: number
     ciclo: number
+    posicion: number
     descripcion: string
     estado: $Enums.EstadoRecompensa
     emitidaEn: Date
@@ -1296,6 +1382,7 @@ export interface RecompensaFieldRefs {
   readonly tarjetaId: Prisma.FieldRef<"Recompensa", 'Int'>
   readonly clienteId: Prisma.FieldRef<"Recompensa", 'Int'>
   readonly ciclo: Prisma.FieldRef<"Recompensa", 'Int'>
+  readonly posicion: Prisma.FieldRef<"Recompensa", 'Int'>
   readonly descripcion: Prisma.FieldRef<"Recompensa", 'String'>
   readonly estado: Prisma.FieldRef<"Recompensa", 'EstadoRecompensa'>
   readonly emitidaEn: Prisma.FieldRef<"Recompensa", 'DateTime'>

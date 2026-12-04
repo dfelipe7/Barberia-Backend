@@ -80,9 +80,13 @@ export class WhatsAppTemplateEngine {
     datos: DatosConfirmacionWhatsApp,
     comercial: { nombre: string },
   ): string {
+    const bloqueCalificacion = datos.enlaceCalificacion
+      ? `\n\n⭐ *¿Cómo te fue?* Califica tu atención aquí:\n${datos.enlaceCalificacion}`
+      : '';
+
     return (
       `✅ *CITA COMPLETADA - ${comercial.nombre}*\n` +
-      `¡Hola ${datos.clienteNombre}! Tu cita de ${datos.servicioNombre} del día *${datos.fecha}* a las *${datos.hora}* ha sido marcada como completada.\n\n` +
+      `¡Hola ${datos.clienteNombre}! Tu cita de ${datos.servicioNombre} del día *${datos.fecha}* a las *${datos.hora}* ha sido marcada como completada.${bloqueCalificacion}\n\n` +
       `¡Gracias por tu visita! Esperamos verte de nuevo pronto en ${comercial.nombre}.`
     );
   }

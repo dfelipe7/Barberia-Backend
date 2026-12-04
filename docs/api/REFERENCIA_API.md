@@ -659,18 +659,24 @@ El módulo `src/modules/configuracion` expone los endpoints de gobernanza operat
   * `reservaMaxCitasDiariasCliente`: Entero opcional entre `1` y `10`.
 * **Respuesta exitosa (`200 OK`):** Retorna el objeto actualizado con los nuevos valores vigentes.
 
+#### Política Pública de Cancelación
+
+* **Método y Ruta:** `GET /configuracion/politicas/publicas` (público, sin autenticación)
+* **Descripción:** Devuelve únicamente `reservaCancelacionAntelacionMinutos` para informar al cliente al confirmar su cita o desde el Portal del Cliente.
+
 ---
 
 ## 13. Fidelización (`/fidelizacion`)
 
-Tarjeta de fidelización **por cliente y barbería** (HE-11). No hay endpoints de
-escritura: el servidor crea la tarjeta y acredita las insignias; el cliente solo
-consulta su progreso.
+Tarjeta de fidelización **por cliente y barbería** (HE-11) con soporte de **hitos posicionales**, **canje transaccional** por el staff y **vinculación de reservas de invitado**.
 
-- **Guard:** `ClienteJwtAuthGuard` (token de cliente, no de personal).
-- **Cabecera requerida:** `Authorization: Bearer <token_cliente>`.
-- **Ámbito:** la barbería del contexto (subdominio o `X-Negocio-Slug`). La misma
-  persona en otra barbería tiene otra tarjeta y otro progreso.
+- **Endpoints de cliente (`ClienteJwtAuthGuard`):**
+  - `GET /fidelizacion/tarjetas/:clienteId`: progreso del ciclo actual (`insignias`, `faltan`, `meta`, `hitos`), `tarjetasCompletadas` y `recompensas` (con `posicion`).
+  - `POST /fidelizacion/reservas-invitado/vincular` (`{ reservaId, tokenGestion }`): valida `gestionTokenHash` con `timingSafeEqual`, reasigna `clienteId` y acredita la insignia si la reserva está `COMPLETED`.
+- **Endpoints de gestión (`JwtAuthGuard` + `RolesGuard`):**
+  - `GET /fidelizacion/configuracion` / `PUT /fidelizacion/configuracion` (`SUPERADMIN`, `ADMINISTRADOR`): configura `meta` (1–100) y arreglo `hitos: [{ posicion, descripcion }]` (`fidelizacion_hitos`).
+  - `GET /fidelizacion/recompensas?termino=` (`SUPERADMIN`, `ADMINISTRADOR`, `BARBERO`): busca recompensas y progreso del cliente por teléfono o correo.
+  - `PATCH /fidelizacion/recompensas/:recompensaId/canjear` (`SUPERADMIN`, `ADMINISTRADOR`, `BARBERO`): marca una recompensa `DISPONIBLE` como `CANJEADA` de forma atómica.
 
 ### 13.1 Consultar mi tarjeta
 
@@ -723,8 +729,8 @@ consulta su progreso.
 - Al llegar a la meta se cierra el ciclo, se emite la recompensa y se abre el
   ciclo siguiente en `0`.
 - Parámetros por barbería en `configuraciones_negocio`:
-  `fidelizacion_insignias_por_tarjeta` (por defecto `10`, rango 1–100) y
-  `fidelizacion_recompensa_descripcion`.
+  `fidelizacion_insignias_por_tarjeta` (por defecto `10`, rango 1–100),
+  `fidelizacion_recompensa_descripcion` y `fidelizacion_hitos` (JSON con premios por posición).
 
 ---
 
@@ -805,9 +811,12 @@ Valoración de una reserva ya `COMPLETED` por parte del cliente y consulta
 administrativa de los resultados.
 
 - **Invitación:** al completar una reserva (`PATCH /reservas/:id/completar`) el
-  backend envía un correo con un enlace de un solo uso si el cliente tiene email.
-  El envío es *best-effort*: un fallo de SMTP no impide completar la reserva y un
-  reintento no duplica el correo ya enviado (`enviadaEn`).
+  backend genera un enlace único de un solo uso (`/calificar?token=...&negocio=...`):
+  lo incluye dentro del mensaje consolidado de **WhatsApp** (`CITA COMPLETADA`,
+  cubriendo también a clientes invitados sin email) y envía un **correo** si el
+  cliente tiene email. El envío es *best-effort*: un fallo de SMTP o WhatsApp
+  no impide completar la reserva y un reintento no duplica invitaciones ya
+  enviadas (`enviadaEn`).
 - **Credencial del cliente:** el token de la invitación. No se envían
   `reservaId`, `clienteId` ni `negocioId`: el backend los deriva del token, de
   modo que no se pueden manipular (anti-IDOR).

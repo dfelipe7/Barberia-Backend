@@ -2414,6 +2414,7 @@ export const RecompensaScalarFieldEnum = {
   tarjetaId: 'tarjetaId',
   clienteId: 'clienteId',
   ciclo: 'ciclo',
+  posicion: 'posicion',
   descripcion: 'descripcion',
   estado: 'estado',
   emitidaEn: 'emitidaEn',

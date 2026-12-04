@@ -135,6 +135,19 @@ const SELECCION_RESERVA_AGENDA_BARBERO = {
       nombre: true,
       apellido: true,
       telefono: true,
+      recompensas: {
+        where: { estado: 'DISPONIBLE' },
+        orderBy: { emitidaEn: 'desc' },
+        select: {
+          id: true,
+          ciclo: true,
+          posicion: true,
+          descripcion: true,
+          estado: true,
+          emitidaEn: true,
+          canjeadaEn: true,
+        },
+      },
     },
   },
   servicio: {
@@ -286,6 +299,19 @@ export const SELECCION_RESERVA_ADMIN = {
       email: true,
       usuarioId: true,
       googleId: true,
+      recompensas: {
+        where: { estado: 'DISPONIBLE' },
+        orderBy: { emitidaEn: 'desc' },
+        select: {
+          id: true,
+          ciclo: true,
+          posicion: true,
+          descripcion: true,
+          estado: true,
+          emitidaEn: true,
+          canjeadaEn: true,
+        },
+      },
     },
   },
   servicio: {
@@ -331,6 +357,15 @@ export interface ReservaAdminRegistro {
     email: string | null;
     usuarioId: number | null;
     googleId: string | null;
+    recompensas?: {
+      id: number;
+      ciclo: number;
+      posicion: number;
+      descripcion: string;
+      estado: 'DISPONIBLE' | 'CANJEADA';
+      emitidaEn: Date;
+      canjeadaEn: Date | null;
+    }[];
   };
   servicio: {
     id: number;

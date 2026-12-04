@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ReservationStatus } from '../../../../../generated/prisma/enums';
+import { RecompensaTarjetaDto } from '../../../fidelizacion/dto/tarjeta-fidelizacion-response.dto';
 
 export class BarberoReservaAdminDto {
   @ApiProperty({ example: 2, description: 'ID del barbero' })
@@ -43,6 +44,12 @@ export class ClienteReservaAdminDto {
       'Indica si el cliente posee cuenta registrada o si es un cliente ocasional',
   })
   esRegistrado: boolean;
+
+  @ApiPropertyOptional({
+    type: [RecompensaTarjetaDto],
+    description: 'Recompensas de fidelización disponibles para redimir',
+  })
+  recompensasDisponibles?: RecompensaTarjetaDto[];
 }
 
 export class ServicioReservaAdminDto {

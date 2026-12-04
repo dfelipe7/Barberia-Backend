@@ -27,6 +27,7 @@ import {
 } from '../configuracion.constants';
 import {
   ActualizarPoliticasReservaDto,
+  PoliticasPublicasReservaResponseDto,
   PoliticasReservaResponseDto,
 } from '../dto/politicas-reserva.dto';
 
@@ -34,20 +35,44 @@ import {
  * Controlador de políticas operativas de la barbería.
  *
  * Expone la lectura y actualización de las políticas de reserva (antelación,
- * tolerancia y límite de turnos diarios por cliente) en el ámbito del negocio activo.
+ * tolerancia y límite de turnos diarios por cliente) en el ámbito del negocio activo,
+ * además del endpoint público con la antelación mínima de cancelación.
  */
 @ApiTags('configuracion')
 @Controller('configuracion/politicas')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('SUPERADMIN', 'ADMINISTRADOR')
-@ApiBearerAuth()
 export class ConfiguracionPoliticasController {
   constructor(
     private readonly configuracionService: ConfiguracionService,
     private readonly contextoService: NegocioContextoService,
   ) {}
 
+  @Get('publicas')
+  @ApiOperation({
+    summary: 'Obtiene las políticas públicas de reserva de la barbería',
+    description:
+      'Devuelve la antelación mínima en minutos requerida para que un cliente pueda cancelar su reserva en línea.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Políticas públicas de reserva de la barbería',
+    type: PoliticasPublicasReservaResponseDto,
+  })
+  async obtenerPoliticasPublicas(): Promise<PoliticasPublicasReservaResponseDto> {
+    const cancelacion = await this.configuracionService.obtenerNumero(
+      CLAVES_CONFIGURACION.RESERVA_CANCELACION_ANTELACION_MINUTOS,
+      VALORES_POR_DEFECTO_OPERATIVOS.RESERVA_CANCELACION_ANTELACION_MINUTOS,
+      LIMITES_MINUTOS_OPERATIVOS,
+    );
+
+    return {
+      reservaCancelacionAntelacionMinutos: cancelacion,
+    };
+  }
+
   @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPERADMIN', 'ADMINISTRADOR')
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Obtiene las políticas operativas de reserva de la barbería',
     description:
@@ -85,6 +110,9 @@ export class ConfiguracionPoliticasController {
   }
 
   @Put()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPERADMIN', 'ADMINISTRADOR')
+  @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Actualiza las políticas operativas de reserva de la barbería',

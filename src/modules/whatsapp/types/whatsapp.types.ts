@@ -41,6 +41,7 @@ export interface DatosConfirmacionWhatsApp {
   precio?: number | string | null;
   negocioId?: number;
   enlaceGestion?: string | null;
+  enlaceCalificacion?: string | null;
 }
 
 /**

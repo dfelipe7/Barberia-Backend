@@ -219,4 +219,23 @@ describe('InvitacionCalificacionService', () => {
 
     errorSpy.mockRestore();
   });
+
+  it('invitarParaCompletado genera enlace para WhatsApp aunque el cliente no tenga correo', async () => {
+    repository.obtenerReservaParaCalificar.mockResolvedValue({
+      ...reservaBase,
+      cliente: {
+        nombre: 'Ana',
+        apellido: 'Gómez',
+        email: null,
+        telefono: '3001234567',
+      },
+    });
+
+    const enlace = await service.invitarParaCompletado(42);
+
+    expect(enlace).toContain('calificar?token=');
+    expect(enlace).toContain('negocio=elite');
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(repository.marcarInvitacionEnviada).toHaveBeenCalledTimes(1);
+  });
 });
