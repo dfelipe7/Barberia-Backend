@@ -177,7 +177,20 @@ export class InvitacionCalificacionService {
         });
 
     if (canales.puedeEnviarCorreo && canales.destinatario) {
-      await this.enviarCorreo(canales.destinatario, reserva, token);
+      if (permitirSoloTelefono) {
+        // El canal WhatsApp necesita el enlace de inmediato aunque el SMTP tarde o falle en la nube.
+        void this.enviarCorreo(canales.destinatario, reserva, token).catch(
+          (err: unknown) => {
+            this.logger.warn(
+              `CALIFICACIONES: fallo correo en segundo plano para reserva ${reservaId}: ${
+                err instanceof Error ? err.message : String(err)
+              }`,
+            );
+          },
+        );
+      } else {
+        await this.enviarCorreo(canales.destinatario, reserva, token);
+      }
     }
 
     // Solo se marca cuando el envío terminó bien (correo enviado o listo para WhatsApp).

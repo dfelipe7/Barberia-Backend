@@ -238,4 +238,24 @@ describe('InvitacionCalificacionService', () => {
     expect(sendMail).not.toHaveBeenCalled();
     expect(repository.marcarInvitacionEnviada).toHaveBeenCalledTimes(1);
   });
+
+  it('invitarParaCompletado devuelve el enlace para WhatsApp aunque sendMail falle por SMTP', async () => {
+    repository.obtenerReservaParaCalificar.mockResolvedValue({
+      ...reservaBase,
+      cliente: {
+        nombre: 'Ana',
+        apellido: 'Gómez',
+        email: 'ana@example.com',
+        telefono: '3001234567',
+      },
+    });
+    sendMail.mockRejectedValueOnce(new Error('SMTP timeout'));
+
+    const enlace = await service.invitarParaCompletado(42);
+
+    expect(enlace).toContain('calificar?token=');
+    expect(enlace).toContain('negocio=elite');
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    expect(repository.marcarInvitacionEnviada).toHaveBeenCalledTimes(1);
+  });
 });
